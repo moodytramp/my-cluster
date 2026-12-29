@@ -1,8 +1,8 @@
 # My Cluster
 
-Fifteen cluster themes for BMW iDrive 7 (MGU), drawn with the engine of [Cluster Themes by bimmer-lab](https://github.com/bimmer-lab/apps). Only these fifteen are in it.
+Sixteen cluster themes for BMW iDrive 7 (MGU), drawn with the engine of [Cluster Themes by bimmer-lab](https://github.com/bimmer-lab/apps). Only these sixteen are in it.
 
-Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Facet, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s. Each one changes its colours with the drive mode (Comfort, Sport, Eco Pro). A widget for the iDrive home screen shows the theme on now and opens the app with a tap.
+Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Prism Vector, Facet, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s. Each one changes its colours with the drive mode (Comfort, Sport, Eco Pro). A widget for the iDrive home screen shows the theme on now and opens the app with a tap.
 
 ![All themes in Comfort](docs/themes.png)
 
@@ -26,7 +26,7 @@ If the cluster stays black: do not drive, stop the app, switch the car off and l
 
 ## Changing a theme
 
-The ten dial themes are made by `tools/gen_dials.py`, Halo and Halo V2 by `tools/gen_halo.py`, Vertex V2 and Prism by `tools/gen_map_themes.py`, Facet by `tools/gen_facet.py`, Blades by `tools/gen_blades.py` with the numerals of `tools/make_blade_font.py`. How the engine works: [docs/DEVELOPING.md](docs/DEVELOPING.md).
+The ten dial themes are made by `tools/gen_dials.py`, Halo and Halo V2 by `tools/gen_halo.py`, Vertex V2, Prism and Prism Vector by `tools/gen_map_themes.py`, Facet by `tools/gen_facet.py`, Blades by `tools/gen_blades.py` with the numerals of `tools/make_blade_font.py`. How the engine works: [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 ## Licence and credits
 

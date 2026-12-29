@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.6.0
+
+- New theme Prism Vector: Prism without a map. Inside the hexagon are two lit panes of glass, a mesh of triangles and a glow on the floor, with the speed in the middle. Oil and coolant stand on the left, the gear on the right. Prism itself is unchanged.
+- The theme menu shows each theme's note under its name, so they no longer overlap.
+
 ## 1.5.3
 
 - Facet: the fine lines stay inside the facets, they no longer cross the black gaps.

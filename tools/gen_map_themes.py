@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Writes the two themes with the map between their dials: Vertex V2 (Vertex's rims from its pictures, grey blades inside
+"""Writes the two themes with the map between their dials (and Prism Vector, a Prism without one): Vertex V2 (Vertex's rims from its pictures, grey blades inside
 them, the right one showing the album cover) and Prism (a hexagon with straight scales). Needs Pillow and numpy.
 Run tools/gen_dials.py first, tools/bake_fonts.py my_cluster after."""
-import base64, json, math, os, zlib
+import base64, json, math, os, sys, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from dial_png import png
@@ -153,9 +153,47 @@ def vertex2():
     W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}'))], 300, 0)
     W.strip(); layout('vertex2', 'Vertex V2', 'vertex', W)
 
-# ---------------- Prism
-def prism():
-    B = (90, 34, 762, 652)                                # the left picture; the right one mirrors it
+# ---------------- Prism, and Prism Vector: no map, glass panels and a mesh of triangles in its place
+VECTOR = {'': dict(mesh=(38, 130, 200), low=(5, 16, 38), high=(16, 74, 138), light=(214, 216, 204), floor=(0, 92, 224), edges=((52, 128, 255), (255, 44, 52))),
+          '_sport': dict(mesh=(176, 98, 24), low=(28, 13, 4), high=(112, 54, 10), light=(255, 224, 178), floor=(206, 92, 0), edges=((255, 170, 50), (255, 60, 40))),
+          '_eco': dict(mesh=(30, 140, 220), low=(3, 18, 42), high=(10, 84, 160), light=(200, 224, 240), floor=(0, 110, 235), edges=((90, 210, 255), (90, 210, 255)))}
+def vectors(B, c, right):
+    """The left half of the inside, up to the panel's middle."""
+    w, h = (B[2] - B[0]) * K, (B[3] - B[1]) * K; P = lambda pts: [((x - B[0]) * K, (y - B[1]) * K) for x, y in pts]
+    Y, X = np.mgrid[0:h, 0:w].astype('float32') / K; X += B[0]; Y += B[1]; col = lambda v: np.array(v, 'float32')
+    def drawn(f): m = Image.new('L', (w, h)); f(ImageDraw.Draw(m)); return np.asarray(m, 'float32')[..., None] / 255
+    a = np.zeros((h, w, 3), 'float32')
+    # the light on the floor
+    fl = np.exp(-((X - 930) / 230) ** 2) * np.clip((Y - 470) / 135, 0, 1) ** 2 * np.clip((616 - Y) / 8, 0, 1); a += (fl * .8)[..., None] * col(c['floor'])
+    # the mesh, dimmer right behind the speed
+    G, T = 54, 54 / math.sqrt(3)
+    def mesh(d):
+        for k in range(8): d.line(P([(960 - k * G, 0), (960 - k * G, 700)]), fill=150, width=6)
+        for n in range(-8, 30):
+            y = 270 + (n - 8) * 2 * T
+            for s in (1, -1): d.line(P([(960, y), (960 - 8 * G, y + s * 8 * T)]), fill=190, width=6)
+        for k in range(8):
+            for n in range(-4, 16):
+                (x, y), = P([(960 - k * G, 270 + (n - 8) * 2 * T + (k % 2) * T)]); d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=255)
+    r = np.hypot((X - 960) / 290, (Y - 300) / 215); near = np.exp(-(((X - 960) / 165) ** 4 + ((Y - 280) / 78) ** 4))
+    f = np.clip(1.2 - r, 0, 1) * (1 - .82 * near) * np.clip((Y - 84) / 60, 0, 1)
+    a += drawn(mesh) * np.minimum(f * 1.35, 1)[..., None] * col(c['mesh'])
+    # two panes of glass beside the band, lit from its foot
+    A, M, L, F = (716, 112), (628, 210), (545, 302), (767, 612); R, Q, S = (908, 534), (850, 612), (809, 612)      # down to the base line
+    for pane, k in (([A, R, Q, S, M], 1), ([M, S, F, L], .92)):
+        m = drawn(lambda d: d.polygon(P(pane), fill=255)); t = np.clip((Y - 112) / 500, 0, 1) ** 1.5
+        g = col(c['low']) * (1 - t)[..., None] + col(c['high']) * t[..., None]
+        li = np.exp(-(((X - 756) * .85 + (Y - 614) * .42) / 78) ** 2) * np.clip((Y - 345) / 255, 0, 1) ** 1.5 * .78
+        a = a * (1 - m) + m * k * (g * (1 - li[..., None]) + col(c['light']) * li[..., None])
+    def line(pts, width, v, fade=None):
+        nonlocal a; m = drawn(lambda d: d.line(P(pts), fill=255, width=round(width * K), joint='curve')); m = m if fade is None else m * fade[..., None]; a = a * (1 - m) + m * col(v)
+    line([M, S], 4, (0, 0, 0)); line([M, S], 1.6, c['edges'][0] if not right else c['floor'], np.clip((Y - 470) / 120, 0, 1))
+    line([A, M, L], 1.6, (120, 132, 150), np.clip((330 - Y) / 160, .25, .8)); line([A, R, Q], 2, c['edges'][right], np.clip(1.1 - np.abs(Y - 330) / 300, .25, 1))
+    line([(730, 612), (888, 612)], 3.4, c['edges'][right], np.clip((X - 735) / 25, 0, 1) * np.clip((892 - X) / 60, .0, 1))
+    return Image.fromarray(np.clip(a, 0, 255).round().astype('uint8'))
+
+def prism(vector=False):
+    B = (90, 34, 960 if vector else 762, 652)                                # the left picture; the right one mirrors it
     TOP, BEND, FOOT = (556, 84), (365, 300), (588, 612)   # the scale's edge
     REACH = 150                                           # px from the edge to the band's inner side, along x
     INNER = [(x + REACH, y) for x, y in (TOP, BEND, FOOT)]
@@ -172,6 +210,7 @@ def prism():
         im = Image.new('RGB', (w * K, h * K)); al = Image.new('L', im.size, 255); d, m = ImageDraw.Draw(im), ImageDraw.Draw(al)
         # a soft glow outside the foot
         g = Image.new('RGB', (w, h)); gd = ImageDraw.Draw(g); gd.line([(455 - B[0], 500 - B[1]), (545 - B[0], 596 - B[1])], fill=tuple(round(v * .5) for v in c['hot']), width=54); im.paste(g.filter(ImageFilter.GaussianBlur(30)).resize(im.size, Image.BICUBIC))
+        if vector: im = Image.fromarray(np.maximum(np.asarray(im), np.asarray(vectors(B, VECTOR[mode], right)))); d = ImageDraw.Draw(im)
         band = [TOP, BEND, FOOT] + INNER[::-1]; d.polygon(P(band), fill=(13, 18, 27))
         # fine slanted hatching, strongest at the foot
         hat = Image.new('L', im.size); hd = ImageDraw.Draw(hat)
@@ -181,7 +220,7 @@ def prism():
         f = f * (np.clip((Y - 330) / 280, 0, 1) ** 1.6 * .30 + .05)
         a = np.asarray(im).astype(float); a += f[..., None] * (np.array([90, 140, 200.]) - a); im = Image.fromarray(a.round().astype('uint8')); d = ImageDraw.Draw(im)
         # see-through past the inner side: the map
-        m.polygon(P(INNER + [(B[2] + 5, FOOT[1] + 60), (B[2] + 5, B[1] - 5), (INNER[0][0], B[1] - 5)]), fill=0)
+        if not vector: m.polygon(P(INNER + [(B[2] + 5, FOOT[1] + 60), (B[2] + 5, B[1] - 5), (INNER[0][0], B[1] - 5)]), fill=0)
         m.rectangle([P([(B[0], FOOT[1])])[0], P([(B[2], B[3])])[0]], fill=255); m.rectangle([P([(B[0], B[1])])[0], P([(B[2], TOP[1])])[0]], fill=255)
         def line(pts, w, col): d.line(P(pts), fill=col, width=round(w * K), joint='curve'); m.line(P(pts), fill=255, width=round(w * K), joint='curve')
         line(INNER, 1.6, (74, 82, 96))
@@ -214,22 +253,30 @@ def prism():
             (t2 if red(v) else t).text((X * K, (y - B[1]) * K - (bb[1] + bb[3]) / 2), str(v), font=fo, fill=255, anchor='ls' if right else 'rs')
         for mk, col in ((tm, WHITE), (tr, RED)): im.paste(Image.new('RGB', im.size, col), (0, 0), mk.resize(im.size, Image.BOX))
         im = im.convert('RGBA'); im.putalpha(al); return im
+    id = 'prismvector' if vector else 'prism'
     for mode in MODES:
-        save('prism_left_prism' + mode, pic(False, mode)); save('prism_right_prism' + mode, pic(True, mode))
+        save(id + '_left_prism' + mode, pic(False, mode)); save(id + '_right_prism' + mode, pic(True, mode))
     HOLE = [516, 92, 888, 512]
     W = Widgets(); W.back(HOLE, 'prism')
-    W.add('fade_top', 'grad', HOLE[0], HOLE[1], HOLE[2], 60, 1, 1, colors=['bg', 'clear'], span=[HOLE[1], HOLE[1] + 60]); W.add('fade_low', 'grad', HOLE[0], 550, HOLE[2], 56, 1, 1, colors=['clear', 'bg'], span=[550, 600])
+    if vector: W[0] = {k: v for k, v in W[0].items() if not k.startswith('hole') and k != 'mapLayout'}
+    else: W.add('fade_top', 'grad', HOLE[0], HOLE[1], HOLE[2], 60, 1, 1, colors=['bg', 'clear'], span=[HOLE[1], HOLE[1] + 60]); W.add('fade_low', 'grad', HOLE[0], 550, HOLE[2], 56, 1, 1, colors=['clear', 'bg'], span=[550, 600])
     for side in ('left', 'right'):
         R = side == 'right'; X = lambda x: 1920 - x if R else x
-        W.add('pic_' + side, 'picture', 1920 - B[2] if R else B[0], B[1], B[2] - B[0], B[3] - B[1], 2, 1, picture='prism_' + side)
+        W.add('pic_' + side, 'picture', 1920 - B[2] if R else B[0], B[1], B[2] - B[0], B[3] - B[1], 2, 1, picture=id + '_' + side)
         x0, x1 = BEND[0] - 4, INNER[2][0] + 4
         W.add('live_' + side, 'level', X(x1) if R else x0, y0, x1 - x0, y1 - y0 - 3, 3, signal='rpm' if R else 'speed', min=0, max=6000 if R else 260,
               **({} if R else dict(scale=[[v, round(frac(y), 5)] for v, y in KMH])), **{'from': y1, 'to': y0},
               mark=5, glow=[60, .4], markColor='fg', fillColor='trail', bend=[X(TOP[0]), X(BEND[0]), X(round(ex(y1 - 3), 1)), BEND[1]], reach=[46, REACH, -1 if R else 1])
     W.text('unit_l', '{{u:speedLc}}', 'i_m24', 590, 46, 90, 27, align='left'); W.text('unit_r', 'rpm x1000', 'i_m24', 1200, 46, 130, 27, align='right')
-    W.text('speed', '{{speed}}', 'x_num', 60, 462, 250, 62, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 316, 500, 70, 27, 'dim', 'left')
+    if vector:
+        W.text('speed', '{{speed}}', 'x_num', 820, 226, 280, 62); W.text('speed_u', '{{u:speedLc}}', 'i_m27', 900, 304, 120, 30)
+        for i, (lab, val) in enumerate((('Oil', '{{oil}}'), ('Coolant', '{{coolant}}'))):
+            x = 100 + i * 115; W.text('l%d' % i, lab, 'i_m22', x, 462, 110, 24, 'dim'); W.text('v%d' % i, val, 'i_m44', x, 498, 110, 44); W.text('u%d' % i, '{{u:temp}}', 'i_m22', x, 552, 110, 24, 'dim')
+    else: W.text('speed', '{{speed}}', 'x_num', 60, 462, 250, 62, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 316, 500, 70, 27, 'dim', 'left')
     W.text('gear', '{{gear}}', 'x_num', 1610, 462, 200, 62, align='center'); W.text('mode', '{{modeShort}}', 'i_m24', 1610, 546, 200, 27, 'accent')
-    W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}')), (('Oil', '{{oil}}', '{{u:temp}}'), ('Fuel', '{{fuelPct}}', '%'), ('Coolant', '{{coolant}}', '{{u:temp}}'))], 212, 164)
-    W.strip(mode=False); layout('prism', 'Prism', 'prism', W)
+    if not vector: W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}')), (('Oil', '{{oil}}', '{{u:temp}}'), ('Fuel', '{{fuelPct}}', '%'), ('Coolant', '{{coolant}}', '{{u:temp}}'))], 212, 164)
+    W.strip(mode=False); layout(id, 'Prism Vector' if vector else 'Prism', 'prism', W)
 
-if __name__ == '__main__': vertex2(); prism()
+if __name__ == '__main__':                               # all, or the ones named
+    for n, f in dict(vertex2=vertex2, prism=prism, prismvector=lambda: prism(True)).items():
+        if n in (sys.argv[1:] or [n]): f()

@@ -185,12 +185,6 @@ def prism():
         m.rectangle([P([(B[0], FOOT[1])])[0], P([(B[2], B[3])])[0]], fill=255); m.rectangle([P([(B[0], B[1])])[0], P([(B[2], TOP[1])])[0]], fill=255)
         def line(pts, w, col): d.line(P(pts), fill=col, width=round(w * K), joint='curve'); m.line(P(pts), fill=255, width=round(w * K), joint='curve')
         line(INNER, 1.6, (74, 82, 96))
-        # the lit strip on the lower inner side
-        n = 60
-        for i in range(n):
-            t0, t1 = i / n, (i + 1) / n; q0, q1 = [(INNER[2][0] + (INNER[1][0] - INNER[2][0]) * t * .72, FOOT[1] + (BEND[1] - FOOT[1]) * t * .72) for t in (t0, t1)]
-            k = (1 - t0) ** 1.3; mix = tuple(round((a * (1 - t0) ** 3 + b * (1 - (1 - t0) ** 3)) * k) for a, b in zip(c['warm'], c['hot']))
-            quad = P([q0, q1, (q1[0] + 15, q1[1]), (q0[0] + 15, q0[1])]); d.polygon(quad, fill=mix); m.polygon(quad, fill=round(255 * min(1, k * 1.6)))
         # the marks and the edge
         stops = RPM if right else KMH; red = lambda v: right and v >= 5
         RED = (255, 46, 34)
@@ -198,7 +192,7 @@ def prism():
             y = at(stops, v); big = abs(v - round(v)) < 1e-6 if right else v in (0, 30, 60, 90, 120, 150, 200, 260); x = ex(y)
             if v in (0, stops[-1][0]): continue
             line([(x + 3, y), (x + (40 if big else 24), y)], 3.4 if big else 2.2, RED if red(v) else WHITE)
-        edge = [(FOOT[0] + REACH + 15, FOOT[1]), FOOT, BEND, TOP, (TOP[0] + 90, TOP[1])]
+        edge = [(FOOT[0] + REACH, FOOT[1]), FOOT, BEND, TOP, (TOP[0] + 90, TOP[1])]
         line(edge[:3], 6, WHITE)
         yr = at(RPM, 5)
         if right: line([BEND, (ex(yr), yr)], 6, WHITE); line([(ex(yr), yr), TOP], 6, RED); line(edge[3:], 3.4, RED)

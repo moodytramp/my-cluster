@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.4.1
+
+- Prism: the glowing strip along the inner side of its bands is gone.
+
 ## 1.4.0
 
 Two new themes with the map between their dials.

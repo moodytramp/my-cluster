@@ -528,18 +528,6 @@
    "picture": "facet_right"
   },
   {
-   "id": "pic_mode",
-   "type": "picture",
-   "z": 3,
-   "x": 770,
-   "y": 649,
-   "w": 380,
-   "h": 56,
-   "conn": 1,
-   "picture": "facet_mode",
-   "stripRow": "l"
-  },
-  {
    "id": "unit_l",
    "type": "text",
    "z": 5,
@@ -710,7 +698,7 @@
    "type": "text",
    "z": 5,
    "x": 860,
-   "y": 665,
+   "y": 677,
    "w": 200,
    "h": 28,
    "conn": 2,

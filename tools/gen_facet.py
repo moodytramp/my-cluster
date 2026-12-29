@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes Facet: two open hexagons, a cool one for the speed and a red one for the revs, dark facets inside them, small
+"""Writes Facet: two open hexagons, a blue one for the speed and a red one for the revs, dark facets inside them, small
 slanted gauges for fuel and oil. The two big pictures are see-through where something moves beneath them: the bands,
 the small gauges and the numbers, which light up as the marker passes. Needs Pillow and numpy. Run tools/bake_fonts.py my_cluster after."""
 import math, os
@@ -17,10 +17,10 @@ KMH = [0, 30, 60, 90, 120, 150, 180, 220, 260]            # evenly spaced, so th
 YA, YB = 597, 114                                         # where 0 and the top value stand
 ky = lambda i, n: YA + (YB - YA) * i / n
 WHITE, WARN, RED = (244, 246, 250), (255, 222, 120), (255, 32, 58)
-BLUE = dict(rim=(168, 208, 255), band=(0, 44, 190), num=(120, 185, 255))
-REDS = dict(rim=RED, band=(96, 8, 30), num=(255, 140, 190))
-MODES = {'': (BLUE, REDS, (10, 32, 196)), '_sport': (dict(rim=(255, 178, 170), band=(120, 10, 24), num=(255, 170, 160)), REDS, (132, 8, 26)),
-         '_eco': (dict(rim=(170, 236, 255), band=(0, 74, 150), num=(130, 215, 255)), dict(rim=(58, 150, 255), band=(0, 40, 120), num=(130, 185, 255)), (0, 62, 138))}
+BLUE = dict(rim=(170, 236, 255), band=(0, 74, 150), num=(130, 215, 255), facet=(0, 62, 138))
+REDS = dict(rim=RED, band=(96, 8, 30), num=(255, 140, 190), facet=(132, 8, 26))
+MODES = {'': (BLUE, REDS), '_sport': (dict(REDS, rim=(255, 178, 170), band=(120, 10, 24), num=(255, 170, 160)), REDS),       # left, right
+         '_eco': (BLUE, dict(BLUE, rim=(58, 150, 255), band=(0, 40, 120), num=(130, 185, 255)))}
 
 def ex(y): return TOP[0] + (BEND[0] - TOP[0]) * (y - TOP[1]) / (BEND[1] - TOP[1]) if y < BEND[1] else BEND[0] + (FOOT[0] - BEND[0]) * (y - BEND[1]) / (FOOT[1] - BEND[1])
 def rounded(pts, closed=False):
@@ -63,8 +63,8 @@ class Canvas:
     def done(s): im = s.im.resize((s.w, s.h), Image.BOX).convert('RGBA'); im.putalpha(s.al.resize((s.w, s.h), Image.BOX)); return im
 
 def ph(*pts): return [(X(p[0]), Y(p[1])) + tuple(p[2:]) for p in pts]
-def side(c, right, col, blue):
-    c.flip = right; rim = col['rim']; dark = tuple(round(v * .55) for v in rim)
+def side(c, right, col):
+    c.flip = right; blue = col['facet']; rim = col['rim']; dark = tuple(round(v * .55) for v in rim)
     # the light on the ground under the foot
     g = Image.new('RGB', (c.w * K, c.h * K)); x0, x1 = 362, 760
     for i in range(80):
@@ -115,13 +115,9 @@ def side(c, right, col, blue):
     for t, v in ((0.05, '150' if right else '1'), (.5, '100' if right else '1/2'), (.95, '50' if right else '0')): q = bar(t, 33); c.text(q[0], q[1], v, 27, WHITE, 'l')
 
 def facet():
-    M = (770, 649, 1150, 705)
-    for mode, (l, r, blue) in MODES.items():
-        c = Canvas(B); side(c, False, l, blue); side(c, True, r, blue); im = c.done(); mid = 960 - B[0]
+    for mode, (l, r) in MODES.items():
+        c = Canvas(B); side(c, False, l); side(c, True, r); im = c.done(); mid = 960 - B[0]
         save('facet_left_facet' + mode, im.crop((0, 0, mid, c.h))); save('facet_right_facet' + mode, im.crop((mid, 0, c.w, c.h)))
-        c = Canvas(M); q = [(796, 852, 838, 770), (858, 958, 932, 844), (964, 1068, 1036, 938), (1074, 1148, 1122, 1042)]
-        for a, b, d, e in q: c.shaded([(a, 650), (b, 650), (d, 704), (e, 704)], blue, .5, .85)
-        save('facet_mode_facet' + mode, c.done())
     W = Widgets(); W.back([0, 0, 0, 0], ''); W[0] = {k: v for k, v in W[0].items() if not k.startswith('hole') and k != 'mapLayout'}
     f = lambda y: round((Y1 - y) / (Y1 - Y0), 5)
     for right in (False, True):
@@ -136,7 +132,6 @@ def facet():
         W.add('bar_' + s, 'level', m(x1) if right else x0, y0, x1 - x0, y1 - y0, 1, signal='oil' if right else 'fuel', min=50 if right else 0, max=150 if right else 1,
               **{'from': y1, 'to': y0}, fillColor='fg', markColor='fg', mark=2, reach=[0, 40, sg], bend=[mx(a[0]), mx((a[0] + b[0]) / 2), mx(b[0]), round((y0 + y1) / 2, 1)])
         W.add('pic_' + s, 'picture', 960 if right else B[0], B[1], 960 - B[0], B[3] - B[1], 2, 1, picture='facet_' + s)
-    W.add('pic_mode', 'picture', M[0], M[1], M[2] - M[0], M[3] - M[1], 3, 1, picture='facet_mode', stripRow='l')
     W.text('unit_l', '{{u:speedLc}}', 'i_m24', 322, 48, 90, 27, 'dim', 'left'); W.text('unit_r', 'rpm x1000', 'i_m24', 1468, 48, 130, 27, 'dim', 'right')
     W.text('speed', '{{speed}}', 'x_num', 445, 288, 260, 62); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 515, 364, 120, 27)
     W.text('gear', '{{gear}}', 'x_num', 1235, 288, 220, 62)
@@ -145,7 +140,7 @@ def facet():
     L, R = dict(stripRow='l'), dict(stripRow='r')
     W.text('time', '{{time}}', 'k_val', 100, 672, 110, 32, align='left', **L)
     W.add('pump2', 'icon', 330, 672, 30, 32, 5, 2, icon='fuel', color='dim', **L); W.text('range', '{{range}} ', 'k_val', 366, 672, 84, 32, align='right', **L); W.text('range_u', '{{u:distLc}}', 'k_unit', 452, 679, 50, 31, 'dim', 'left', **L)
-    W.text('mode', '{{modeShort}}', 'i_m27', 860, 665, 200, 28, **L)
+    W.text('mode', '{{modeShort}}', 'i_m27', 860, 677, 200, 28, **L)
     W.text('out', '{{ambient}}', 'k_val', 1676, 672, 96, 32, align='right', **R); W.text('out_u', '{{u:temp}}', 'k_unit', 1780, 679, 50, 31, 'dim', 'left', **R)
     layout('facet', 'Facet', 'facet', W)
 if __name__ == '__main__': facet()

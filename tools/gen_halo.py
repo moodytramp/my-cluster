@@ -2,7 +2,7 @@
 """Writes the Halo layout (python3 tools/gen_halo.py). Its colours follow the drive mode (hud_themes.js)."""
 import json, os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'apps', 'my_cluster', 'hud', 'layouts')
-CX, HALF, TOP, DROP = 960, 428, 168, 167      # the rev curve: y = DROP u^2 + TOP, u = (x - CX) / HALF
+CX, HALF, TOP, DROP = 960, 428, 168, 90      # the rev curve: y = DROP u^2 + TOP, u = (x - CX) / HALF
 
 def layout(name, theme):
     W = []

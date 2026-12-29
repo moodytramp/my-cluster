@@ -1783,7 +1783,7 @@ void main() {
 
 const GAUGE = `// The live parts of one round dial, over its picture: a lit band and / or a needle with a soft-edged shadow. No loops, no
 // textures. Angles in radians, clockwise from 3 o'clock (y down); a negative sweep runs anticlockwise.
-//   u_v       value 0..1, then the needle's direction (cos, sin)
+//   u_val       value 0..1, then the needle's direction (cos, sin)
 //   u_ang     start, sweep
 //   u_band    inner and outer radius of the lit band (outer 0: none), 1 for round ends
 //   u_segs    segments of the band (0: solid) and the gap between two, radians
@@ -1798,7 +1798,7 @@ precision mediump float;
 varying vec2 v_uv;
 uniform vec2 u_size;
 uniform vec2 u_center;
-uniform vec3 u_v;
+uniform vec3 u_val;
 uniform vec2 u_ang;
 uniform vec3 u_band;
 uniform vec2 u_segs;
@@ -1810,7 +1810,7 @@ uniform vec3 u_nc;
 uniform vec4 u_shadow;
 
 float needle(vec2 q, float extra) {
-    vec2 d = vec2(dot(q, u_v.yz), q.y * u_v.y - q.x * u_v.z);
+    vec2 d = vec2(dot(q, u_val.yz), q.y * u_val.y - q.x * u_val.z);
     float w = mix(u_needle.z, u_needle.w, clamp((d.x - u_needle.x) / (u_needle.y - u_needle.x), 0.0, 1.0)) + extra;
     return clamp(w - abs(d.y) + 0.5, 0.0, 1.0) * clamp(d.x - u_needle.x + 0.5, 0.0, 1.0) * clamp(u_needle.y - d.x + 0.5, 0.0, 1.0);
 }
@@ -1822,12 +1822,12 @@ vec4 over(vec4 dst, vec3 c, float a) {
 void main() {
     vec2 p = v_uv * u_size - u_center;
     vec4 o = vec4(0.0);
-    if (u_band.y > 0.0 && u_v.x > 0.0005) {
+    if (u_band.y > 0.0 && u_val.x > 0.0005) {
         float r = length(p), s = abs(u_ang.y);
         float rel = mod(sign(u_ang.y) * (atan(p.y, p.x) - u_ang.x), 6.2831853);
         if (rel > s * 0.5 + 3.1415927) rel -= 6.2831853;
         float rm = (u_band.x + u_band.y) * 0.5, hw = (u_band.y - u_band.x) * 0.5;
-        float e = min(rel, u_v.x * s - rel) * rm;       // px inside the lit part's nearer end
+        float e = min(rel, u_val.x * s - rel) * rm;       // px inside the lit part's nearer end
         float a = clamp(hw - abs(r - rm) + 0.5, 0.0, 1.0);
         if (u_band.z > 0.5 && e < 0.0) a = clamp(hw - length(vec2(r - rm, e)) + 0.5, 0.0, 1.0);
         else a *= clamp(e + 0.5, 0.0, 1.0);
@@ -1845,7 +1845,7 @@ void main() {
 }
 `;
 
-const LEVEL = `// A straight readout's live parts, under or over its picture: the lit part up to a marker at u_v (px in the layer).
+const LEVEL = `// A straight readout's live parts, under or over its picture: the lit part up to a marker at u_val (px in the layer).
 // Upright (u_slant.x = 0): lit from the bottom up, a marker line across, a soft glow round it. Lying (u_slant.x > 0): lit
 // from the left, brighter towards the marker, whose line leans by u_slant.y px per px down.
 //   u_heat upright: marker px where the lit part starts to glow in the marker's colour, and where it glows fully
@@ -1853,7 +1853,7 @@ const LEVEL = `// A straight readout's live parts, under or over its picture: th
 precision mediump float;
 varying vec2 v_uv;
 uniform vec2 u_size;
-uniform float u_v;
+uniform float u_val;
 uniform vec2 u_slant;
 uniform vec4 u_mark;
 uniform vec4 u_fill;
@@ -1865,10 +1865,10 @@ void main() {
     vec2 p = v_uv * u_size;
     vec4 c = vec4(0.0);
     if (u_slant.x < 0.5) {
-        float d = p.y - u_v, h = u_mark.w * 0.5;
-        float heat = clamp((u_heat.x - u_v) / max(u_heat.x - u_heat.y, 1.0), 0.0, 1.0);
-        float near = 1.0 - clamp(d / max(u_size.y - u_v, 1.0), 0.0, 1.0);       // 1 at the marker, 0 at the foot
-        float lit = clamp(d + 0.5, 0.0, 1.0) * mix(u_fill.a * (0.45 + 0.55 * u_v / max(p.y, 1.0)), 0.30 + 0.55 * near * near, heat);
+        float d = p.y - u_val, h = u_mark.w * 0.5;
+        float heat = clamp((u_heat.x - u_val) / max(u_heat.x - u_heat.y, 1.0), 0.0, 1.0);
+        float near = 1.0 - clamp(d / max(u_size.y - u_val, 1.0), 0.0, 1.0);       // 1 at the marker, 0 at the foot
+        float lit = clamp(d + 0.5, 0.0, 1.0) * mix(u_fill.a * (0.45 + 0.55 * u_val / max(p.y, 1.0)), 0.30 + 0.55 * near * near, heat);
         float g = u_glow.y * clamp(1.0 - abs(d) / u_glow.x, 0.0, 1.0);
         g *= g / max(u_glow.y, 0.01);
         float a = lit + g * (1.0 - lit);
@@ -1876,9 +1876,9 @@ void main() {
         float m = clamp(h - abs(d) + 0.5, 0.0, 1.0);
         c = mix(c, vec4(u_mark.rgb, 1.0), m);
     } else {
-        float d = p.x - (u_v + (p.y - u_track.y) * u_slant.y), h = u_mark.w * 0.5;
+        float d = p.x - (u_val + (p.y - u_track.y) * u_slant.y), h = u_mark.w * 0.5;
         float band = clamp(p.y - u_track.x + 0.5, 0.0, 1.0) * clamp(u_track.y - p.y + 0.5, 0.0, 1.0);
-        float lit = clamp(-d - h - 3.0, 0.0, 1.0) * band * u_fill.a * clamp(p.x / max(u_v, 1.0), 0.0, 1.0);
+        float lit = clamp(-d - h - 3.0, 0.0, 1.0) * band * u_fill.a * clamp(p.x / max(u_val, 1.0), 0.0, 1.0);
         float m = clamp(h - abs(d) + 0.5, 0.0, 1.0) * clamp(u_track.y - p.y + 0.5, 0.0, 1.0);
         c = mix(vec4(u_fill.rgb, lit), vec4(u_mark.rgb, 1.0), m);
     }

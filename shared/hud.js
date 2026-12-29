@@ -2514,7 +2514,7 @@ class HudApp {
         } else if (w.type === 'level') {
             const tr = w.track || [w.y, w.y + w.h];
             c.uniform(ref, 'u_size', [w.w, w.h]);
-            c.uniform(ref, 'u_v', [w.from - (w.lying ? w.x : w.y)]);
+            c.uniform(ref, 'u_val', [w.from - (w.lying ? w.x : w.y)]);
             c.uniform(ref, 'u_slant', [w.lying ? 1 : 0, w.lean || 0]);
             c.uniform(ref, 'u_mark', rgb(color(t, w.markColor || 'needle')).concat([w.mark || 6]));
             c.uniform(ref, 'u_fill', rgba(color(t, w.fillColor || 'fill')));
@@ -2534,7 +2534,7 @@ class HudApp {
             c.uniform(ref, 'u_needle', w.needle || [0, 0, 0, 0]);
             c.uniform(ref, 'u_nc', rgb(color(t, w.needleColor || 'needle')));
             c.uniform(ref, 'u_shadow', sh);
-            c.uniform(ref, 'u_v', [0, Math.cos(w.start * rad), Math.sin(w.start * rad)]);
+            c.uniform(ref, 'u_val', [0, Math.cos(w.start * rad), Math.sin(w.start * rad)]);
         } else if (w.type === 'fill') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_color', rgba(color(t, w.color || 'bg')));
@@ -2866,14 +2866,14 @@ class HudApp {
             const v = Math.round((w.from + (w.to - w.from) * f - (w.lying ? w.x : w.y)) * 2) / 2;
             if (!force && v === x.last) return;
             x.last = v;
-            x.c.uniform(x.ref, 'u_v', [v]);
+            x.c.uniform(x.ref, 'u_val', [v]);
         } else if (w.type === 'gauge') {
             const raw = this._raw(w.signal);
             const q = isNum(raw) ? Math.round(Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) * 500) / 500 : 0;
             if (!force && q === x.last) return;
             x.last = q;
             const a = (w.start + w.sweep * q) * Math.PI / 180;
-            x.c.uniform(x.ref, 'u_v', [q, Math.cos(a), Math.sin(a)]);
+            x.c.uniform(x.ref, 'u_val', [q, Math.cos(a), Math.sin(a)]);
         } else if (w.type === 'shiftbar' || w.type === 'revarc') {
             const rpm = this._raw('rpm');
             const segs = w.segments || (w.type === 'revarc' ? 30 : 40);

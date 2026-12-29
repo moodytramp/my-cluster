@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.5
+
+The needles and lit rings show on the car in every dial theme, and the blades and slim lines in Blades. Their shaders used the name u_v, which cluster-render keeps for a matrix of its own, so the car never drew those layers. tools/shader_budget.js now stops on such a name.
+
 ## 1.1.4
 
 Blades: the mark at 5 is flat where the red begins.

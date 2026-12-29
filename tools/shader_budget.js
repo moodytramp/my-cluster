@@ -60,6 +60,9 @@ const TOKENS_GOOD = 8748, TOKENS_THEIRS = 8724;   // ours holds (G01), theirs cr
 const PANEL = 1920 * 720;
 const HUD_UNIFORMS = 20;     // the HUD rule (see the header)
 const NAME_COL = 10;
+// Names cluster-render binds to its own matrices (PROTOCOL.md "Shaders"): any other type under one of them and the layer
+// never shows on the car, while WebGL draws it happily. It is why 1.1.4 and older had no needles.
+const RESERVED = /\buniform\s+(?:(?:lowp|mediump|highp)\s+)?(?!mat4\b)\w+\s+(u_(?:mvp|mv|m|v|p|normal))\b/;
 
 /** The source as the GPU compiles it: no comments, #define NAME / #ifdef / #ifndef / #else / #endif applied. */
 function preprocess(src) {
@@ -186,6 +189,8 @@ function layer(src, w, h, target) {
     const share = ((w || 1920) * (h || 720)) / PANEL, load = Math.round(m.work * share);
     const sum = m.reads + ' reads, ' + m.tokens + ' tokens, ' + m.uniforms + ' uniform vectors (' + m.packed + ' packed), loop load ' + load;
     const out = Object.assign({ load }, m);
+    const taken = preprocess(src).match(RESERVED);
+    if (taken) return Object.assign(out, { level: 'crash', text: sum + ': uniform ' + taken[1] + ' is cluster-render\'s own (a mat4); the layer never shows on the car, rename it' });
     if (m.reads >= READS_CRASH) return Object.assign(out, { level: 'crash', text: sum + ': ' + READS_CRASH + ' reads restarted a cluster; cut to ' + READS_GOOD + ' or fewer' });
     const over = [];
     if (m.reads > READS_GOOD) over.push('reads over the ' + READS_GOOD + ' known to hold');
@@ -248,6 +253,6 @@ if (require.main === module) {
             console.log(flag + k.padEnd(10) + String(m.uniforms).padStart(4) + ' / ' + String(m.packed).padEnd(4) + where);
         });
     }
-    console.log(worst === 'crash' ? 'some layers reach a crash mark or do not compile' : 'no layer reaches a crash mark' + (process.argv.includes('--all') ? '' : ' (--all lists every layer)'));
+    console.log(worst === 'crash' ? 'some layers reach a crash mark, use a reserved name or do not compile' : 'no layer reaches a crash mark' + (process.argv.includes('--all') ? '' : ' (--all lists every layer)'));
     process.exit(worst === 'crash' ? 1 : 0);
 }

@@ -133,8 +133,8 @@ def facet():
               **{'from': y1, 'to': y0}, fillColor='fg', markColor='fg', mark=2, reach=[0, 40, sg], bend=[mx(a[0]), mx((a[0] + b[0]) / 2), mx(b[0]), round((y0 + y1) / 2, 1)])
         W.add('pic_' + s, 'picture', 960 if right else B[0], B[1], 960 - B[0], B[3] - B[1], 2, 1, picture='facet_' + s)
     W.text('unit_l', '{{u:speedLc}}', 'i_m24', 322, 48, 90, 27, 'dim', 'left'); W.text('unit_r', 'rpm x1000', 'i_m24', 1468, 48, 130, 27, 'dim', 'right')
-    W.text('speed', '{{speed}}', 'x_num', 445, 288, 260, 62); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 515, 364, 120, 27)
-    W.text('gear', '{{gear}}', 'x_num', 1235, 288, 220, 62)
+    W.text('speed', '{{speed}}', 'x_num2', 430, 294, 198, 47, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m22', 636, 321, 56, 24, align='left')      # both in the gap between the facets
+    W.text('gear', '{{gear}}', 'x_num2', 1250, 294, 220, 47)
     W.add('pump', 'icon', 482, 536, 27, 29, 5, 2, icon='fuel', color='fg'); W.add('oilcan', 'icon', 1392, 538, 42, 24, 5, 2, icon='oilcan', color='fg')
     W.text('oil_u', '{{u:temp}}', 'i_m24', 1440, 446, 60, 27, 'fg', 'center')
     L, R = dict(stripRow='l'), dict(stripRow='r')

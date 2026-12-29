@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.5.2
+
+- Facet: km/h stands next to the speed, both inside the black gap between the facets. The gear has the same size.
+
 ## 1.5.1
 
 - Facet in Comfort: the left side has Eco Pro's blue, the right side Sport's red, facets included. The shapes behind the drive mode are gone.

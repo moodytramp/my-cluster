@@ -294,6 +294,27 @@ THEMES.prism_eco = {
     bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [13, 18, 27, 255], line: [244, 246, 248, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
     trail: [24, 98, 214, 190],
 };
+THEMES.facet = {
+    name: 'Facet', modes: true,
+    fg: [244, 246, 250, 255], dim: [150, 160, 190, 255], track: [28, 33, 48, 255], arc: [70, 130, 255, 255], accent: [255, 32, 58, 255],
+    glow: 0, stripe: false, bar: { low: [70, 130, 255], mid: [255, 32, 58], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [70, 130, 255], to: [255, 32, 58] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [8, 12, 40, 255], line: [244, 246, 250, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail_left: [90, 150, 255, 255], trail_right: [255, 40, 70, 255],
+};
+THEMES.facet_sport = {
+    name: 'Facet (Sport)',
+    fg: [244, 246, 250, 255], dim: [150, 160, 190, 255], track: [28, 33, 48, 255], arc: [255, 32, 58, 255], accent: [255, 32, 58, 255],
+    glow: 0, stripe: false, bar: { low: [255, 32, 58], mid: [255, 32, 58], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [255, 32, 58], to: [255, 32, 58] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [8, 12, 40, 255], line: [244, 246, 250, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail_left: [255, 70, 70, 255], trail_right: [255, 40, 70, 255],
+};
+THEMES.facet_eco = {
+    name: 'Facet (Eco Pro)',
+    fg: [244, 246, 250, 255], dim: [150, 160, 190, 255], track: [28, 33, 48, 255], arc: [60, 170, 255, 255], accent: [60, 170, 255, 255],
+    glow: 0, stripe: false, bar: { low: [60, 170, 255], mid: [60, 170, 255], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [60, 170, 255], to: [60, 170, 255] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [8, 12, 40, 255], line: [244, 246, 250, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail_left: [50, 180, 255, 255], trail_right: [50, 140, 255, 255],
+};
 Object.assign(THEMES, require('./dial_themes'));
 ['vertex', 'vertex_sport', 'vertex_eco'].forEach((k) => { THEMES[k].blade = [92, 96, 104, 255]; });      // Vertex V2's right blade without a cover
 // every theme: the shift-point red, used by "hot" (the gear and SHIFT at the shift point, the rev bar past it)

@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.5.0
+
+- New theme Facet: two open hexagons, a blue one for the speed and a red one for the revs, with dark blue facets inside them and small slanted gauges for fuel and oil. The numbers light up as the marker passes them. Marks along the edge show the red line from 5000. Red in Sport, blue in Eco Pro. It has no map.
+
 ## 1.4.1
 
 - Prism: the glowing strip along the inner side of its bands is gone.

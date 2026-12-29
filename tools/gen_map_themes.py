@@ -232,4 +232,4 @@ def prism():
     W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}')), (('Oil', '{{oil}}', '{{u:temp}}'), ('Fuel', '{{fuelPct}}', '%'), ('Coolant', '{{coolant}}', '{{u:temp}}'))], 212, 164)
     W.strip(mode=False); layout('prism', 'Prism', 'prism', W)
 
-vertex2(); prism()
+if __name__ == '__main__': vertex2(); prism()

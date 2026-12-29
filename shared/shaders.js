@@ -1860,6 +1860,8 @@ uniform vec4 u_fill;
 uniform vec2 u_glow;
 uniform vec2 u_track;
 uniform vec2 u_heat;
+uniform vec4 u_bend;   // upright, along a bent edge: its x at the top, at the bend, at the foot; the bend's y
+uniform vec3 u_reach;  // px from that edge: the lit part's start and end, which side (1 right, -1 left; 0: no edge)
 
 void main() {
     vec2 p = v_uv * u_size;
@@ -1874,6 +1876,12 @@ void main() {
         float a = lit + g * (1.0 - lit);
         c = vec4(mix(mix(u_fill.rgb, u_mark.rgb, heat), u_mark.rgb, g / max(a, 0.001)), a);
         float m = clamp(h - abs(d) + 0.5, 0.0, 1.0);
+        if (u_reach.z != 0.0) {
+            float e = p.y < u_bend.w ? mix(u_bend.x, u_bend.y, p.y / u_bend.w) : mix(u_bend.y, u_bend.z, (p.y - u_bend.w) / (u_size.y - u_bend.w));
+            float t = (p.x - e) * u_reach.z, r = clamp(u_reach.y - t + 0.5, 0.0, 1.0);
+            c.a *= clamp(t - u_reach.x + 0.5, 0.0, 1.0) * r;
+            m *= clamp(t + 0.5, 0.0, 1.0) * r;
+        }
         c = mix(c, vec4(u_mark.rgb, 1.0), m);
     } else {
         float d = p.x - (u_val + (p.y - u_track.y) * u_slant.y), h = u_mark.w * 0.5;

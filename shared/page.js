@@ -316,7 +316,7 @@ class Page {
         this.pickRow(cv, CX + half + 20, by, half, this.get('byMode') ? 'Otherwise' : 'Layout', 'hudLayout', (v) => this.layoutName(v), 50);
     }
 
-    tag(v) { return v === 'off' ? 'stock ' + this.cfg.what : (this.cfg.look.tags || {})[v] || ''; }
+    tag(v) { return v === 'off' ? 'stock' : (this.cfg.look.tags || {})[v] || ''; }
 
     /** A theme's picture (black when there is none: BMW's own, or a build without previews). */
     picture(cv, name, size, x, y, w, h) {
@@ -442,13 +442,13 @@ class Page {
         // live state from waze.js: the map showing, waiting, the Waze app busy, Waze on Cluster missing
         const info = this.hud.waze ? this.hud.waze.info() : { text: 'Not available in this app', up: false, ok: false };
         let text = info.text;
-        if (this.get('mapInTheme') && !this.hud.mapLayout && this.hud.activeName !== 'off') text = 'This theme has no map version (Halo V2, Aura, Dual Glass and Meridian do)';
+        if (this.get('mapInTheme') && !this.hud.mapLayout && this.hud.activeName !== 'off') text = 'This theme has no map version (Aura, Dual Glass, Meridian, Prism and the V2 themes do)';
         glass(cv, CX, y, w, 46, false);
         cv.circle(CX + 26, y + 23, 7, info.up ? C.live : info.ok ? C.dim : '#e0a340');
         cv.text(text, CX + 46, y + 30, 18, info.up ? C.live : C.text, { literal: true });
         y += 54;
         note(cv, CX, y + 26, [
-            'On: Aura, Dual Glass, Meridian and Halo V2 open a window and Waze\'s map shows in it,',
+            'On: Aura, Dual Glass, Meridian, Prism and the V2 themes open a window and Waze\'s map shows in it,',
             'above BMW\'s own map view, so nothing shows twice. When the map goes away the theme fills back in.',
             'Needs robertnisipeanu\'s Maps on cluster (its waze-on-cluster part 0.14.5 or newer)',
             'with cluster-render 0.8.2 or newer.',

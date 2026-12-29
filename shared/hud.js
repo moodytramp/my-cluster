@@ -283,7 +283,7 @@ const visible = require('./visible');
 const sun = require('./sun');
 const textRaster = require('./hud_text');
 const { paintIcon } = require('./icons');
-const { CoverArt, placeholder } = require('./cover_art');          // the song's album cover
+const { CoverArt, placeholder, masked } = require('./cover_art');          // the song's album cover
 const pictures = require('./pictures');
 const shaders = require('./shaders');
 const calibration = require('./calibration');
@@ -2545,6 +2545,10 @@ class HudApp {
             c.uniform(ref, 'u_fill', rgba(color(t, w.fillColor || 'fill')));
             c.uniform(ref, 'u_glow', w.glow || [1, 0]);
             c.uniform(ref, 'u_track', [tr[0] - w.y, tr[1] - w.y]);
+            // "bend": [x at the top, x at the bend, x at the foot, the bend's y], "reach": [from, to, side] px from that edge
+            const bd = w.bend || [0, 0, 0, 0];
+            c.uniform(ref, 'u_bend', [bd[0] - w.x, bd[1] - w.x, bd[2] - w.x, bd[3] - w.y]);
+            c.uniform(ref, 'u_reach', w.reach || [0, 0, 0]);
             c.uniform(ref, 'u_heat', w.heat ? w.heat.map((v) => w.from + (w.to - w.from) * (v - w.min) / (w.max - w.min) - w.y) : [-1, -2]);
         } else if (w.type === 'gauge') {
             const cs = w.colors || ['accent', 'accent'], rad = Math.PI / 180, sh = w.shadow || [0, 0, 0, 0];
@@ -2804,10 +2808,13 @@ class HudApp {
             x.c.uniform(x.ref, 'u_text', this._atlasCodes(x, s), { type: 'vec4' });
         } else if (w.type === 'cover') {
             // "cover": the album cover, a square with round corners ("radius"); a tile with a note on it while there is none
-            const im = this._mediaOn() ? this.covers.image(this._media().title, w.w, w.radius || 0) : null, key = im ? im.id : 'none';
+            // "mask": a picture that shapes it instead: alpha the shape, red how bright the cover is, green the tile without one
+            const im = this._mediaOn() ? this.covers.image(this._media().title, w.w, w.h, w.radius || 0) : null, key = im ? im.id : 'none';
             if (!force && key === x.last) return;
             x.last = key;
-            this._blit(x, null, im ? im.px : placeholder(w.w, w.radius || 0, color(this.theme, w.tile || 'track'), color(this.theme, w.color || 'dim')));
+            const tile = color(this.theme, w.tile || 'track');
+            if (w.mask) this._blit(x, null, masked(im && im.px, pictures.load(Object.assign({}, w, { picture: w.mask }), this.themeName).rgba, tile));
+            else this._blit(x, null, im ? im.px : placeholder(w.w, w.radius || 0, tile, color(this.theme, w.color || 'dim')));
         } else if (w.type === 'nav') this._navUpdate(x, now, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {

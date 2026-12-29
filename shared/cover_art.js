@@ -19,6 +19,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const EARLY_MS = 3000, HOLD_MS = 6000;
 // a new song's file may still hold the last song's picture for ~2 s: read again
 const READ_AT = [0, 2500, 5500];
+const DECODED_MS = 3000;
 const NO_VALUE = 0xFFFFFFF0;
 // the car's own "no picture yet" (a grey square), written into the file for 1-3 s at a song change
 const STAND_IN = { bytes: 11800, sha1: 'e93b171d8c10e5a3e4b38e3f9e925f367af257d9' };
@@ -59,16 +60,16 @@ function parseState(v) {
     return !m ? '' : /WARD$/.test(m[1]) ? 'PLAY' : m[1];
 }
 
-/** The rounded square's coverage at a pixel, 0..1. */
-function corner(x, y, n, r) {
-    const dx = Math.max(r - x - 0.5, x + 0.5 - (n - r), 0), dy = Math.max(r - y - 0.5, y + 0.5 - (n - r), 0);
+/** The rounded box's (n x m) coverage at a pixel, 0..1. */
+function corner(x, y, n, m, r) {
+    const dx = Math.max(r - x - 0.5, x + 0.5 - (n - r), 0), dy = Math.max(r - y - 0.5, y + 0.5 - (m - r), 0);
     return Math.max(0, Math.min(1, r + 0.5 - Math.hypot(dx, dy)));
 }
 
-/** The middle square of a picture as n x n straight RGBA with round corners: averaged down, or smoothed up. */
-function* fitSteps(im, n, r) {
-    const side = Math.min(im.w, im.h), x0 = (im.w - side) / 2, y0 = (im.h - side) / 2, k = side / n;
-    const spans = (o0, max) => {
+/** The middle of a picture, cut to fill n x m, as straight RGBA with round corners: averaged down, or smoothed up. */
+function* fitSteps(im, n, m, r) {
+    const k = Math.min(im.w / n, im.h / m), x0 = (im.w - k * n) / 2, y0 = (im.h - k * m) / 2;
+    const spans = (o0, max, n) => {
         const list = [];
         for (let i = 0; i < n; i++) {
             const a = k > 1 ? o0 + i * k : o0 + (i + 0.5) * k - 0.5, b = k > 1 ? a + k : a + 1, s = [];
@@ -80,8 +81,8 @@ function* fitSteps(im, n, r) {
         }
         return list;
     };
-    const xs = spans(x0, im.w), ys = spans(y0, im.h), d = im.data, out = Buffer.alloc(n * n * 4);
-    for (let y = 0, o = 0; y < n; y++) {
+    const xs = spans(x0, im.w, n), ys = spans(y0, im.h, m), d = im.data, out = Buffer.alloc(n * m * 4);
+    for (let y = 0, o = 0; y < m; y++) {
         for (let x = 0; x < n; x++, o += 4) {
             let R = 0, G = 0, B = 0, W = 0;
             for (let j = 0; j < ys[y].length; j++) {
@@ -92,7 +93,7 @@ function* fitSteps(im, n, r) {
                 }
             }
             out[o] = Math.round(R / W); out[o + 1] = Math.round(G / W); out[o + 2] = Math.round(B / W);
-            out[o + 3] = Math.round(255 * corner(x, y, n, r));
+            out[o + 3] = r ? Math.round(255 * corner(x, y, n, m, r)) : 255;
         }
         if (y % 8 === 7) yield;
     }
@@ -114,8 +115,18 @@ function placeholder(n, r, tile, ink) {
                 seg(u, v, 0.43, 0.375, 0.64, 0.33) - 0.0175, seg(u, v, 0.43, 0.395, 0.64, 0.35) - 0.0175, head(u, v, 0.378, 0.645), head(u, v, 0.588, 0.60));
             const a = Math.max(0, Math.min(1, 0.5 - d * n));
             for (let c = 0; c < 3; c++) out[o + c] = Math.round(tile[c] + (ink[c] - tile[c]) * a);
-            out[o + 3] = Math.round(255 * corner(x, y, n, r));
+            out[o + 3] = Math.round(255 * corner(x, y, n, n, r));
         }
+    }
+    return out;
+}
+
+/** The cover px (null: none, the tile's colour) in a mask's shape: alpha the shape, red how bright the cover is, green the tile. */
+function masked(px, mask, tile) {
+    const out = Buffer.alloc(mask.length);
+    for (let o = 0; o < mask.length; o += 4) {
+        for (let c = 0; c < 3; c++) out[o + c] = Math.round(px ? px[o + c] * mask[o] / 255 : tile[c] * mask[o + 1] / 255);
+        out[o + 3] = mask[o + 3];
     }
     return out;
 }
@@ -131,7 +142,8 @@ class CoverArt {
         this.song = { key: '', title: '', album: '', track: null, fresh: false, at: -1e9 };
         this.players = {};          // instance -> { meta, state, playAt, elapsed, total, at, moved }
         this.reading = null;        // { tkey, was, album, timers }
-        this.shown = null;          // { id, size, px }
+        this.shown = {};            // size -> { id, px }: the cover as each widget shows it
+        this.decoded = null;        // { id, im, timer }: the last one decoded, kept DECODED_MS for the other widgets
         this.title = ''; this.titleAt = -1e9;      // what image() was last asked for
         this.busy = ''; this.bad = {};
         this.subs = null; this.logged = 0;
@@ -245,24 +257,33 @@ class CoverArt {
         return this.now() - this.titleAt < HOLD_MS ? undefined : null;
     }
 
-    /** The cover for the song named title, n x n with corners r: { id, px } or null. Decodes in the background. */
-    image(title, n, r) {
+    /** The cover for the song named title, n x m with corners r: { id, px } or null. Decodes in the background. */
+    image(title, n, m, r) {
         if (title !== this.title) { this.title = title; this.titleAt = this.now(); }
-        const c = this._pick(title), size = n + ':' + r;
+        const c = this._pick(title), size = [n, m, r].join(':');
         if (c === null) return null;
-        const last = this.shown && this.shown.size === size ? this.shown : null;
+        const last = this.shown[size] || null;
         if (c === undefined || (last && last.id === c.id)) return last;
         if (this.bad[c.id]) return null;
         if (!this.busy) {
             this.busy = c.id;
             const t0 = this.now();
-            run(decodeSteps(c.bytes), 6).then((im) => run(fitSteps(im, n, r), 6).then((px) => {
-                this.shown = { id: c.id, size, px };
-                this._note(im.w + 'x' + im.h + ' ready in ' + (this.now() - t0) + ' ms');
-            })).catch((e) => { this.bad = { [c.id]: true }; this._note('not usable (' + ((e && e.kind) || (e && e.name)) + ')'); }).then(() => { this.busy = ''; });
+            const have = this.decoded && this.decoded.id === c.id ? this.decoded.im : null;
+            (have ? Promise.resolve(have) : run(decodeSteps(c.bytes), 6)).then((im) => {
+                if (!have) {
+                    if (this.decoded) clearTimeout(this.decoded.timer);
+                    const timer = setTimeout(() => { this.decoded = null; }, DECODED_MS);
+                    if (timer.unref) timer.unref();
+                    this.decoded = { id: c.id, im, timer };
+                }
+                return run(fitSteps(im, n, m, r), 6).then((px) => {
+                    this.shown[size] = { id: c.id, px };
+                    this._note(im.w + 'x' + im.h + ' ready in ' + (this.now() - t0) + ' ms');
+                });
+            }).catch((e) => { this.bad = { [c.id]: true }; this._note('not usable (' + ((e && e.kind) || (e && e.name)) + ')'); }).then(() => { this.busy = ''; });
         }
         return last;
     }
 }
 
-module.exports = { CoverArt, MP, placeholder, parseItems, parseState, fitSteps };
+module.exports = { CoverArt, MP, placeholder, masked, parseItems, parseState, fitSteps };

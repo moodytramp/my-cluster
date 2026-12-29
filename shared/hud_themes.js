@@ -273,7 +273,29 @@ const THEMES = {
     },
 };
 THEMES.blades_eco = Object.assign({}, THEMES.blades, { name: 'Blades (Eco Pro)', modes: false, accent: [40, 140, 255, 255], arc: [40, 140, 255, 255], needle: [40, 140, 255, 255] });
+THEMES.prism = {
+    name: 'Prism', modes: true,
+    fg: [244, 246, 248, 255], dim: [150, 155, 165, 255], track: [28, 33, 42, 255], arc: [255, 52, 38, 255], accent: [255, 150, 60, 255],
+    glow: 0, stripe: false, bar: { low: [255, 52, 38], mid: [255, 150, 60], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [255, 52, 38], to: [255, 150, 60] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [13, 18, 27, 255], line: [244, 246, 248, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [214, 40, 24, 190],
+};
+THEMES.prism_sport = {
+    name: 'Prism (Sport)',
+    fg: [244, 246, 248, 255], dim: [150, 155, 165, 255], track: [28, 33, 42, 255], arc: [255, 150, 20, 255], accent: [255, 214, 90, 255],
+    glow: 0, stripe: false, bar: { low: [255, 150, 20], mid: [255, 214, 90], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [255, 150, 20], to: [255, 214, 90] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [13, 18, 27, 255], line: [244, 246, 248, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [214, 112, 10, 190],
+};
+THEMES.prism_eco = {
+    name: 'Prism (Eco Pro)',
+    fg: [244, 246, 248, 255], dim: [150, 155, 165, 255], track: [28, 33, 42, 255], arc: [30, 130, 255, 255], accent: [90, 210, 255, 255],
+    glow: 0, stripe: false, bar: { low: [30, 130, 255], mid: [90, 210, 255], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [30, 130, 255], to: [90, 210, 255] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [13, 18, 27, 255], line: [244, 246, 248, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [24, 98, 214, 190],
+};
 Object.assign(THEMES, require('./dial_themes'));
+['vertex', 'vertex_sport', 'vertex_eco'].forEach((k) => { THEMES[k].blade = [92, 96, 104, 255]; });      // Vertex V2's right blade without a cover
 // every theme: the shift-point red, used by "hot" (the gear and SHIFT at the shift point, the rev bar past it)
 Object.keys(THEMES).forEach((k) => { THEMES[k].hot = [255, 42, 42, 255]; });
 

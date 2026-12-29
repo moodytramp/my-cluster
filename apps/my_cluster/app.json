@@ -1,8 +1,8 @@
 {
   "id": "my_cluster",
   "title": "My Cluster",
-  "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
-  "version": "1.3.0",
+  "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
+  "version": "1.4.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -93,14 +93,14 @@
       "playerMetadata": "rs",
       "trackProgress": "rs",
       "coverArt": "rs",
-      "_optional": "now playing (title, artist, progress, cover) in Halo V2"
+      "_optional": "now playing (title, artist, progress, cover) in Halo V2 and Vertex V2"
     },
     "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
       "_instances": "*",
       "currentItemMetadata": "rs",
       "currentItemTime": "rs",
       "playerState": "rs",
-      "_optional": "the album cover of Bluetooth, CarPlay and USB in Halo V2, where the head unit's own media state has none"
+      "_optional": "the album cover of Bluetooth, CarPlay and USB in Halo V2 and Vertex V2, where the head unit's own media state has none"
     },
     "de.bmw.infotainment.vehicle.TPMS": {
       "statusTyrePressure": "rs",
@@ -183,6 +183,14 @@
           "Vertex"
         ],
         [
+          "vertex2",
+          "Vertex V2"
+        ],
+        [
+          "prism",
+          "Prism"
+        ],
+        [
           "tifosi",
           "Tifosi"
         ],
@@ -249,6 +257,14 @@
           "Vertex"
         ],
         [
+          "vertex2",
+          "Vertex V2"
+        ],
+        [
+          "prism",
+          "Prism"
+        ],
+        [
           "tifosi",
           "Tifosi"
         ],
@@ -309,6 +325,14 @@
           "Vertex"
         ],
         [
+          "vertex2",
+          "Vertex V2"
+        ],
+        [
+          "prism",
+          "Prism"
+        ],
+        [
           "tifosi",
           "Tifosi"
         ],
@@ -367,6 +391,14 @@
         [
           "vertex",
           "Vertex"
+        ],
+        [
+          "vertex2",
+          "Vertex V2"
+        ],
+        [
+          "prism",
+          "Prism"
         ],
         [
           "tifosi",
@@ -433,6 +465,14 @@
           "Vertex"
         ],
         [
+          "vertex2",
+          "Vertex V2"
+        ],
+        [
+          "prism",
+          "Prism"
+        ],
+        [
           "tifosi",
           "Tifosi"
         ],
@@ -495,6 +535,14 @@
         [
           "vertex",
           "Vertex"
+        ],
+        [
+          "vertex2",
+          "Vertex V2"
+        ],
+        [
+          "prism",
+          "Prism"
         ],
         [
           "tifosi",

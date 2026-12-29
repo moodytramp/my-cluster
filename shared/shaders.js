@@ -1845,4 +1845,41 @@ void main() {
 }
 `;
 
-module.exports = { grad: GRAD, gauge: GAUGE, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH };
+const LEVEL = `// A straight readout's live parts, under or over its picture: the lit part up to a marker at u_v (px in the layer).
+// Upright (u_slant.x = 0): lit from the bottom up, a marker line across, a soft glow round it. Lying (u_slant.x > 0): lit
+// from the left, brighter towards the marker, whose line leans by u_slant.y px per px down.
+//   u_mark marker rgb, thickness px; u_fill lit rgba; u_glow glow px, alpha; u_track lying: top and bottom of the lit part
+precision mediump float;
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform float u_v;
+uniform vec2 u_slant;
+uniform vec4 u_mark;
+uniform vec4 u_fill;
+uniform vec2 u_glow;
+uniform vec2 u_track;
+
+void main() {
+    vec2 p = v_uv * u_size;
+    vec4 c = vec4(0.0);
+    if (u_slant.x < 0.5) {
+        float d = p.y - u_v, h = u_mark.w * 0.5;
+        float lit = clamp(d + 0.5, 0.0, 1.0) * u_fill.a * (0.45 + 0.55 * u_v / max(p.y, 1.0));
+        float g = u_glow.y * clamp(1.0 - abs(d) / u_glow.x, 0.0, 1.0);
+        g *= g / max(u_glow.y, 0.01);
+        float a = lit + g * (1.0 - lit);
+        c = vec4(mix(u_fill.rgb, u_mark.rgb, g / max(a, 0.001)), a);
+        float m = clamp(h - abs(d) + 0.5, 0.0, 1.0);
+        c = mix(c, vec4(u_mark.rgb, 1.0), m);
+    } else {
+        float d = p.x - (u_v + (p.y - u_track.y) * u_slant.y), h = u_mark.w * 0.5;
+        float band = clamp(p.y - u_track.x + 0.5, 0.0, 1.0) * clamp(u_track.y - p.y + 0.5, 0.0, 1.0);
+        float lit = clamp(-d - h - 3.0, 0.0, 1.0) * band * u_fill.a * clamp(p.x / max(u_v, 1.0), 0.0, 1.0);
+        float m = clamp(h - abs(d) + 0.5, 0.0, 1.0) * clamp(u_track.y - p.y + 0.5, 0.0, 1.0);
+        c = mix(vec4(u_fill.rgb, lit), vec4(u_mark.rgb, 1.0), m);
+    }
+    gl_FragColor = c;
+}
+`;
+
+module.exports = { grad: GRAD, gauge: GAUGE, level: LEVEL, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH };

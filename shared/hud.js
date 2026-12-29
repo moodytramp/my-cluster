@@ -157,6 +157,9 @@
  *             "max"; "center" [x, y] target px; "start" / "sweep" degrees clockwise from 3 o'clock; "band" [inner r, outer r, round
  *             ends 0 / 1] in "colors" [left, right] roles, "red" (rpm the red starts at), "segs" [n, gap degrees]; "needle" [from r,
  *             to r, half width at each] in "needleColor", "shadow" [dx, dy, alpha, extra half width]
+ *   level     effect layer (shaders.js level): a straight readout's lit part and marker. "signal" between "min" and "max" runs
+ *             "from" .. "to" (target px; y, or x with "lying": true); "mark" px and "markColor"; "fillColor"; "glow" [px, alpha];
+ *             lying: "track" [top, bottom] target px of the lit part, "lean" px per px down
  * A theme may list "modes": true: "<theme>_sport" / "<theme>_eco" are its colours in those drive modes.
  *   nav       image layer, always its own (never packed): turn-by-turn directions, Redline's (cauliflowermossgrape/
  *             idrive7-apps, MIT; shared/nav.js reads BMW's guidance service, shared/hud_nav.js draws the 200x76 picture:
@@ -2507,6 +2510,15 @@ class HudApp {
             c.uniform(ref, 'u_y', [sp[0] - w.y, sp[1] - w.y]);
             c.uniform(ref, 'u_hole', this._hole(w));
             c.uniform(ref, 'u_holeR', [this._holeRadius(w)]);
+        } else if (w.type === 'level') {
+            const tr = w.track || [w.y, w.y + w.h];
+            c.uniform(ref, 'u_size', [w.w, w.h]);
+            c.uniform(ref, 'u_v', [w.from - (w.lying ? w.x : w.y)]);
+            c.uniform(ref, 'u_slant', [w.lying ? 1 : 0, w.lean || 0]);
+            c.uniform(ref, 'u_mark', rgb(color(t, w.markColor || 'needle')).concat([w.mark || 6]));
+            c.uniform(ref, 'u_fill', rgba(color(t, w.fillColor || 'fill')));
+            c.uniform(ref, 'u_glow', w.glow || [1, 0]);
+            c.uniform(ref, 'u_track', [tr[0] - w.y, tr[1] - w.y]);
         } else if (w.type === 'gauge') {
             const cs = w.colors || ['accent', 'accent'], rad = Math.PI / 180, sh = w.shadow || [0, 0, 0, 0];
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -2846,6 +2858,13 @@ class HudApp {
             x.last = key;
             x.c.uniform(x.ref, 'u_value', [q]);
             x.c.uniform(x.ref, 'u_flash', [flash ? 1 : 0]);
+        } else if (w.type === 'level') {
+            const raw = this._raw(w.signal);
+            const f = isNum(raw) ? Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) : 0;
+            const v = Math.round((w.from + (w.to - w.from) * f - (w.lying ? w.x : w.y)) * 2) / 2;
+            if (!force && v === x.last) return;
+            x.last = v;
+            x.c.uniform(x.ref, 'u_v', [v]);
         } else if (w.type === 'gauge') {
             const raw = this._raw(w.signal);
             const q = isNum(raw) ? Math.round(Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) * 500) / 500 : 0;

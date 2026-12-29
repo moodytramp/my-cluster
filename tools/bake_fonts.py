@@ -114,6 +114,13 @@ CLUSTER_FONTS = [
     ('h_gear', 'Barlow-Medium.ttf', 32, DIGITS + 'PRNDSM-'),
     ('h_label', 'Barlow-Medium.ttf', 22, UPPER + LOWER + DIGITS + '/°.:- '),
 ]
+# Blades: our own wide square numerals (tools/make_blade_font.py), the small print in Barlow
+CLUSTER_FONTS += [
+    ('k_gear', 'BladeWide.ttf', 140, DIGITS + 'PRNDSM-', 0, None, None, '', False),
+    ('k_speed', 'BladeWide.ttf', 90, DIGITS + '-', 0, None, None, '', False),
+    ('k_val', 'BarlowSemiCondensed-SemiBold.ttf', 40, DIGITS + ':+-. ', 0, None, None, '', False),
+    ('k_unit', 'Barlow-Medium.ttf', 28, LOWER + UPPER + '/ °', 0, None, None, '°'),
+]
 # the dial themes' sizes (tools/gen_dials.py)
 CLUSTER_FONTS += [tuple(x) for x in __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dials', 'fonts.json')))]
 # only the sizes this app's layouts use

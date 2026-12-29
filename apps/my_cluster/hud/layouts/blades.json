@@ -1,0 +1,572 @@
+{
+ "schemaVersion": 2,
+ "name": "Blades",
+ "theme": "blades",
+ "packWaste": 1.6,
+ "_about": "Made by tools/gen_blades.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "bg",
+    "bg"
+   ],
+   "span": [
+    0,
+    720
+   ]
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "bg",
+    "bg"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "bg",
+    "bg"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "live_left",
+   "type": "level",
+   "z": 1,
+   "x": 500,
+   "y": 88,
+   "w": 260,
+   "h": 498,
+   "signal": "rpm",
+   "min": 0,
+   "max": 8000,
+   "from": 586,
+   "to": 88,
+   "mark": 10,
+   "glow": [
+    60,
+    0.5
+   ]
+  },
+  {
+   "id": "live_right",
+   "type": "level",
+   "z": 1,
+   "x": 1160,
+   "y": 88,
+   "w": 260,
+   "h": 498,
+   "signal": "rpm",
+   "min": 0,
+   "max": 8000,
+   "from": 586,
+   "to": 88,
+   "mark": 10,
+   "glow": [
+    60,
+    0.5
+   ]
+  },
+  {
+   "id": "lit_fuel",
+   "type": "gauge",
+   "z": 1,
+   "x": 84,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "center": [
+    221.3,
+    495.7
+   ],
+   "start": 76,
+   "sweep": 144,
+   "band": [
+    20,
+    190,
+    0
+   ],
+   "colors": [
+    "dial",
+    "dial"
+   ]
+  },
+  {
+   "id": "pointer_fuel",
+   "type": "gauge",
+   "z": 3,
+   "x": 84,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "conn": 1,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "center": [
+    221.3,
+    495.7
+   ],
+   "start": 76,
+   "sweep": 144,
+   "needle": [
+    30,
+    190,
+    3.2,
+    3.2
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "lit_oil",
+   "type": "gauge",
+   "z": 1,
+   "x": 1658,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "signal": "oil",
+   "min": 50,
+   "max": 150,
+   "center": [
+    1698.7,
+    495.7
+   ],
+   "start": 104,
+   "sweep": -144,
+   "band": [
+    20,
+    190,
+    0
+   ],
+   "colors": [
+    "dial",
+    "dial"
+   ]
+  },
+  {
+   "id": "pointer_oil",
+   "type": "gauge",
+   "z": 3,
+   "x": 1658,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "conn": 1,
+   "signal": "oil",
+   "min": 50,
+   "max": 150,
+   "center": [
+    1698.7,
+    495.7
+   ],
+   "start": 104,
+   "sweep": -144,
+   "needle": [
+    30,
+    190,
+    3.2,
+    3.2
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "live_coolant",
+   "type": "level",
+   "z": 6,
+   "x": 252,
+   "y": 257,
+   "w": 208,
+   "h": 24,
+   "conn": 1,
+   "signal": "coolant",
+   "min": 70,
+   "max": 130,
+   "from": 266,
+   "to": 450,
+   "lying": true,
+   "track": [
+    265,
+    277
+   ],
+   "lean": 0.75,
+   "mark": 4.5,
+   "markColor": "lit",
+   "fillColor": "lit"
+  },
+  {
+   "id": "live_boost",
+   "type": "level",
+   "z": 6,
+   "x": 252,
+   "y": 370,
+   "w": 208,
+   "h": 24,
+   "conn": 1,
+   "signal": "boost",
+   "min": 0,
+   "max": 2,
+   "from": 266,
+   "to": 450,
+   "lying": true,
+   "track": [
+    378,
+    390
+   ],
+   "lean": 0.75,
+   "mark": 4.5,
+   "markColor": "lit",
+   "fillColor": "lit"
+  },
+  {
+   "id": "live_torque",
+   "type": "level",
+   "z": 6,
+   "x": 1432,
+   "y": 257,
+   "w": 248,
+   "h": 24,
+   "conn": 1,
+   "signal": "torquePct",
+   "min": 0,
+   "max": 100,
+   "from": 1446,
+   "to": 1670,
+   "lying": true,
+   "track": [
+    268,
+    275
+   ],
+   "lean": 0.75,
+   "mark": 5,
+   "markColor": "needle",
+   "fillColor": "dial"
+  },
+  {
+   "id": "live_power",
+   "type": "level",
+   "z": 6,
+   "x": 1432,
+   "y": 370,
+   "w": 248,
+   "h": 24,
+   "conn": 1,
+   "signal": "powerPct",
+   "min": 0,
+   "max": 114.28571428571429,
+   "from": 1446,
+   "to": 1670,
+   "lying": true,
+   "track": [
+    381,
+    388
+   ],
+   "lean": 0.75,
+   "mark": 5,
+   "markColor": "needle",
+   "fillColor": "dial"
+  },
+  {
+   "id": "pic_left",
+   "type": "picture",
+   "z": 2,
+   "x": 500,
+   "y": 60,
+   "w": 260,
+   "h": 552,
+   "conn": 2,
+   "picture": "blades_left"
+  },
+  {
+   "id": "pic_right",
+   "type": "picture",
+   "z": 2,
+   "x": 1160,
+   "y": 60,
+   "w": 260,
+   "h": 552,
+   "conn": 2,
+   "picture": "blades_right"
+  },
+  {
+   "id": "pic_fuel_lit",
+   "type": "picture",
+   "z": 2,
+   "x": 84,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "conn": 1,
+   "picture": "blades_fuel_lit"
+  },
+  {
+   "id": "pic_oil_lit",
+   "type": "picture",
+   "z": 2,
+   "x": 1658,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "conn": 1,
+   "picture": "blades_oil_lit"
+  },
+  {
+   "id": "pic_fuel",
+   "type": "picture",
+   "z": 4,
+   "x": 84,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "conn": 2,
+   "picture": "blades_fuel"
+  },
+  {
+   "id": "pic_oil",
+   "type": "picture",
+   "z": 4,
+   "x": 1658,
+   "y": 418,
+   "w": 178,
+   "h": 220,
+   "conn": 2,
+   "picture": "blades_oil"
+  },
+  {
+   "id": "pic_bars_l",
+   "type": "picture",
+   "z": 5,
+   "x": 244,
+   "y": 209,
+   "w": 238,
+   "h": 221,
+   "conn": 2,
+   "picture": "blades_bars_l"
+  },
+  {
+   "id": "pic_bars_r",
+   "type": "picture",
+   "z": 5,
+   "x": 1424,
+   "y": 209,
+   "w": 278,
+   "h": 221,
+   "conn": 2,
+   "picture": "blades_bars_r"
+  },
+  {
+   "id": "pic_middle",
+   "type": "picture",
+   "z": 2,
+   "x": 720,
+   "y": 316,
+   "w": 480,
+   "h": 84,
+   "conn": 2,
+   "picture": "blades_middle"
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 800,
+   "y": 266,
+   "w": 320,
+   "h": 102,
+   "conn": 3,
+   "text": "{{gear}}",
+   "font": "k_gear",
+   "color": "fg",
+   "align": "center",
+   "hotWhen": "now"
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "z": 5,
+   "x": 800,
+   "y": 424,
+   "w": 320,
+   "h": 67,
+   "conn": 3,
+   "text": "{{speed}}",
+   "font": "k_speed",
+   "color": "fg",
+   "align": "center"
+  },
+  {
+   "id": "speed_u",
+   "type": "text",
+   "z": 5,
+   "x": 1116,
+   "y": 428,
+   "w": 90,
+   "h": 31,
+   "conn": 3,
+   "text": "{{u:speedLc}}",
+   "font": "k_unit",
+   "color": "dim",
+   "align": "left"
+  },
+  {
+   "id": "rpm_u",
+   "type": "text",
+   "z": 5,
+   "x": 1334,
+   "y": 570,
+   "w": 170,
+   "h": 27,
+   "conn": 3,
+   "text": "1/min x1000",
+   "font": "i_m25",
+   "color": "dim",
+   "align": "left"
+  },
+  {
+   "id": "oil_u",
+   "type": "text",
+   "z": 5,
+   "x": 1822,
+   "y": 554,
+   "w": 50,
+   "h": 31,
+   "conn": 3,
+   "text": "{{u:temp}}",
+   "font": "k_unit",
+   "color": "dim",
+   "align": "left"
+  },
+  {
+   "id": "oilcan",
+   "type": "icon",
+   "z": 5,
+   "x": 1822,
+   "y": 592,
+   "w": 38,
+   "h": 22,
+   "conn": 3,
+   "icon": "oilcan",
+   "color": "dim"
+  },
+  {
+   "id": "pump2",
+   "type": "icon",
+   "z": 5,
+   "x": 220,
+   "y": 672,
+   "w": 30,
+   "h": 32,
+   "conn": 3,
+   "icon": "fuel",
+   "color": "dim",
+   "stripRow": "l"
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "z": 5,
+   "x": 256,
+   "y": 672,
+   "w": 84,
+   "h": 32,
+   "conn": 3,
+   "text": "{{range}} ",
+   "font": "k_val",
+   "color": "fg",
+   "align": "right",
+   "stripRow": "l"
+  },
+  {
+   "id": "range_u",
+   "type": "text",
+   "z": 5,
+   "x": 342,
+   "y": 679,
+   "w": 50,
+   "h": 31,
+   "conn": 3,
+   "text": "{{u:distLc}}",
+   "font": "k_unit",
+   "color": "dim",
+   "align": "left",
+   "stripRow": "l"
+  },
+  {
+   "id": "time",
+   "type": "text",
+   "z": 5,
+   "x": 440,
+   "y": 672,
+   "w": 110,
+   "h": 32,
+   "conn": 3,
+   "text": "{{time}}",
+   "font": "k_val",
+   "color": "fg",
+   "align": "left",
+   "stripRow": "l"
+  },
+  {
+   "id": "out",
+   "type": "text",
+   "z": 5,
+   "x": 1480,
+   "y": 672,
+   "w": 96,
+   "h": 32,
+   "conn": 3,
+   "text": "{{ambient}}",
+   "font": "k_val",
+   "color": "fg",
+   "align": "right",
+   "stripRow": "r"
+  },
+  {
+   "id": "out_u",
+   "type": "text",
+   "z": 5,
+   "x": 1584,
+   "y": 679,
+   "w": 50,
+   "h": 31,
+   "conn": 3,
+   "text": "{{u:temp}}",
+   "font": "k_unit",
+   "color": "dim",
+   "align": "left",
+   "stripRow": "r"
+  }
+ ]
+}

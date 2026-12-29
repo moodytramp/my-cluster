@@ -4,6 +4,7 @@
    Needs Pillow. Then: python3 tools/bake_fonts.py my_cluster"""
 import base64, io, json, os, re, struct, sys, zlib
 from PIL import Image, ImageChops
+from dial_png import png
 SRC, PICS = sys.argv[1], sys.argv[2]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 HUD = os.path.join(ROOT, 'apps', 'my_cluster', 'hud')
@@ -59,23 +60,6 @@ def metrics(name):
     f = ImageFont.truetype(os.path.join(ROOT, 'tools', 'fonts-src', file), size)
     b = [f.getbbox(c, anchor='ls') for c in chars if c not in ' °']
     return max(x[3] for x in b) - min(x[1] for x in b) + 4, 2 - min(x[1] for x in b)
-
-def png(im):
-    """The packed rows of a PNG of im (RGB or RGBA), as shared/pictures.js unpacks them."""
-    best = None
-    rows = im.tobytes(); ch = len(im.getbands()); n = im.width * ch; was = bytes(n); out = bytearray()
-    for y in range(im.height):
-        r = rows[y * n:(y + 1) * n]
-        left = bytes(ch) + r[:-ch]; ul = bytes(ch) + was[:-ch]
-        sub = bytes((a - b) & 255 for a, b in zip(r, left)); up = bytes((a - b) & 255 for a, b in zip(r, was))
-        pae = bytearray()
-        for x, a, b, c in zip(r, left, was, ul):
-            p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-            pae.append((x - (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255)
-        cost = lambda d: sum(v if v < 128 else 256 - v for v in d)
-        f, d = min(((1, sub), (2, up), (4, bytes(pae))), key=lambda t: cost(t[1]))
-        out.append(f); out += d; was = r
-    return dict(w=im.width, h=im.height, ch=ch, z=base64.b64encode(zlib.compress(bytes(out), 9)).decode())
 
 def save(path, v):
     os.makedirs(os.path.dirname(path), exist_ok=True)

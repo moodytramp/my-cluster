@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.0
+
+New theme: Blades, a sport cluster with two rev blades, bracket gauges for fuel and oil, slim lines for coolant, boost, torque and power, and its own numerals. New widget type: level.
+
 ## 1.0.0
 
 The Halo, Aura, Dual Glass, Meridian, Overtake, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s themes, on Cluster Themes 0.19.11. The original themes and HUD Widgets are left out. New widget types: picture, grad, gauge.

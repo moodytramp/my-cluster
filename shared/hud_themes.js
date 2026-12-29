@@ -233,6 +233,14 @@ const THEMES = {
     },
     // Halo (layouts halo*.json): one slim glowing rev curve over a large speed, black and open. The three share one
     // layout; the drive mode picks the colours (inComfort / inSport / inEco).
+    // Blades (layout blades.json, tools/gen_blades.py): traced from a photo of the real cluster in its sport look
+    blades: {
+        name: 'Blades', modes: true,
+        fg: [226, 227, 242, 255], dim: [128, 130, 142, 255], track: [70, 71, 80, 255], arc: [240, 44, 36, 255], glow: 0, stripe: false,
+        bar: { low: [226, 227, 242], mid: [240, 44, 36], high: [255, 60, 46], midAt: 'shift' }, rev: { from: [226, 227, 242], to: [240, 44, 36] },
+        bg: [0, 0, 0, 255], panel: [0, 0, 0, 255], line: [226, 227, 242, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+        accent: [240, 44, 36, 255], needle: [240, 44, 36, 255], fill: [120, 120, 138, 92], lit: [226, 227, 242, 255], dial: [196, 197, 220, 255],
+    },
     halo: {
         name: 'Halo', modes: true,
         fg: [255, 255, 255, 255], dim: [142, 149, 163, 255], track: [32, 36, 44, 255], arc: [74, 155, 255, 255],
@@ -264,6 +272,7 @@ const THEMES = {
         ribbon: { stops: [[47, 184, 166], [112, 214, 192], [185, 245, 220], [255, 69, 58], [255, 69, 58]], at: [0.42, 0.826, 0.834, 1] },
     },
 };
+THEMES.blades_eco = Object.assign({}, THEMES.blades, { name: 'Blades (Eco Pro)', modes: false, accent: [40, 140, 255, 255], arc: [40, 140, 255, 255], needle: [40, 140, 255, 255] });
 Object.assign(THEMES, require('./dial_themes'));
 // every theme: the shift-point red, used by "hot" (the gear and SHIFT at the shift point, the rev bar past it)
 Object.keys(THEMES).forEach((k) => { THEMES[k].hot = [255, 42, 42, 255]; });

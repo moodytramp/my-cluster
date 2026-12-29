@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.4
+
+Blades: the mark at 5 is flat where the red begins.
+
 ## 1.1.3
 
 Blades: the revs run from 0 to 6, with the edge red from 5.

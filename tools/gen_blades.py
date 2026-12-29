@@ -96,7 +96,11 @@ def blade(acc):
         n = h / 2; y = yr(n); x = xat(OUT, y)
         if h in (0, 2 * TOP): b.line([(x, y), (x + 16, y)], 2.5, (136, 136, 145) if h == 0 else RED); continue
         l = 21 if h % 2 else 38; c = RED if n > REDLINE else WHITE
-        b.poly([(xat(OUT, y - 9), y - 9), (x + 8, y - 2.6), (x + l, y - 1.6), (x + l, y + 1.6), (x + 8, y + 2.6), (xat(OUT, y + 9), y + 9)], c)
+        if n == REDLINE:                                  # the edge changes colour on a level line
+            l0, l1 = offset(OUT, -2.5), offset(OUT, 2.5)
+            b.poly([(xat(l0, y - 12), y - 12), (xat(l1, y - 12), y - 12), (xat(l1, y - 1.6), y - 1.6), (xat(l0, y - 1.6), y - 1.6)], RED)
+        top = [(xat(offset(OUT, -2.5), y - 1.6), y - 1.6)] if n == REDLINE else [(xat(OUT, y - 9), y - 9), (x + 8, y - 2.6)]     # flat where the red begins
+        b.poly(top + [(x + l, y - 1.6), (x + l, y + 1.6), (x + 8, y + 2.6), (xat(OUT, y + 9), y + 9)], c)
     for t, x, y in scale(): b.text(x, y, t, 'BladeWide.ttf', 42, WHITE)
     return b
 

@@ -116,8 +116,8 @@ CLUSTER_FONTS = [
 ]
 # Blades: our own wide square numerals (tools/make_blade_font.py), the small print in Barlow
 CLUSTER_FONTS += [
-    ('k_gear', 'BladeWide.ttf', 140, DIGITS + 'PRNDSM-', 0, None, None, '', False),
-    ('k_speed', 'BladeWide.ttf', 90, DIGITS + '-', 0, None, None, '', False),
+    ('k_gear', 'BladeWide.ttf', 90, DIGITS + 'PRNDSM-', 0, None, None, '', False),
+    ('k_speed', 'BladeWide.ttf', 128, DIGITS + '-', 0, None, None, '', False),
     ('k_val', 'BarlowSemiCondensed-SemiBold.ttf', 40, DIGITS + ':+-. ', 0, None, None, '', False),
     ('k_unit', 'Barlow-Medium.ttf', 28, LOWER + UPPER + '/ °', 0, None, None, '°'),
 ]

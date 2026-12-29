@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.1
+
+Blades: the speed is the large number, the gear stands under it.
+
 ## 1.1.0
 
 New theme: Blades, a sport cluster with two rev blades, bracket gauges for fuel and oil, slim lines for coolant, boost, torque and power, and its own numerals. New widget type: level.

@@ -189,13 +189,13 @@ def bars(two):
     for n, x0, x1, y, u, lab, parts, red, ic, *_ in two: bar(b, x0, x1, y, u, lab, parts, red, ic)
     return b
 for n, two in (('bars_l', BARS[:2]), ('bars_r', BARS[2:])): add(n, bars(two).b, lambda a: bars(two).done(), False)
-MB = (720, 316, 1200, 400)
+MB = (720, 374, 1200, 492)
 def middle(a):
     b = Pic(MB); y = 388; b.line([(794, y), (1124, y)], 2.2, (104, 105, 116))
     for s in (1, -1):
         X = lambda x: x if s > 0 else 2 * CX - x
         b.poly([(X(742), y - 4), (X(780), y - 4), (X(787), y + 3.5), (X(748), y + 3.5)], WHITE); b.poly([(X(726), y - 3), (X(738), y - 3), (X(743), y + 2), (X(732), y + 1)], (150, 151, 164))
-    for i, y in enumerate((326, 345, 362)): b.poly([(1100, y - 5 + i), (1130 + 3 * i, y - 5 + i), (1148, y + 5), (1148, y + 9 - i), (1128 + 3 * i, y + 3 - i / 2), (1100, y + 3 - i / 2)], (168, 169, 192))
+    for i, y in enumerate((440, 459, 476)): b.poly([(1062, y - 5 + i), (1092 + 3 * i, y - 5 + i), (1110, y + 5), (1110, y + 9 - i), (1090 + 3 * i, y + 3 - i / 2), (1062, y + 3 - i / 2)], (168, 169, 192))
     return b.done()
 add('middle', MB, middle, False)
 
@@ -216,8 +216,8 @@ for n, x0, x1, y, *r in BARS:
 Z = dict(fuel=4, oil=4, bars_l=5, bars_r=5)
 for n, b in pics.pop('box').items(): w('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], Z.get(n, 2), 1 if n.endswith('_lit') else 2, picture='blades_' + n)
 def t(id, s, f, col, x, y, ww, h, al='left', **k): w(id, 'text', x, y, ww, h, 5, 3, text=s, font=f, color=col, align=al, **k)
-t('gear', '{{gear}}', 'k_gear', 'fg', 800, 264, 320, 106, 'center', hotWhen='now'); t('speed', '{{speed}}', 'k_speed', 'fg', 800, 423, 320, 68, 'center')
-t('speed_u', '{{u:speedLc}}', 'k_unit', 'dim', 1116, 425, 90, 36)
+t('gear', '{{gear}}', 'k_gear', 'fg', 850, 423, 220, 68, 'center', hotWhen='now'); t('speed', '{{speed}}', 'k_speed', 'fg', 760, 266, 400, 100, 'center')
+t('speed_u', '{{u:speedLc}}', 'k_unit', 'dim', 1150, 335, 80, 36)
 t('rpm_u', '1/min x1000', 'i_m25', 'dim', 1334, 566, 170, 36)
 t('oil_u', '{{u:temp}}', 'k_unit', 'dim', 1822, 552, 50, 36); w('oilcan', 'icon', 1822, 592, 38, 22, 5, 3, icon='oilcan', color='dim')
 w('pump2', 'icon', 220, 672, 30, 32, 5, 3, icon='fuel', color='dim', stripRow='l')
@@ -235,6 +235,6 @@ by = {q['id']: q for q in W}                               # the small units sta
 for u, n in (('range_u', 'range'), ('out_u', 'out')):
     try: by[u]['y'] = by[n]['y'] + fit(by[n]['font'])['baseline'] - fit(by[u]['font'])['baseline']
     except FileNotFoundError: pass
-json.dump(dict(schemaVersion=2, name='Blades', theme='blades', packWaste=1.6, _about='Made by tools/gen_blades.py (edit that and run it again).', widgets=W), open(os.path.join(HUD, 'layouts', 'blades.json'), 'w'), indent=1, ensure_ascii=False)
+json.dump(dict(schemaVersion=2, name='Blades', theme='blades', packWaste=2, _about='Made by tools/gen_blades.py (edit that and run it again).', widgets=W), open(os.path.join(HUD, 'layouts', 'blades.json'), 'w'), indent=1, ensure_ascii=False)
 for n, im in pics.items(): json.dump(png(im), open(os.path.join(HUD, 'pictures', 'blades_%s.json' % n), 'w'), separators=(',', ':'))
 print(len(W), 'widgets', len(pics), 'pictures')

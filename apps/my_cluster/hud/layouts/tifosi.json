@@ -1,0 +1,307 @@
+{
+ "schemaVersion": 2,
+ "name": "Tifosi",
+ "theme": "tifosi",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_dials.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ]
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "pic_left",
+   "type": "picture",
+   "z": 1,
+   "x": 182,
+   "y": 188,
+   "w": 404,
+   "h": 404,
+   "picture": "tifosi_left",
+   "conn": 1
+  },
+  {
+   "id": "pic_revs",
+   "type": "picture",
+   "z": 1,
+   "x": 700,
+   "y": 130,
+   "w": 520,
+   "h": 520,
+   "picture": "tifosi_revs",
+   "conn": 1
+  },
+  {
+   "id": "pic_right",
+   "type": "picture",
+   "z": 1,
+   "x": 1334,
+   "y": 188,
+   "w": 404,
+   "h": 404,
+   "picture": "tifosi_right",
+   "conn": 1
+  },
+  {
+   "id": "live_speed-arc",
+   "type": "gauge",
+   "z": 2,
+   "x": 199,
+   "y": 205,
+   "w": 370,
+   "h": 370,
+   "signal": "speed",
+   "min": 0,
+   "max": 260,
+   "center": [
+    384.0,
+    390.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "band": [
+    165.0,
+    177.0,
+    0
+   ],
+   "colors": [
+    "accent",
+    "accent"
+   ]
+  },
+  {
+   "id": "live_fuel-arc",
+   "type": "gauge",
+   "z": 2,
+   "x": 1351,
+   "y": 205,
+   "w": 370,
+   "h": 370,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "center": [
+    1536.0,
+    390.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "band": [
+    165.0,
+    177.0,
+    0
+   ],
+   "colors": [
+    "accent",
+    "accent"
+   ]
+  },
+  {
+   "id": "live_needle-revs",
+   "type": "gauge",
+   "z": 2,
+   "x": 744,
+   "y": 174,
+   "w": 431,
+   "h": 431,
+   "signal": "rpm",
+   "min": 0,
+   "max": 6000,
+   "center": [
+    960.0,
+    390.0
+   ],
+   "start": 140,
+   "sweep": 260,
+   "needle": [
+    44,
+    207.1,
+    6.01,
+    0.5
+   ],
+   "needleColor": "needle",
+   "shadow": [
+    4,
+    6,
+    0.349,
+    1.0
+   ]
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "z": 5,
+   "x": 244,
+   "y": 339,
+   "w": 280,
+   "h": 92,
+   "text": "{{speed}}",
+   "font": "i_b122n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "z": 5,
+   "x": 304,
+   "y": 493,
+   "w": 160,
+   "h": 31,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "i_m28",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 1426,
+   "y": 314,
+   "w": 220,
+   "h": 113,
+   "text": "{{gearnum}}",
+   "font": "i_b150n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 1456,
+   "y": 461,
+   "w": 160,
+   "h": 27,
+   "text": "{{modeShort}}",
+   "font": "i_m24",
+   "color": "accent",
+   "align": "center",
+   "spacing": 1,
+   "conn": 2
+  },
+  {
+   "id": "fuel",
+   "type": "text",
+   "z": 5,
+   "x": 1456,
+   "y": 498,
+   "w": 160,
+   "h": 28,
+   "text": "Fuel {{fuelPct}} %",
+   "font": "i_m26",
+   "color": "text-muted",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "clock",
+   "type": "text",
+   "z": 5,
+   "x": 600,
+   "y": 598,
+   "w": 110,
+   "h": 34,
+   "text": "{{time}}",
+   "font": "i_m32",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "oil",
+   "type": "text",
+   "z": 5,
+   "x": 1190,
+   "y": 600,
+   "w": 150,
+   "h": 28,
+   "text": "Oil {{oil}} {{u:temp}}",
+   "font": "i_m26",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "outside",
+   "type": "text",
+   "z": 5,
+   "x": 324,
+   "y": 603,
+   "w": 120,
+   "h": 28,
+   "text": "{{ambientN}} {{u:temp}}",
+   "font": "i_m26",
+   "color": "text-muted",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "coolant",
+   "type": "text",
+   "z": 5,
+   "x": 1436,
+   "y": 603,
+   "w": 200,
+   "h": 28,
+   "text": "Water {{coolant}} {{u:temp}}",
+   "font": "i_m26",
+   "color": "text-muted",
+   "align": "center",
+   "conn": 2
+  }
+ ]
+}

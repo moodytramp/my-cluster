@@ -1,0 +1,421 @@
+{
+ "schemaVersion": 2,
+ "name": "Aura",
+ "theme": "aura",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_dials.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "wash",
+    "background"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "hole": [
+    630,
+    156,
+    660,
+    404
+   ],
+   "holeWhen": "mapUp",
+   "holeInset": 0,
+   "holeRadius": 44
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "wash",
+    "background"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "wash",
+    "background"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "card",
+   "type": "box",
+   "z": 1,
+   "x": 630,
+   "y": 156,
+   "w": 660,
+   "h": 404,
+   "fill": "surface",
+   "line": "track",
+   "border": 0,
+   "radius": 44,
+   "head": 0,
+   "toggle": "!mapUp"
+  },
+  {
+   "id": "pic_left",
+   "type": "picture",
+   "z": 1,
+   "x": 172,
+   "y": 146,
+   "w": 424,
+   "h": 384,
+   "picture": "aura_left",
+   "conn": 1
+  },
+  {
+   "id": "pic_right",
+   "type": "picture",
+   "z": 1,
+   "x": 1324,
+   "y": 146,
+   "w": 424,
+   "h": 384,
+   "picture": "aura_right",
+   "conn": 1
+  },
+  {
+   "id": "live_speed-ring",
+   "type": "gauge",
+   "z": 2,
+   "x": 174,
+   "y": 148,
+   "w": 420,
+   "h": 420,
+   "signal": "speed",
+   "min": 0,
+   "max": 260,
+   "center": [
+    384.0,
+    358.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "band": [
+    180.0,
+    202.0,
+    1
+   ],
+   "colors": [
+    "accent-2",
+    "accent"
+   ]
+  },
+  {
+   "id": "live_rev-ring",
+   "type": "gauge",
+   "z": 2,
+   "x": 1326,
+   "y": 148,
+   "w": 420,
+   "h": 420,
+   "signal": "rpm",
+   "min": 0,
+   "max": 6000,
+   "center": [
+    1536.0,
+    358.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "band": [
+    180.0,
+    202.0,
+    1
+   ],
+   "colors": [
+    "accent-2",
+    "accent"
+   ],
+   "red": 5000,
+   "redColor": "danger"
+  },
+  {
+   "id": "bar_fuel-bar",
+   "type": "meter",
+   "z": 2,
+   "x": 329,
+   "y": 538,
+   "w": 110,
+   "h": 6,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "segments": 55,
+   "gap": 0,
+   "colors": [
+    "text",
+    "text",
+    "danger"
+   ],
+   "at": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "z": 5,
+   "x": 234,
+   "y": 300,
+   "w": 300,
+   "h": 102,
+   "text": "{{speed}}",
+   "font": "i_m138n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 1446,
+   "y": 310,
+   "w": 180,
+   "h": 102,
+   "text": "{{gearnum}}",
+   "font": "i_m138n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 1456,
+   "y": 464,
+   "w": 160,
+   "h": 22,
+   "text": "{{modeShort}}",
+   "font": "i_m20",
+   "color": "accent",
+   "align": "center",
+   "spacing": 1,
+   "conn": 2
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "z": 5,
+   "x": 304,
+   "y": 503,
+   "w": 160,
+   "h": 28,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "i_m27",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "rpm",
+   "type": "text",
+   "z": 5,
+   "x": 1456,
+   "y": 503,
+   "w": 160,
+   "h": 27,
+   "text": "{{rpm}} rpm",
+   "font": "i_m25",
+   "color": "text-muted",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "clock",
+   "type": "text",
+   "z": 5,
+   "x": 640,
+   "y": 115,
+   "w": 89,
+   "h": 34,
+   "text": "{{time}}",
+   "font": "i_m32",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "outside",
+   "type": "text",
+   "z": 5,
+   "x": 1191,
+   "y": 116,
+   "w": 89,
+   "h": 31,
+   "text": "{{ambientN}} {{u:temp}}",
+   "font": "i_m28",
+   "color": "text-muted",
+   "align": "right",
+   "conn": 2
+  },
+  {
+   "id": "mid_l0",
+   "type": "text",
+   "z": 5,
+   "x": 670,
+   "y": 301,
+   "w": 180,
+   "h": 24,
+   "text": "Oil",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_v0",
+   "type": "text",
+   "z": 5,
+   "x": 670,
+   "y": 342,
+   "w": 180,
+   "h": 44,
+   "text": "{{oil}}",
+   "font": "i_m44",
+   "color": "text",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_u0",
+   "type": "text",
+   "z": 5,
+   "x": 670,
+   "y": 395,
+   "w": 180,
+   "h": 24,
+   "text": "{{u:temp}}",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_l1",
+   "type": "text",
+   "z": 5,
+   "x": 870,
+   "y": 301,
+   "w": 180,
+   "h": 24,
+   "text": "Coolant",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_v1",
+   "type": "text",
+   "z": 5,
+   "x": 870,
+   "y": 342,
+   "w": 180,
+   "h": 44,
+   "text": "{{coolant}}",
+   "font": "i_m44",
+   "color": "text",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_u1",
+   "type": "text",
+   "z": 5,
+   "x": 870,
+   "y": 395,
+   "w": 180,
+   "h": 24,
+   "text": "{{u:temp}}",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_l2",
+   "type": "text",
+   "z": 5,
+   "x": 1070,
+   "y": 301,
+   "w": 180,
+   "h": 24,
+   "text": "Boost",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_v2",
+   "type": "text",
+   "z": 5,
+   "x": 1070,
+   "y": 342,
+   "w": 180,
+   "h": 44,
+   "text": "{{boost}}",
+   "font": "i_m44",
+   "color": "text",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_u2",
+   "type": "text",
+   "z": 5,
+   "x": 1070,
+   "y": 395,
+   "w": 180,
+   "h": 24,
+   "text": "{{u:boostLc}}",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  }
+ ]
+}

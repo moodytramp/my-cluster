@@ -1,0 +1,307 @@
+{
+ "schemaVersion": 2,
+ "name": "Vertex",
+ "theme": "vertex",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_dials.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "background",
+    "background"
+   ],
+   "span": [
+    0,
+    720
+   ]
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "background",
+    "background"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "background",
+    "background"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "pic_left",
+   "type": "picture",
+   "z": 3,
+   "x": 66,
+   "y": 40,
+   "w": 704,
+   "h": 604,
+   "picture": "vertex_left",
+   "conn": 1
+  },
+  {
+   "id": "pic_right",
+   "type": "picture",
+   "z": 3,
+   "x": 1124,
+   "y": 40,
+   "w": 730,
+   "h": 604,
+   "picture": "vertex_right",
+   "conn": 1
+  },
+  {
+   "id": "live_speed-dial",
+   "type": "gauge",
+   "z": 2,
+   "x": 142,
+   "y": 46,
+   "w": 716,
+   "h": 594,
+   "signal": "speed",
+   "min": 0,
+   "max": 260,
+   "center": [
+    500.0,
+    352.0
+   ],
+   "start": 103.15,
+   "sweep": 201.28,
+   "band": [
+    200.0,
+    350.0,
+    0
+   ],
+   "colors": [
+    "trail",
+    "trail"
+   ],
+   "needle": [
+    60,
+    350.0,
+    4.5,
+    4.5
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "live_rev-dial",
+   "type": "gauge",
+   "z": 2,
+   "x": 1062,
+   "y": 46,
+   "w": 716,
+   "h": 594,
+   "signal": "rpm",
+   "min": 0,
+   "max": 6000,
+   "center": [
+    1420.0,
+    352.0
+   ],
+   "start": 76.85,
+   "sweep": -201.28,
+   "band": [
+    200.0,
+    350.0,
+    0
+   ],
+   "colors": [
+    "trail",
+    "trail"
+   ],
+   "red": 5000,
+   "redColor": "redzone",
+   "needle": [
+    60,
+    350.0,
+    4.5,
+    4.5
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "live_fuel-dial",
+   "type": "gauge",
+   "z": 2,
+   "x": 72,
+   "y": 348,
+   "w": 344,
+   "h": 292,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "center": [
+    244.0,
+    520.0
+   ],
+   "start": 110.85,
+   "sweep": 109.19,
+   "band": [
+    64.0,
+    164.0,
+    0
+   ],
+   "colors": [
+    "trail",
+    "trail"
+   ],
+   "needle": [
+    60,
+    164.0,
+    3.0,
+    3.0
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "live_oil-dial",
+   "type": "gauge",
+   "z": 2,
+   "x": 1504,
+   "y": 348,
+   "w": 344,
+   "h": 292,
+   "signal": "oil",
+   "min": 50,
+   "max": 150,
+   "center": [
+    1676.0,
+    520.0
+   ],
+   "start": 69.15,
+   "sweep": -109.19,
+   "band": [
+    64.0,
+    164.0,
+    0
+   ],
+   "colors": [
+    "trail",
+    "trail"
+   ],
+   "needle": [
+    60,
+    164.0,
+    3.0,
+    3.0
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "z": 5,
+   "x": 420,
+   "y": 310,
+   "w": 250,
+   "h": 86,
+   "text": "{{speed}}",
+   "font": "i_b112n",
+   "color": "text",
+   "align": "right",
+   "conn": 2
+  },
+  {
+   "id": "odometer",
+   "type": "text",
+   "z": 5,
+   "x": 1130,
+   "y": 269,
+   "w": 260,
+   "h": 28,
+   "text": "Range {{range}} {{u:distLc}}",
+   "font": "i_m27",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "z": 5,
+   "x": 1130,
+   "y": 327,
+   "w": 260,
+   "h": 28,
+   "text": "Coolant {{coolant}} {{u:temp}}",
+   "font": "i_m27",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "consumption",
+   "type": "text",
+   "z": 5,
+   "x": 1130,
+   "y": 369,
+   "w": 260,
+   "h": 28,
+   "text": "Average {{avgSpeed}} {{u:speedLc}}",
+   "font": "i_m27",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 1426,
+   "y": 307,
+   "w": 220,
+   "h": 106,
+   "text": "{{gearnum}}",
+   "font": "i_b140n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 840,
+   "y": 156,
+   "w": 240,
+   "h": 34,
+   "text": "{{modeShort}}",
+   "font": "i_m32",
+   "color": "accent",
+   "align": "center",
+   "spacing": 3,
+   "conn": 2
+  }
+ ]
+}

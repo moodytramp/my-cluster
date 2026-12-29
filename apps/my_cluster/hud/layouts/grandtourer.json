@@ -1,0 +1,303 @@
+{
+ "schemaVersion": 2,
+ "name": "Grand Tourer",
+ "theme": "grandtourer",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_dials.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ]
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "pic_speed",
+   "type": "picture",
+   "z": 1,
+   "x": 138,
+   "y": 126,
+   "w": 492,
+   "h": 492,
+   "picture": "grandtourer_speed",
+   "conn": 1
+  },
+  {
+   "id": "pic_rev",
+   "type": "picture",
+   "z": 1,
+   "x": 1290,
+   "y": 126,
+   "w": 492,
+   "h": 492,
+   "picture": "grandtourer_rev",
+   "conn": 1
+  },
+  {
+   "id": "pic_small",
+   "type": "picture",
+   "z": 1,
+   "x": 740,
+   "y": 390,
+   "w": 440,
+   "h": 192,
+   "picture": "grandtourer_small",
+   "conn": 1
+  },
+  {
+   "id": "pic_line",
+   "type": "picture",
+   "z": 1,
+   "x": 866,
+   "y": 270,
+   "w": 188,
+   "h": 6,
+   "picture": "grandtourer_line",
+   "conn": 1
+  },
+  {
+   "id": "live_needle-speed",
+   "type": "gauge",
+   "z": 2,
+   "x": 174,
+   "y": 162,
+   "w": 419,
+   "h": 419,
+   "signal": "speed",
+   "min": 0,
+   "max": 260,
+   "center": [
+    384.0,
+    372.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "needle": [
+    106,
+    201.6,
+    2.63,
+    0.5
+   ],
+   "needleColor": "needle",
+   "shadow": [
+    4,
+    6,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "id": "live_needle-rev",
+   "type": "gauge",
+   "z": 2,
+   "x": 1326,
+   "y": 162,
+   "w": 419,
+   "h": 419,
+   "signal": "rpm",
+   "min": 0,
+   "max": 6000,
+   "center": [
+    1536.0,
+    372.0
+   ],
+   "start": 45,
+   "sweep": -270,
+   "needle": [
+    106,
+    201.6,
+    2.63,
+    0.5
+   ],
+   "needleColor": "needle",
+   "shadow": [
+    4,
+    6,
+    0.4,
+    1.0
+   ]
+  },
+  {
+   "id": "live_needle-fuel",
+   "type": "gauge",
+   "z": 2,
+   "x": 760,
+   "y": 410,
+   "w": 151,
+   "h": 151,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "center": [
+    836.0,
+    486.0
+   ],
+   "start": 150,
+   "sweep": 240,
+   "needle": [
+    13,
+    67.9,
+    2.93,
+    0.5
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "live_needle-oil",
+   "type": "gauge",
+   "z": 2,
+   "x": 1008,
+   "y": 410,
+   "w": 151,
+   "h": 151,
+   "signal": "oil",
+   "min": 50,
+   "max": 150,
+   "center": [
+    1084.0,
+    486.0
+   ],
+   "start": 30,
+   "sweep": -240,
+   "needle": [
+    13,
+    67.9,
+    2.93,
+    0.5
+   ],
+   "needleColor": "needle"
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "z": 5,
+   "x": 289,
+   "y": 334,
+   "w": 190,
+   "h": 68,
+   "text": "{{speed}}",
+   "font": "i_m88n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 1456,
+   "y": 328,
+   "w": 160,
+   "h": 79,
+   "text": "{{gearnum}}",
+   "font": "i_m104n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 1461,
+   "y": 421,
+   "w": 150,
+   "h": 22,
+   "text": "{{modeShort}}",
+   "font": "i_m19",
+   "color": "accent",
+   "align": "center",
+   "spacing": 1,
+   "conn": 2
+  },
+  {
+   "id": "clock",
+   "type": "text",
+   "z": 5,
+   "x": 850,
+   "y": 197,
+   "w": 220,
+   "h": 66,
+   "text": "{{time}}",
+   "font": "i_m68",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "outside",
+   "type": "text",
+   "z": 5,
+   "x": 850,
+   "y": 297,
+   "w": 100,
+   "h": 27,
+   "text": "{{ambientN}} {{u:temp}}",
+   "font": "i_m25",
+   "color": "text-muted",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "z": 5,
+   "x": 970,
+   "y": 297,
+   "w": 100,
+   "h": 27,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "i_m25",
+   "color": "text-muted",
+   "align": "center",
+   "conn": 2
+  }
+ ]
+}

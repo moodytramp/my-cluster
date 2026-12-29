@@ -1,0 +1,508 @@
+{
+ "schemaVersion": 2,
+ "name": "Dual Glass",
+ "theme": "dualglass",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_dials.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "hole": [
+    620,
+    153,
+    680,
+    410
+   ],
+   "holeWhen": "mapUp",
+   "holeInset": 0,
+   "holeRadius": 32
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "background",
+    "background-2"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "card",
+   "type": "box",
+   "z": 1,
+   "x": 620,
+   "y": 153,
+   "w": 680,
+   "h": 410,
+   "fill": "surface",
+   "line": "track",
+   "border": 2,
+   "radius": 32,
+   "head": 0,
+   "toggle": "!mapUp"
+  },
+  {
+   "id": "pic_left",
+   "type": "picture",
+   "z": 1,
+   "x": 12,
+   "y": 148,
+   "w": 582,
+   "h": 420,
+   "picture": "dualglass_left",
+   "conn": 1
+  },
+  {
+   "id": "pic_right",
+   "type": "picture",
+   "z": 1,
+   "x": 1326,
+   "y": 148,
+   "w": 582,
+   "h": 420,
+   "picture": "dualglass_right",
+   "conn": 1
+  },
+  {
+   "id": "live_speed-dial",
+   "type": "gauge",
+   "z": 2,
+   "x": 176,
+   "y": 150,
+   "w": 416,
+   "h": 416,
+   "signal": "speed",
+   "min": 0,
+   "max": 260,
+   "center": [
+    384.0,
+    358.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "band": [
+    188.0,
+    200.0,
+    0
+   ],
+   "colors": [
+    "accent-2",
+    "accent"
+   ],
+   "needle": [
+    120,
+    196.0,
+    2.5,
+    2.5
+   ],
+   "needleColor": "text"
+  },
+  {
+   "id": "live_rev-dial",
+   "type": "gauge",
+   "z": 2,
+   "x": 1328,
+   "y": 150,
+   "w": 416,
+   "h": 416,
+   "signal": "rpm",
+   "min": 0,
+   "max": 6000,
+   "center": [
+    1536.0,
+    358.0
+   ],
+   "start": 135,
+   "sweep": 270,
+   "band": [
+    188.0,
+    200.0,
+    0
+   ],
+   "colors": [
+    "accent-2",
+    "accent"
+   ],
+   "red": 5000,
+   "redColor": "danger",
+   "needle": [
+    134,
+    196.0,
+    2.5,
+    2.5
+   ],
+   "needleColor": "text"
+  },
+  {
+   "id": "bar_card-range-bar",
+   "type": "meter",
+   "z": 2,
+   "x": 28,
+   "y": 281,
+   "w": 112,
+   "h": 10,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "segments": 56,
+   "gap": 0,
+   "colors": [
+    "accent-2",
+    "accent",
+    "danger"
+   ],
+   "at": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "id": "bar_card-boost-bar",
+   "type": "meter",
+   "z": 2,
+   "x": 1780,
+   "y": 281,
+   "w": 112,
+   "h": 10,
+   "signal": "boost",
+   "min": 0,
+   "max": 2,
+   "segments": 56,
+   "gap": 0,
+   "colors": [
+    "accent-2",
+    "accent",
+    "danger"
+   ],
+   "at": [
+    0.5,
+    1
+   ]
+  },
+  {
+   "id": "clock",
+   "type": "text",
+   "z": 5,
+   "x": 632,
+   "y": 111,
+   "w": 97,
+   "h": 38,
+   "text": "{{time}}",
+   "font": "i_m36",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "outside",
+   "type": "text",
+   "z": 5,
+   "x": 1191,
+   "y": 115,
+   "w": 97,
+   "h": 28,
+   "text": "{{ambientN}} {{u:temp}}",
+   "font": "i_m26",
+   "color": "text-muted",
+   "align": "right",
+   "conn": 2
+  },
+  {
+   "id": "speed-value",
+   "type": "text",
+   "z": 5,
+   "x": 259,
+   "y": 308,
+   "w": 250,
+   "h": 87,
+   "text": "{{speed}}",
+   "font": "i_m116n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 1446,
+   "y": 320,
+   "w": 180,
+   "h": 87,
+   "text": "{{gearnum}}",
+   "font": "i_m116n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 1476,
+   "y": 463,
+   "w": 120,
+   "h": 19,
+   "text": "{{modeShort}}",
+   "font": "i_m17",
+   "color": "accent",
+   "align": "center",
+   "spacing": 1,
+   "conn": 2
+  },
+  {
+   "id": "lab_range",
+   "type": "text",
+   "z": 5,
+   "x": 30,
+   "y": 224,
+   "w": 108,
+   "h": 18,
+   "text": "Range",
+   "font": "i_m16",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "val_range",
+   "type": "text",
+   "z": 5,
+   "x": 30,
+   "y": 252,
+   "w": 120,
+   "h": 27,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "i_m24",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "lab_avg",
+   "type": "text",
+   "z": 5,
+   "x": 30,
+   "y": 327,
+   "w": 108,
+   "h": 18,
+   "text": "Average",
+   "font": "i_m16",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "val_avg",
+   "type": "text",
+   "z": 5,
+   "x": 30,
+   "y": 355,
+   "w": 120,
+   "h": 27,
+   "text": "{{avgSpeed}} {{u:speedLc}}",
+   "font": "i_m24",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "lab_torque",
+   "type": "text",
+   "z": 5,
+   "x": 30,
+   "y": 430,
+   "w": 108,
+   "h": 18,
+   "text": "Torque",
+   "font": "i_m16",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "val_torque",
+   "type": "text",
+   "z": 5,
+   "x": 30,
+   "y": 458,
+   "w": 120,
+   "h": 27,
+   "text": "{{torque}} {{u:torque}}",
+   "font": "i_m24",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "lab_boost",
+   "type": "text",
+   "z": 5,
+   "x": 1782,
+   "y": 224,
+   "w": 108,
+   "h": 18,
+   "text": "Boost",
+   "font": "i_m16",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "val_boost",
+   "type": "text",
+   "z": 5,
+   "x": 1782,
+   "y": 252,
+   "w": 120,
+   "h": 27,
+   "text": "{{boost}} {{u:boostLc}}",
+   "font": "i_m24",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "lab_oil",
+   "type": "text",
+   "z": 5,
+   "x": 1782,
+   "y": 327,
+   "w": 108,
+   "h": 18,
+   "text": "Oil",
+   "font": "i_m16",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "val_oil",
+   "type": "text",
+   "z": 5,
+   "x": 1782,
+   "y": 355,
+   "w": 120,
+   "h": 27,
+   "text": "{{oil}} {{u:temp}}",
+   "font": "i_m24",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "lab_coolant",
+   "type": "text",
+   "z": 5,
+   "x": 1782,
+   "y": 430,
+   "w": 108,
+   "h": 18,
+   "text": "Coolant",
+   "font": "i_m16",
+   "color": "text-muted",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "val_coolant",
+   "type": "text",
+   "z": 5,
+   "x": 1782,
+   "y": 458,
+   "w": 120,
+   "h": 27,
+   "text": "{{coolant}} {{u:temp}}",
+   "font": "i_m24",
+   "color": "text",
+   "align": "left",
+   "conn": 2
+  },
+  {
+   "id": "mid_l0",
+   "type": "text",
+   "z": 5,
+   "x": 870,
+   "y": 275,
+   "w": 180,
+   "h": 24,
+   "text": "Power",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_v0",
+   "type": "text",
+   "z": 5,
+   "x": 870,
+   "y": 325,
+   "w": 180,
+   "h": 92,
+   "text": "{{power}}",
+   "font": "i_m96",
+   "color": "text",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  },
+  {
+   "id": "mid_u0",
+   "type": "text",
+   "z": 5,
+   "x": 870,
+   "y": 421,
+   "w": 180,
+   "h": 24,
+   "text": "{{u:powerLc}}",
+   "font": "i_m22",
+   "color": "text-muted",
+   "align": "center",
+   "toggle": "!mapUp",
+   "conn": 2
+  }
+ ]
+}

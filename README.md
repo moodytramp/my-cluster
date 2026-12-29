@@ -1,1 +1,32 @@
-# my-cluster
+# My Cluster
+
+Eleven cluster themes for BMW iDrive 7 (MGU), drawn with the engine of [Cluster Themes by bimmer-lab](https://github.com/bimmer-lab/apps). Only these eleven are in it.
+
+Halo, Aura, Dual Glass, Meridian, Overtake, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s. Each one changes its colours with the drive mode (Comfort, Sport, Eco Pro).
+
+![All themes in Comfort](docs/themes.png)
+
+**Checked on a computer only, not yet on a car.** A theme can fail on a real cluster and leave it black. Try each one parked first, and never rely on it for the speed or a warning.
+
+## Install
+
+1. In the MGU Store, uninstall Cluster Themes if you have it. Both apps draw on the same screen.
+2. Install **cluster-render** from the source `robertnisipeanu/idrive-apps`.
+3. In Settings, Add source, enter `moodytramp/my-cluster` and install **My Cluster**.
+4. Parked, open the app, choose a theme and start it. Every theme is off until you do.
+
+If the cluster stays black: do not drive, stop the app, switch the car off and leave it locked for several minutes.
+
+## Good to know
+
+- The scales are for a diesel: red line from 5000, 6000 at the top, 260 km/h. Ribbon 70s is in mph with orange marks at 60, 90 and 120 km/h. The numbers on the dials are part of the pictures, so the unit settings do not change them.
+- Aura, Dual Glass and Meridian show a map in the middle only with Waze on Cluster installed and "map in theme" on. Without it they show readings there.
+- The app cannot read cruise control, the odometer or the average consumption. The themes show other values in those places.
+
+## Changing a theme
+
+The ten dial themes are made by `tools/gen_dials.py`, Halo by `tools/gen_halo.py`. How the engine works: [docs/DEVELOPING.md](docs/DEVELOPING.md).
+
+## Licence and credits
+
+MIT, see [LICENSE](LICENSE). The app and its engine are by bimmer-lab; the build kit is by cauliflowermossgrape; cluster-render is by Robert Nisipeanu; the typeface is Barlow (SIL Open Font License). Details: [NOTICE](apps/my_cluster/NOTICE). Not connected with BMW or any other car maker.

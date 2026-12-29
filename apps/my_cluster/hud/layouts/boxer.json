@@ -280,20 +280,6 @@
    "conn": 2
   },
   {
-   "id": "speed-unit",
-   "type": "text",
-   "z": 5,
-   "x": 900,
-   "y": 568,
-   "w": 120,
-   "h": 31,
-   "text": "{{u:speedLc}}",
-   "font": "i_m29",
-   "color": "text-muted",
-   "align": "center",
-   "conn": 2
-  },
-  {
    "id": "outside",
    "type": "text",
    "z": 5,

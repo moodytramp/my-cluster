@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.2.3
+
+Tifosi: the rev dial is a fifth bigger, and the two side dials sit level with its centre. Boxer: "rpm x 1000" was drawn twice, slightly thick; it is drawn once now.
+
 ## 1.2.2
 
 New widget emblems for Blades, Vertex, Tifosi, Boxer, Grand Tourer and Mirror. A logo of your own still comes first.

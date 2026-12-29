@@ -20,7 +20,7 @@ const strip=(t:any)=>{
  for(const c of t.components){if(c.type==='gauge.arc'){c.props.fill.show=false;if(c.props.needle)c.props.needle.show=false;if(c.props.glow)c.props.glow.show=false;}
   if(c.type==='gauge.bar'){c.props.fill.color='#00000000';}}return t;};
 // the widths gen_dials.py's "grow" themes are drawn at (1920 x their scales)
-const GROW:any={boxer:[2304],'grand-tourer':[2304,2208],mirror:[2496]};
+const GROW:any={boxer:[2304],tifosi:[2304,1920],'grand-tourer':[2304,2208],mirror:[2496]};
 for(const p of ['night','sport','eco']){save(load(),p,'full');save(strip(load()),p,'static');
  for(const w of GROW[id]??[])for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());t.components=t.components.filter((c:any)=>c.id!=='shade'&&c.id!=='floor');const g=t.components.find((c:any)=>c.id==='bg'||c.id==='panel');g.height=720;g.props.fill=col;save(t,p,`${n}@${w}`,w);}
  if(id==='vertex'){for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());t.components=t.components.filter((c:any)=>!c.id.startsWith('edge'));t.components.find((c:any)=>c.id==='bg').props.fill=col;save(t,p,n);}}}

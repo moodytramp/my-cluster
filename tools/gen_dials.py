@@ -35,7 +35,9 @@ SPEC = {
     'meridian': dict(id='meridian', name='Meridian', bg=('surface', 'surface'), low=576, crops={}, map=(0, 0, 1920, 646, 0)),
     'vertex': dict(id='vertex', name='Vertex', bg=('background', 'background'), top=46, clip=640, over_dials=dict(left=(66, 40, 770, 644), right=(1124, 40, 1854, 644)), crops={}, r0={k: 60 for k in ('speed-dial', 'rev-dial', 'fuel-dial', 'oil-dial')}),
     'tifosi': dict(id='tifosi', name='Tifosi', bg=('background', 'background-2'), r0={'needle-revs': 44},
-                   crops=dict(left=(182, 188, 586, 592), revs=(700, 130, 1220, 650), right=(1334, 188, 1738, 592))),
+                   # the rev dial 1.2 x its source, in two halves; the rest moves up with its centre
+                   grow=[(1.2, (960, 390), (960, 344), lambda c: 700 < c['x'] + c['width'] / 2 < 1200, dict(revs0=(652, 36, 960, 652), revs1=(960, 36, 1268, 652))),
+                         (1, (384, 390), (384, 344), lambda c: True, dict(left=(182, 142, 586, 546), right=(1334, 142, 1738, 546)))], crops={}),
     'boxer': dict(id='boxer', name='Boxer', bg=('background', 'background-2'), scale={'needle-speed': CITY}, r0={'needle-fuel': 22, 'needle-speed': 25, 'needle-oil': 25, 'needle-rev': 42},
                   # 1.2 x its source, in four pictures (one this wide could come out ragged on the car); the gear and the
                   # mode sit up from the ring under them
@@ -89,7 +91,7 @@ def build(src, S):
             if not mine(c): continue
             c['x'] = tx + (c['x'] - fx) * k; c['y'] = ty + (c['y'] - fy) * k; c['width'] *= k; c['height'] *= k
             nd, st = c['props'].get('needle'), c['props'].get('style')
-            if nd: nd['width'] *= k
+            if nd and 'width' in nd: nd['width'] *= k
             if st:
                 st['size'] = round(st['size'] * k)
                 if st.get('letterSpacing'): st['letterSpacing'] = round(st['letterSpacing'] * k, 1)
@@ -205,7 +207,11 @@ def build(src, S):
         add('bar_' + c['id'], 'meter', c['x'], c['y'], c['width'], c['height'], 2, signal=sg, min=lo, max=hi, segments=25 if seg else round(c['width'] / 2), gap=4 if seg else 0, colors=rs + ['danger'], at=at)
     # readings and labels
     boxes = list(S['crops'].values()) + list(S.get('over_dials', {}).values()) + [b for g in S.get('grow', []) for b in g[4].values()]
-    baked = lambda c: any(b[0] <= c['x'] and b[1] <= c['y'] and c['x'] + c['width'] <= b[2] and c['y'] + c['height'] <= b[3] for b in boxes)
+    def baked(c):       # in the pictures already, also where it runs over the seam between two of them
+        x = c['x']
+        for b in sorted(b for b in boxes if b[1] <= c['y'] and c['y'] + c['height'] <= b[3]):
+            if b[0] <= x < b[2]: x = b[2]
+        return x >= c['x'] + c['width']
     for c in T['components']:
         if c['id'].startswith('cruise') or c['id'] in S.get('drop', []) or c['id'] == 'shift' or c['type'] not in ('text', 'clock', 'indicator.gear'): continue
         st = dict(c['props']['style']); x, y, w, h = (c[k] for k in ('x', 'y', 'width', 'height')); sig = (c.get('binding') or {}).get('signal')

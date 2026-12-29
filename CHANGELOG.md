@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.2
+
+Blades: the lit part of the blades turns from grey to a glow in the mode's colour between 1500 and 4500 rpm.
+
 ## 1.1.1
 
 Blades: the speed is the large number, the gear stands under it.

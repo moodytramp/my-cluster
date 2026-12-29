@@ -203,7 +203,7 @@ W = []
 def w(id, type, x, y, ww, h, z, conn=0, **k): W.append(dict(id=id, type=type, z=z, x=round(x), y=round(y), w=round(ww), h=round(h), **({'conn': conn} if conn else {}), **k))
 w('back', 'grad', 0, 0, 1920, 660, 0, colors=['bg', 'bg'], span=[0, 720])
 for s, x, n in (('l', 0, 1380), ('r', 1460, 460)): w('strip_' + s, 'grad', x, 660, n, 60, 0, colors=['bg', 'bg'], span=[0, 720], stripRow=s)
-for n, b in (('left', LB), ('right', RB)): w('live_' + n, 'level', b[0], Y8, b[2] - b[0], Y0 - Y8, 1, signal='rpm', min=0, max=8000, **{'from': Y0, 'to': Y8}, mark=10, glow=[60, .5])
+for n, b in (('left', LB), ('right', RB)): w('live_' + n, 'level', b[0], Y8, b[2] - b[0], Y0 - Y8, 1, signal='rpm', min=0, max=8000, **{'from': Y0, 'to': Y8}, mark=10, glow=[60, .5], heat=[1500, 4500])
 MC = (2 * CX - C[0], C[1])
 def G(sig, mn, mx, c, st, sw, **k): return dict(signal=sig, min=mn, max=mx, center=[round(c[0], 1), round(c[1], 1)], start=st, sweep=sw, **k)
 fu, oi = ('fuel', 0, 1, C, A0, SW), ('oil', 50, 150, MC, 180 - A0, -SW)

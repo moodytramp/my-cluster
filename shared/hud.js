@@ -160,6 +160,7 @@
  *   level     effect layer (shaders.js level): a straight readout's lit part and marker. "signal" between "min" and "max" runs
  *             "from" .. "to" (target px; y, or x with "lying": true); "mark" px and "markColor"; "fillColor"; "glow" [px, alpha];
  *             lying: "track" [top, bottom] target px of the lit part, "lean" px per px down
+ *             "heat" [from, to] signal values: upright, the lit part turns from its fill to a glow in the marker's colour
  * A theme may list "modes": true: "<theme>_sport" / "<theme>_eco" are its colours in those drive modes.
  *   nav       image layer, always its own (never packed): turn-by-turn directions, Redline's (cauliflowermossgrape/
  *             idrive7-apps, MIT; shared/nav.js reads BMW's guidance service, shared/hud_nav.js draws the 200x76 picture:
@@ -2519,6 +2520,7 @@ class HudApp {
             c.uniform(ref, 'u_fill', rgba(color(t, w.fillColor || 'fill')));
             c.uniform(ref, 'u_glow', w.glow || [1, 0]);
             c.uniform(ref, 'u_track', [tr[0] - w.y, tr[1] - w.y]);
+            c.uniform(ref, 'u_heat', w.heat ? w.heat.map((v) => w.from + (w.to - w.from) * (v - w.min) / (w.max - w.min) - w.y) : [-1, -2]);
         } else if (w.type === 'gauge') {
             const cs = w.colors || ['accent', 'accent'], rad = Math.PI / 180, sh = w.shadow || [0, 0, 0, 0];
             c.uniform(ref, 'u_size', [w.w, w.h]);

@@ -2,7 +2,7 @@
   "id": "my_cluster",
   "title": "My Cluster",
   "description": "Blades, Halo, Aura, Dual Glass, Meridian, Overtake, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,

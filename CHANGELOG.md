@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.6.1
+
+- Prism Vector: the panes of glass float over the floor and end in one flat line.
+
 ## 1.6.0
 
 - New theme Prism Vector: Prism without a map. Inside the hexagon are two lit panes of glass, a mesh of triangles and a glow on the floor, with the speed in the middle. Oil and coolant stand on the left, the gear on the right. Prism itself is unchanged.

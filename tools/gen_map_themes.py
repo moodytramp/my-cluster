@@ -179,17 +179,17 @@ def vectors(B, c, right):
     f = np.clip(1.2 - r, 0, 1) * (1 - .82 * near) * np.clip((Y - 84) / 60, 0, 1)
     a += drawn(mesh) * np.minimum(f * 1.35, 1)[..., None] * col(c['mesh'])
     # two panes of glass beside the band, lit from its foot
-    A, M, L, F = (716, 112), (628, 210), (545, 302), (767, 612); R, Q, S = (908, 534), (850, 612), (809, 612)      # down to the base line
-    for pane, k in (([A, R, Q, S, M], 1), ([M, S, F, L], .92)):
-        m = drawn(lambda d: d.polygon(P(pane), fill=255)); t = np.clip((Y - 112) / 500, 0, 1) ** 1.5
+    A, M, L, F = (716, 112), (628, 210), (545, 302), (752, 592); R, S = (937, 592), (804, 592)      # floating over the floor, flat below
+    for pane, k in (([A, R, S, M], 1), ([M, S, F, L], .92)):
+        m = drawn(lambda d: d.polygon(P(pane), fill=255)); t = np.clip((Y - 112) / 480, 0, 1) ** 1.5
         g = col(c['low']) * (1 - t)[..., None] + col(c['high']) * t[..., None]
-        li = np.exp(-(((X - 756) * .85 + (Y - 614) * .42) / 78) ** 2) * np.clip((Y - 345) / 255, 0, 1) ** 1.5 * .78
+        li = np.exp(-(((X - 742) * .85 + (Y - 596) * .42) / 78) ** 2) * np.clip((Y - 330) / 250, 0, 1) ** 1.5 * .78
         a = a * (1 - m) + m * k * (g * (1 - li[..., None]) + col(c['light']) * li[..., None])
     def line(pts, width, v, fade=None):
         nonlocal a; m = drawn(lambda d: d.line(P(pts), fill=255, width=round(width * K), joint='curve')); m = m if fade is None else m * fade[..., None]; a = a * (1 - m) + m * col(v)
     line([M, S], 4, (0, 0, 0)); line([M, S], 1.6, c['edges'][0] if not right else c['floor'], np.clip((Y - 470) / 120, 0, 1))
-    line([A, M, L], 1.6, (120, 132, 150), np.clip((330 - Y) / 160, .25, .8)); line([A, R, Q], 2, c['edges'][right], np.clip(1.1 - np.abs(Y - 330) / 300, .25, 1))
-    line([(730, 612), (888, 612)], 3.4, c['edges'][right], np.clip((X - 735) / 25, 0, 1) * np.clip((892 - X) / 60, .0, 1))
+    line([A, M, L], 1.6, (120, 132, 150), np.clip((330 - Y) / 160, .25, .8)); line([A, R], 2, c['edges'][right], np.clip(1.1 - np.abs(Y - 330) / 300, .25, 1))
+    line([R, F], 2, c['floor']); line([(730, 612), (888, 612)], 3.4, c['edges'][right], np.clip((X - 735) / 25, 0, 1) * np.clip((892 - X) / 60, .0, 1))
     return Image.fromarray(np.clip(a, 0, 255).round().astype('uint8'))
 
 def prism(vector=False):

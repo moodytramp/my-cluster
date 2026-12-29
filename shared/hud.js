@@ -275,6 +275,7 @@ const fs = require('fs');
 const path = require('path');
 const sensors = require('./sensors');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client.js');
+const Glide = require('./glide');
 const Layouts = require('./layouts');
 const { THEMES, M_STRIPE, LIGHTS, VERDICT, color } = require('./hud_themes');
 const ShiftScore = require('./shift_score');
@@ -322,6 +323,8 @@ const MAP_SLOT = [416, 120, 1088, 480];
 const PIXEL_BYTES = 16 * 1024 * 1024;   // cluster-render's pixel memory for every app's images together (CompositorLimits.pixel_bytes)
 const SHEET_AREA_FRAC = 4;       // the first sheet size limit: 1/4 of the target area (see the header)
 const TICK_MS = 50;              // 20 Hz: shift bar and gauges
+const GLIDE_MS = 16;             // the "gauge" and "level" needles move this often (shared/glide.js), only while one is shown
+const GLIDES = { gauge: 1, level: 1 };
 const TEXT_MS = 200;             // text re-draws at most 5 times a second (what BMW's own readouts do)
 const TARGET_SIZES = { hud: [800, 480], panel: [1920, 720] };
 const MODE_KEY = { comfort: 'inComfort', sport: 'inSport', eco: 'inEco' };
@@ -1107,6 +1110,7 @@ class HudApp {
 
     stop() {
         clearInterval(this.tickTimer);
+        clearInterval(this.glideTimer); this.glideTimer = null;
         clearInterval(this.themeTimer);
         clearInterval(this.statusTimer);
         clearInterval(this.dmeTimer);
@@ -2224,6 +2228,7 @@ class HudApp {
         }
         const x = { w, ref, c, ci: sheet ? sheet.ci : this._connOf(w), sheet: sheet || null, last: null, lastPaint: 0, px: null };
         this.widgets.set(w.id, x);
+        if (GLIDES[w.type] && this.started && !this.glideTimer) this.glideTimer = setInterval(() => this._guard('needles', () => this._glideTick()), GLIDE_MS);
         const t = this.theme;
         if (w.type === 'atext') {
             const a = this._atlas(w.font, x.ci);
@@ -2727,6 +2732,39 @@ class HudApp {
         if (!isNum(this.rpmShown) || Math.abs(this.rpmF - this.rpmShown) >= 40) this.rpmShown = Math.max(0, Math.round(this.rpmF / 50) * 50);
     }
 
+    /** The needles between the car's readings, every GLIDE_MS; each connection's messages go in one write. Stops without needles. */
+    _glideTick() {
+        const list = Array.from(this.widgets.values()).filter((x) => GLIDES[x.w.type]);
+        if (!list.length) { clearInterval(this.glideTimer); this.glideTimer = null; return; }
+        if (!this.client.ready) return;
+        const now = Date.now(), socks = this.clients.map((c) => c.sock).filter((k) => k && k.cork);
+        socks.forEach((k) => k.cork());
+        try { list.forEach((x) => { if (!x.c.blocked) this._guard('needle ' + x.w.id, () => this._glide(x, now, false)); }); }
+        finally { socks.forEach((k) => k.uncork()); }
+    }
+
+    /** One "gauge" or "level" widget at its place now. The revs as the car sends them: the tach's 120 ms filter would lag twice. */
+    _glide(x, now, force) {
+        const w = x.w;
+        let raw = this._raw(w.signal);
+        if (w.signal === 'rpm') { const test = this._testRpm(now); raw = isNum(test) ? test : this.car.data().rpm; }
+        if (!x.glide) x.glide = new Glide();
+        x.glide.see(isNum(raw) ? Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) : 0, now);
+        const f = x.glide.at(now);
+        if (w.type === 'level') {
+            const v = Math.round((w.from + (w.to - w.from) * f - (w.lying ? w.x : w.y)) * 10) / 10;
+            if (!force && v === x.last) return;
+            x.last = v;
+            x.c.uniform(x.ref, 'u_val', [v]);
+            return;
+        }
+        const q = Math.round(f * 5000) / 5000;           // under 0.1 degree a step
+        if (!force && q === x.last) return;
+        x.last = q;
+        const a = (w.start + w.sweep * q) * Math.PI / 180;
+        x.c.uniform(x.ref, 'u_val', [q, Math.cos(a), Math.sin(a)]);
+    }
+
     _update(x, now, force) {
         const w = x.w;
         if (w.type === 'atext') {
@@ -2860,21 +2898,8 @@ class HudApp {
             x.last = key;
             x.c.uniform(x.ref, 'u_value', [q]);
             x.c.uniform(x.ref, 'u_flash', [flash ? 1 : 0]);
-        } else if (w.type === 'level') {
-            const raw = this._raw(w.signal);
-            const f = isNum(raw) ? Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) : 0;
-            const v = Math.round((w.from + (w.to - w.from) * f - (w.lying ? w.x : w.y)) * 2) / 2;
-            if (!force && v === x.last) return;
-            x.last = v;
-            x.c.uniform(x.ref, 'u_val', [v]);
-        } else if (w.type === 'gauge') {
-            const raw = this._raw(w.signal);
-            const q = isNum(raw) ? Math.round(Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) * 500) / 500 : 0;
-            if (!force && q === x.last) return;
-            x.last = q;
-            const a = (w.start + w.sweep * q) * Math.PI / 180;
-            x.c.uniform(x.ref, 'u_val', [q, Math.cos(a), Math.sin(a)]);
-        } else if (w.type === 'shiftbar' || w.type === 'revarc') {
+        } else if (GLIDES[w.type]) { if (force) this._glide(x, now, true); }     // else at its own rate: _glideTick
+        else if (w.type === 'shiftbar' || w.type === 'revarc') {
             const rpm = this._raw('rpm');
             const segs = w.segments || (w.type === 'revarc' ? 30 : 40);
             const v = isNum(rpm) ? Math.min(1, Math.max(0, rpm / this._barMax())) : 0;

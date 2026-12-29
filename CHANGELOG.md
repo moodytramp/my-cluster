@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.7
+
+Smoother needles in every dial theme and in Blades: they glide from one of the car's readings to the next, drawn about 60 times a second in finer steps (were 20 jumps a second).
+
 ## 1.1.6
 
 Halo: a flatter rev line, about half as curved as before.

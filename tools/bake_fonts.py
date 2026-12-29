@@ -111,6 +111,8 @@ CLUSTER_FONTS = [
     ('h_speed', 'Barlow-Medium.ttf', 232, DIGITS + '-', 0, None, None, '', False),
     ('h_val', 'Barlow-Medium.ttf', 40, DIGITS + '.:-+' + UPPER + ' °', 0, None, None, '°'),
     ('h_mode', 'Barlow-Medium.ttf', 28, UPPER + ' '),
+    ('h_title', 'BarlowSemiCondensed-SemiBold.ttf', 38, ''.join(chr(i) for i in range(32, 127))),     # Halo V2: the song (hud.js mediaText folds it to ASCII)
+    ('h_artist', 'Barlow-Medium.ttf', 26, ''.join(chr(i) for i in range(32, 127))),
     ('h_gear', 'Barlow-Medium.ttf', 32, DIGITS + 'PRNDSM-'),
     ('h_label', 'Barlow-Medium.ttf', 22, UPPER + LOWER + DIGITS + '/°.:- '),
 ]

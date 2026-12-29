@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.3.0
+
+New theme: Halo V2. Halo's curve and speed, with a panel on each side: the map on the left (range, torque and power while there is none) and the song playing on the right, with its album cover, title, artist and progress. The cover comes from the head unit's media state or, where that has none, from the player's own cover file. The map needs Maps on cluster 0.18.0 and Cluster renderer 0.10.0 or newer, and takes its new shape from the phone's next connection.
+
 ## 1.2.3
 
 Tifosi: the rev dial is a fifth bigger, and the two side dials sit level with its centre. Boxer: "rpm x 1000" was drawn twice, slightly thick; it is drawn once now.

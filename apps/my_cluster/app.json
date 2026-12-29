@@ -1,8 +1,8 @@
 {
   "id": "my_cluster",
   "title": "My Cluster",
-  "description": "Blades, Halo, Aura, Dual Glass, Meridian, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
-  "version": "1.2.3",
+  "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
+  "version": "1.3.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -39,7 +39,11 @@
     "dial_themes.js",
     "glide.js",
     "widget.js",
-    "own_logos.js"
+    "own_logos.js",
+    "cover_art.js",
+    "cover_chunks.js",
+    "cover_decode.js",
+    "jpeg_decoder.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -88,7 +92,15 @@
       "_instances": "HMI_CID",
       "playerMetadata": "rs",
       "trackProgress": "rs",
-      "_optional": "now playing (title, artist, progress) in the Vector theme's music panel"
+      "coverArt": "rs",
+      "_optional": "now playing (title, artist, progress, cover) in Halo V2"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_instances": "*",
+      "currentItemMetadata": "rs",
+      "currentItemTime": "rs",
+      "playerState": "rs",
+      "_optional": "the album cover of Bluetooth, CarPlay and USB in Halo V2, where the head unit's own media state has none"
     },
     "de.bmw.infotainment.vehicle.TPMS": {
       "statusTyrePressure": "rs",
@@ -149,6 +161,10 @@
         [
           "halo",
           "Halo"
+        ],
+        [
+          "halo2",
+          "Halo V2"
         ],
         [
           "aura",
@@ -213,6 +229,10 @@
           "Halo"
         ],
         [
+          "halo2",
+          "Halo V2"
+        ],
+        [
           "aura",
           "Aura"
         ],
@@ -269,6 +289,10 @@
           "Halo"
         ],
         [
+          "halo2",
+          "Halo V2"
+        ],
+        [
           "aura",
           "Aura"
         ],
@@ -323,6 +347,10 @@
         [
           "halo",
           "Halo"
+        ],
+        [
+          "halo2",
+          "Halo V2"
         ],
         [
           "aura",
@@ -385,6 +413,10 @@
           "Halo"
         ],
         [
+          "halo2",
+          "Halo V2"
+        ],
+        [
           "aura",
           "Aura"
         ],
@@ -443,6 +475,10 @@
         [
           "halo",
           "Halo"
+        ],
+        [
+          "halo2",
+          "Halo V2"
         ],
         [
           "aura",

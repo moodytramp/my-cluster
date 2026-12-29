@@ -84,7 +84,7 @@ function press(key, value) {
 // manual signals as raw SOME/IP values (a copy of kit/runtime/car.js SCALE; FES boost from hud.js)
 const SCALE = { rpm: [0.25, 0], speed: [0.015625, 0], accel: [0.002, -65], temp: [1, -48], torque: [0.5, -1023.5], boost: [0.01, 0] };
 const raw = (k, v) => Math.round((v - SCALE[k][1]) / SCALE[k][0]);
-let mode = 'demo', manual = {}, drive = null;
+let mode = 'demo', manual = {}, drive = null, coverSent = '';
 // the drive mode buttons, sent once a second as the car does on change (wire numbers: 1 Sport, 4 Comfort, 7 Eco Pro)
 setInterval(() => { if (drive !== null) hu.feed('de.bmw.infotainment.drivingexcitement.FES', 'statusFESVehicleDynamicSwitchHMI', { actualValueModeDrivingExperience: drive }); }, 1000);
 setInterval(() => {
@@ -117,6 +117,18 @@ setInterval(() => {
             firstLineType: 'TITLE', secondLineText: String(manual.mediaArtist || ''), secondLineType: 'ARTIST', threeRowText: '' });
         hu.feed(MS, 'trackProgress', { sink: 'FRONT', menuEntry: 1, trackId: 7, elapsed: Math.round(num('mediaElapsed', 0) * 1000),
             total: Math.round(num('mediaTotal', 0) * 1000), hasProgress: true, isSeekable: true });
+        // `mediaCover`: a picture file's path, sent in pieces as the head unit does (once per file); `playerCover`: as a player's cover file
+        if (manual.mediaCover && manual.mediaCover !== coverSent) {
+            coverSent = manual.mediaCover;
+            const b = fs.readFileSync(coverSent);
+            for (let o = 0; o < b.length; o += 4096) hu.feed(MS, 'coverArt', { sink: 'FRONT', trackId: 7, coverArtId: 1, totalSize: b.length, offset: o, coverArt: b.slice(o, o + 4096) });
+        }
+    }
+    if (manual.playerCover) {
+        const P = 'de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer', kv = (key, stringValue) => ({ key, value: { stringValue } });
+        hu.feed(P, 'currentItemMetadata', [kv('TITLE', String(manual.playerTitle || '')), kv('ARTIST', String(manual.mediaArtist || '')), kv('COVER_FILE', manual.playerCover)]);
+        hu.feed(P, 'currentItemTime', { elapsed: Math.round(num('mediaElapsed', 0) * 1000), total: Math.round(num('mediaTotal', 0) * 1000) });
+        hu.feed(P, 'playerState', 'PLAYER_STATE_PLAY');
     }
     // tyres (TPMS, the fields the car answers a read with): pressure in 0.1 bar, temperature raw - 40 C; the rear pair a notch higher
     const tp = Math.round(num('tyreP', 2.3) * 10), tt = Math.round(num('tyreT', 24) + 40);

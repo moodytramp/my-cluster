@@ -283,6 +283,7 @@ const visible = require('./visible');
 const sun = require('./sun');
 const textRaster = require('./hud_text');
 const { paintIcon } = require('./icons');
+const { CoverArt, placeholder } = require('./cover_art');          // the song's album cover
 const pictures = require('./pictures');
 const shaders = require('./shaders');
 const calibration = require('./calibration');
@@ -310,7 +311,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true, picture: true };
+const IMAGE_TYPES = { text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true, picture: true, cover: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -861,10 +862,12 @@ class HudApp {
         // now playing (the Vector layouts' music panel): the head unit's own media state, front screen only. Optional
         // (app.json): not every unit may have it, and whether CarPlay fills it is not known yet. Added last, so the
         // one-at-a-time SOME/IP setup (signals.js) reaches every vehicle signal before it, whatever this one does
+        this.covers = new CoverArt({ signals: this.ctx.signals, log: this.log, text: mediaText });
         extra[MEDIA_IF] = {
             $instance: 'HMI_CID',        // the front screen (the unit names its instances; there is no "1")
             playerMetadata: (v) => this._mediaFeed('meta', v),
             trackProgress: (v) => this._mediaFeed('progress', v),
+            coverArt: (v) => { if (v && (v.sink === undefined || v.sink === 0 || v.sink === 'FRONT')) this.covers.onHmi(v); },
         };
         this.car = new Car(this.ctx, ['rpm', 'speed', 'temps', 'accel', 'gear', 'torque'], extra);
         // "Play demo": this.car becomes the show's stand-in (the car's own data unless the show plays)
@@ -1133,6 +1136,7 @@ class HudApp {
         clearTimeout(this.statusAskT);
         clearTimeout(this.diagTimer); this.diagTimer = null;
         this.vstate.stop();
+        this.covers.stop();
         this.stallTimers.forEach((t) => clearTimeout(t)); this.stallTimers.clear();
         if (this.waze) this._guard('waze stop', () => this.waze.stop());
         if (this.directions) this._guard('directions stop', () => this.directions.stop());
@@ -1770,7 +1774,7 @@ class HudApp {
             if (name === 'torquePct') return Math.max(0, d.torque) / (e.torqueNm || 500) * 100;
             return isNum(d.rpm) ? Math.max(0, d.torque) * d.rpm / 9549 / (e.powerKw || 285) * 100 : null;
         }
-        if (name === 'mediaPct') { const e = this._mediaElapsed(); return e === null ? null : e / this.media.total * 100; }   // the song's progress
+        if (name === 'mediaPct') { const e = this._mediaElapsed(); return e === null ? null : e / this._media().total * 100; }   // the song's progress
         if (name.indexOf('setupLevel:') === 0) { const s = this._setup(); return s ? SETUP_LEVEL[s[name.slice(11)]] || 0 : 0; }
         const d = this.car.data();
         return Object.prototype.hasOwnProperty.call(d, name) ? d[name] : null;
@@ -1828,10 +1832,10 @@ class HudApp {
             case 'badge': return badges.text(this.setting('badge'), this.setting('badgeBMW') === true);
             case 'speed': { const v = this._raw('speed'); return fix(isNum(v) ? (us ? v * 0.621371 : v) : v, 0); }
             case 'u:speed': return us ? 'MPH' : 'KM/H';
-            case 'mediaTitle': return this._mediaOn() ? this.media.title : '';
-            case 'mediaArtist': return this._mediaOn() ? this.media.artist : '';
+            case 'mediaTitle': return this._mediaOn() ? this._media().title : '';
+            case 'mediaArtist': return this._mediaOn() ? this._media().artist : '';
             case 'mediaElapsed': { const e = this._mediaElapsed(); return e === null ? '' : clockOf(e); }
-            case 'mediaLeft': { const e = this._mediaElapsed(); return e === null ? '' : '-' + clockOf(this.media.total - e); }
+            case 'mediaLeft': { const e = this._mediaElapsed(); return e === null ? '' : '-' + clockOf(this._media().total - e); }
             case 'speed2': { const v = this._raw('speed'); return fix(isNum(v) ? (us ? v : v * 0.621371) : v, 0); }   // the other unit
             case 'u:speed2Lc': return us ? 'km/h' : 'mph';
             case 'u:speed2': return us ? 'KM/H' : 'MPH';
@@ -2262,6 +2266,7 @@ class HudApp {
         else if (w.type === 'nav') this._navCreate(x);
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
         else if (w.type === 'picture') this._blit(x, null, pictures.load(w, this.themeName).rgba);
+        else if (w.type === 'cover') this.covers.start();
         else if (w.type === 'icon') this._blit(x, null, paintIcon(w.icon, w.w, w.h, color(t, w.color || 'fg')));
         else if (w.type === 'sdash') {
             c.uniform(ref, 'u_size', [w.w, w.h]);
@@ -2659,6 +2664,8 @@ class HudApp {
             }
             if (title !== m.title || artist !== m.artist) { m.elapsed = 0; m.total = 0; m.moved = 0; }
             m.title = title; m.artist = artist;
+            const album = lines.find(([t, k]) => t && k === 'ALBUM');
+            this.covers.setSong(title, artist, album ? album[0] : '', v.trackId);
         } else {
             const e = Number(v.elapsed), t = Number(v.total);
             if (!isFinite(e) || !isFinite(t) || v.hasProgress === false) { m.total = 0; return; }
@@ -2670,11 +2677,18 @@ class HudApp {
     }
 
     /** Something is playing that has a title (the music panel shows it; "showWhen": "media"). */
-    _mediaOn() { return !!(this.media && this.media.title); }
+    _mediaOn() { const m = this._media(); return !!(m && m.title); }
+
+    /** The song: the head unit's media state; the playing player's own (cover_art.js) when that names none, or has no time. */
+    _media() {
+        const m = this.media, p = this.covers && this.covers.playing();
+        if (!p) return m;
+        return !m || !m.title || (!m.total && p.total && p.title === m.title) ? p : m;
+    }
 
     /** The track's elapsed seconds now: carried on from the last value while it was still moving (playing). */
     _mediaElapsed() {
-        const m = this.media;
+        const m = this._media();
         if (!m || !m.total) return null;
         const run = Date.now() - m.moved < 2500 ? (Date.now() - m.at) / 1000 : 0;
         return Math.min(m.total, m.elapsed + run);
@@ -2788,6 +2802,12 @@ class HudApp {
             if (!force && s === x.last) return;
             x.last = s; x.lastPaint = now;
             x.c.uniform(x.ref, 'u_text', this._atlasCodes(x, s), { type: 'vec4' });
+        } else if (w.type === 'cover') {
+            // "cover": the album cover, a square with round corners ("radius"); a tile with a note on it while there is none
+            const im = this._mediaOn() ? this.covers.image(this._media().title, w.w, w.radius || 0) : null, key = im ? im.id : 'none';
+            if (!force && key === x.last) return;
+            x.last = key;
+            this._blit(x, null, im ? im.px : placeholder(w.w, w.radius || 0, color(this.theme, w.tile || 'track'), color(this.theme, w.color || 'dim')));
         } else if (w.type === 'nav') this._navUpdate(x, now, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
         else if (w.type === 'text') {
@@ -2937,9 +2957,11 @@ class HudApp {
             const v = isNum(raw) && mx !== mn ? Math.min(1, Math.max(0, (raw - mn) / (mx - mn))) : 0;
             const q = Math.round(v * 200) / 200;
             const pk = w.peak ? this._peakHold(x, q, now, w.peak) : -1;
-            const key = q + '|' + pk;
+            const off = w.showWhen && !this._shownNow(w) ? 1 : 0;       // a meter with "showWhen": its track gone too
+            const key = q + '|' + pk + '|' + off;
             if (!force && key === x.last) return;
             x.last = key;
+            if (w.showWhen) { const k = color(this.theme, w.trackColor || 'track'); x.c.uniform(x.ref, 'u_track', off ? [0, 0, 0, 0] : rgba(k)); }
             x.c.uniform(x.ref, 'u_value', [q]);
             if (w.peak) x.c.uniform(x.ref, 'u_peak', [pk > q ? pk : -1]);
         } else if (w.type === 'sdash') {
@@ -2974,7 +2996,7 @@ class HudApp {
             const rings = [0, 1, 2, 3].map((i) => (w.rings || [])[i]), bars = [0, 1, 2].map((i) => (w.bars || [])[i]);
             const rv = rings.map(frac), bv = bars.map(frac);
             const on = this._mediaOn() ? 1 : 0, e = this._mediaElapsed();
-            const pv = on && e !== null && this.media.total > 0 ? q(e / this.media.total) : 0;
+            const pv = on && e !== null ? q(e / this._media().total) : 0;
             const key = [isNum(rpm) ? q(rpm / VDASH_RPM) : 0].concat(rv, bv, [on, pv, this.setting('mapUp') ? 1 : 0]).join('|');
             if (!force && key === x.last) return;
             x.last = key;

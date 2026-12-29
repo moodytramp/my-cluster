@@ -45,6 +45,7 @@ const TYPES = {
     ribbon: ['curve', 'span'],
     deco: [],
     picture: ['picture'],
+    cover: [],
     grad: ['colors'],
     level: ['signal', 'min', 'max', 'from', 'to'],
     gauge: ['signal', 'min', 'max', 'center', 'start', 'sweep'],

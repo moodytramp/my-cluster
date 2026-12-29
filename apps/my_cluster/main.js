@@ -35,7 +35,7 @@ let engine = null, widgetOn = false;
 function startWidget(ctx) {
     if (widgetOn || !ctx.widget || !ctx.spec.startWidget) return;
     widgetOn = true;
-    try { homeWidget.start(ctx.widget, ctx.spec.startWidget, () => homeWidget.current(ctx.settings, engine)); }
+    try { homeWidget.start(ctx, () => homeWidget.current(ctx.settings, engine)); }
     catch (e) { ctx.log.error('widget: ' + (e && e.stack || e)); }
 }
 

@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.2.1
+
+The home-screen widget can show logos of your own: put them in a folder named my-cluster-logos on a USB stick (the file format is in shared/own_logos.js) and plug it in with the app running. They are copied into the app and stay there.
+
 ## 1.2.0
 
 - A widget for the home screen: it shows the emblem and the name of the theme on now, and a tap opens the app on its Themes tab. Add it from the head unit's list of widgets. The first install of a version with a widget can hide the app's tile until the head unit is restarted.

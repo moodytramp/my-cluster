@@ -8,24 +8,23 @@
  * case the head unit missed one: each picture is a PNG encoded on the app's own thread.
  */
 const { Canvas } = require('./kit/canvas');
-const zlib = require('zlib');
 const data = require('./hud_data');
+const { OwnLogos, parse } = require('./own_logos');
 
 const AGAIN_MS = 60000;
 const MODES = { comfort: 'Comfort', sport: 'Sport', eco: 'Eco Pro' };
 
-/** { w, h, px } the emblem of theme `id` (hud/logos, made by tools/make_logos.js), or null. */
-function logo(id) {
-    try {
-        const p = data.json('logos/' + id + '.json'), px = zlib.inflateSync(Buffer.from(p.z, 'base64'));
-        return px.length === p.w * p.h * 4 ? { w: p.w, h: p.h, px } : null;
-    } catch (e) { return null; }
+/** { w, h, px } the emblem of theme `id`: the owner's (own_logos.js), else the app's (hud/logos, tools/make_logos.js). */
+function logo(id, own) {
+    const p = own && own.get(id);
+    if (p) return p;
+    try { return parse(JSON.stringify(data.json('logos/' + id + '.json'))); } catch (e) { return null; }
 }
 
 /** now: { id, name, note } of the theme (id 'off': BMW's own cluster) */
-function draw(spec, now) {
+function draw(spec, now, own) {
     const k = spec.scale || 1, W = Math.round(spec.size[0] * k), H = Math.round(spec.size[1] * k);
-    const cv = new Canvas(W, H).clear([0, 0, 0, 0]), p = logo(now.id);
+    const cv = new Canvas(W, H).clear([0, 0, 0, 0]), p = logo(now.id, own);
     // the emblem with the name under it, together in the middle of what the HMI shows
     const lh = p ? p.h : 0, top = Math.round((H - lh - 38 * k) / 2);
     if (p) {
@@ -36,11 +35,15 @@ function draw(spec, now) {
     return cv;
 }
 
-/** Start it: widget = the kit's (ctx.widget), spec = app.json's startWidget, get as above. */
-function start(widget, spec, get) {
-    const shown = {};
+/** Start it: ctx = the kit's (widget, spec, settings, dataDir, log), get() as above. */
+function start(ctx, get) {
+    const widget = ctx.widget, spec = ctx.spec.startWidget, shown = {};
     let cached = null, key = null;
-    widget.onChange(() => { Object.keys(shown).forEach((k) => delete shown[k]); });
+    const again = () => { Object.keys(shown).forEach((k) => delete shown[k]); };
+    const themes = (ctx.settings.item('hudLayout').options || []).map((o) => o[0]);
+    const own = new OwnLogos(ctx.dataDir, themes, ctx.log, () => { key = null; again(); });
+    own.start();
+    widget.onChange(again);
     widget.loop(1, (inst) => {
         const now = get(), k = now.id + '|' + now.name + '|' + now.note + '|' + inst.big;
         const was = shown[inst.spawnId], t = Date.now();
@@ -51,7 +54,7 @@ function start(widget, spec, get) {
         widget.set(inst.spawnId, 'TextRecordings', small ? now.name : '', 'Text');
         widget.set(inst.spawnId, 'TextCam', small ? now.note : '', 'Text');
         if (small) return null;
-        if (key !== k) { cached = draw(spec, now); key = k; }
+        if (key !== k) { cached = draw(spec, now, own); key = k; }
         return cached;
     });
 }

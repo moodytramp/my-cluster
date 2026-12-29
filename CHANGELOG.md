@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.8
+
+Boxer is 20% bigger, and so are Grand Tourer's two dials (its middle 15%); Mirror is 30% bigger. All are still clear of the hood, the seat-belt light and BMW's gear letter. The drive mode in Boxer and Dual Glass sits higher, clear of the ring.
+
 ## 1.1.7
 
 Smoother needles in every dial theme and in Blades: they glide from one of the car's readings to the next, drawn about 60 times a second in finer steps (were 20 jumps a second).

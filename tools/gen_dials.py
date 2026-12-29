@@ -20,19 +20,27 @@ SPEC = {
     'ribbon': dict(id='strip', name='Ribbon 70s', bg='column', floor='edge', r0={'needle-speed': 90, 'needle-fuel': 30, 'needle-coolant': 30}, clip=500,
                    crops=dict(left=(44, 233, 390, 500), mid=(404, 140, 1490, 484), right=(1530, 233, 1884, 500), w1=(284, 554, 484, 644), w2=(668, 554, 868, 644), w3=(1052, 554, 1252, 644), w4=(1436, 554, 1636, 644)),
                    over=dict(odo=(883, 452, 1037, 502)), drop=['odometer']),
+    # 1.3 x its source, over the metal and above where it fades to black
     'mirror': dict(id='mirror', name='Mirror', bg='column', floor='edge', r0={'needle-speed': 28, 'needle-rev': 28, 'needle-fuel': 11, 'needle-coolant': 11},
-                   crops=dict(dials=(504, 112, 1416, 576), left=(296, 256, 472, 578), right=(1448, 256, 1624, 578))),
+                   grow=[(1.3, (960, 344), (960, 318.2), lambda c: True, dict(speed=(360, 20, 960, 620), rev=(960, 20, 1560, 620), left=(96, 200, 328, 620), right=(1592, 200, 1824, 620)))], crops={}),
+    # bigger than its source: the two dials 1.2 x, moved apart from the hood line, the middle 1.15 x
     'grand-tourer': dict(id='grandtourer', name='Grand Tourer', bg=('background', 'background-2'), r0={'needle-speed': 106, 'needle-rev': 106, 'needle-fuel': 13, 'needle-oil': 13},
-                         crops=dict(speed=(138, 126, 630, 618), rev=(1290, 126, 1782, 618), small=(740, 390, 1180, 582), line=(866, 270, 1054, 276))),
+                         grow=[(1.2, (384, 372), (403.8, 353.4), lambda c: c['x'] + c['width'] / 2 < 640, dict(speed=(108, 56, 700, 650))),
+                               (1.2, (1536, 372), (1516.2, 353.4), lambda c: c['x'] + c['width'] / 2 > 1280, dict(rev=(1220, 56, 1812, 650))),
+                               (1.15, (960, 372), (960, 353.8), lambda c: True, dict(small=(704, 374, 1216, 598), line=(848, 236, 1072, 244)))], crops={}),
     'meridian': dict(id='meridian', name='Meridian', bg=('surface', 'surface'), floor='background', crops={}, map=(0, 0, 1920, 646, 0)),
     'vertex': dict(id='vertex', name='Vertex', bg=('background', 'background'), top=46, clip=640, over_dials=dict(left=(66, 40, 770, 644), right=(1124, 40, 1854, 644)), crops={}, r0={k: 60 for k in ('speed-dial', 'rev-dial', 'fuel-dial', 'oil-dial')}),
     'tifosi': dict(id='tifosi', name='Tifosi', bg=('background', 'background-2'), r0={'needle-revs': 44},
                    crops=dict(left=(182, 188, 586, 592), revs=(700, 130, 1220, 650), right=(1334, 188, 1738, 592))),
     'boxer': dict(id='boxer', name='Boxer', bg=('background', 'background-2'), r0={'needle-fuel': 22, 'needle-speed': 25, 'needle-oil': 25, 'needle-rev': 42},
-                  crops=dict(dials=(206, 128, 1714, 644))),
+                  # 1.2 x its source, in four pictures (one this wide could come out ragged on the car); the gear and the
+                  # mode sit up from the ring under them
+                  put={'gear': dict(y=295, size=120), 'drive-mode': dict(y=426)},
+                  grow=[(1.2, (960, 386), (960, 336.2), lambda c: True, {'dials%d' % i: (48 + 456 * i, 24, 504 + 456 * i, 648) for i in range(4)})], crops={}),
     'overtake': dict(id='overtake', name='Overtake', bg=('background', 'background-2'), r0={'rev-dial': 109}, crops=dict(dial=(546, 138, 1374, 646))),
     'aura': dict(id='aura', name='Aura', bg=('wash', 'background'), crops=dict(left=(172, 146, 596, 530), right=(1324, 146, 1748, 530)), map=(630, 156, 660, 404, 44)),
     'dual-glass': dict(id='dualglass', name='Dual Glass', bg=('background', 'background-2'), r0={'speed-dial': 120, 'rev-dial': 134},
+                       put={'gear': dict(y=286), 'drive-mode': dict(y=418)},       # level with the speed and its unit, clear of the ring
                        crops=dict(left=(12, 148, 594, 568), right=(1326, 148, 1908, 568)), map=(620, 153, 680, 410, 32)),
 }
 
@@ -67,6 +75,23 @@ def save(path, v):
 
 def build(src, S):
     T = json.load(open(os.path.join(SRC, 'themes', src, 'theme.json')))
+    for c in T['components']:
+        for k, v in S.get('put', {}).get(c['id'], {}).items():
+            if k == 'size': c['props']['style']['size'] = v
+            else: c[k] = v
+    r0 = dict(S.get('r0', {}))
+    for c in T['components']:       # "grow": (scale, the point of the source, where it goes, which parts, {picture: box on the panel})
+        if c['id'] in ('bg', 'panel', 'shade', 'floor'): continue
+        for k, (fx, fy), (tx, ty), mine, _ in S.get('grow', []):
+            if not mine(c): continue
+            c['x'] = tx + (c['x'] - fx) * k; c['y'] = ty + (c['y'] - fy) * k; c['width'] *= k; c['height'] *= k
+            nd, st = c['props'].get('needle'), c['props'].get('style')
+            if nd: nd['width'] *= k
+            if st:
+                st['size'] = round(st['size'] * k)
+                if st.get('letterSpacing'): st['letterSpacing'] = round(st['letterSpacing'] * k, 1)
+            if c['id'] in r0: r0[c['id']] = round(r0[c['id']] * k, 1)
+            break
     comps = {c['id']: c for c in T['components']}
     tid = S['id']; W = []
     def add(id, type, x, y, w, h, z=0, **k): W.append(dict(id=id, type=type, z=z, x=round(x), y=round(y), w=round(w), h=round(h), **k)); return W[-1]
@@ -85,10 +110,24 @@ def build(src, S):
         P['danger'] = P.get('danger', [255, 59, 48, 255])
         themes[tid + suf] = P
     img = lambda pal, n='static': Image.open(os.path.join(PICS, '%s-%s-%s.png' % (src, pal, n))).convert('RGB')
-    def pictures(name, box, alpha=False, own=False):
+    def grown(pal, box, k, f, t):
+        """The source drawn k times its size, box of the panel, over the theme's own background there."""
+        P = T['palettes'][pal]['colors']; plain = img(pal) if S['bg'] == 'column' else None
+        c0, c1 = (None, None) if plain else (rgba(P[S['bg'][0]])[:3], rgba(P[S['bg'][1]])[:3])
+        dx, dy = round(f[0] * k - t[0]), round(f[1] * k - t[1]); at = (box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy)
+        n = '@%d' % round(1920 * k); b, w = img(pal, 'b' + n).crop(at).tobytes(), img(pal, 'w' + n).crop(at).tobytes()
+        wd = box[2] - box[0]; out = bytearray(len(b)); i = 0
+        for y in range(box[1], box[3]):
+            q = (y + 0.5) / 720; bg = plain.getpixel((2, y)) if plain else [c0[j] + (c1[j] - c0[j]) * q for j in range(3)]
+            for x in range(wd):       # over black it is colour x alpha, and white shows through where it is see-through
+                for j in range(3): out[i + j] = max(0, min(255, round(b[i + j] + bg[j] * (w[i + j] - b[i + j]) / 255)))
+                i += 3
+        return Image.frombytes('RGB', (wd, box[3] - box[1]), bytes(out))
+    def pictures(name, box, alpha=False, own=False, grow=None):
         made = []
         for pal, suf in MODES:
-            if alpha:          # drawn over black and over white: what differs is see-through
+            if grow: im = grown(pal, box, *grow)
+            elif alpha:          # drawn over black and over white: what differs is see-through
                 b, w = img(pal, 'b').crop(box), img(pal, 'w').crop(box)
                 al = ImageChops.invert(ImageChops.subtract(w, b).convert('L'))
                 px = [(min(255, round(r * 255 / v)), min(255, round(g * 255 / v)), min(255, round(bl * 255 / v)), v) if v else (0, 0, 0, 0) for (r, g, bl), v in zip(b.get_flattened_data(), al.get_flattened_data())]
@@ -114,6 +153,9 @@ def build(src, S):
         add('redline', 'fill', 441, 488, 28, 5, 1, color='danger', conn=1)
     for n, b in S['crops'].items():
         pictures(n, b); add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 1, picture=tid + '_' + n)
+    for k, f, t, _, boxes in S.get('grow', []):
+        for n, b in boxes.items():
+            pictures(n, b, grow=(k, f, t)); add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 1, picture=tid + '_' + n)
     for n, b in S.get('over_dials', {}).items():
         pictures(n, b, alpha=True); add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 3, picture=tid + '_' + n)
     # the needles and lit bands
@@ -134,9 +176,9 @@ def build(src, S):
             if fl.get('mode') == 'segments': g['segs'] = [fl['segments'], fl['segmentGap']]
         rn = 0
         if nd.get('show'):
-            L = nd['length'] * R; r0 = S.get('r0', {}).get(c['id'], 0); hw = nd['width'] / 2; rn = L
+            L = nd['length'] * R; in0 = r0.get(c['id'], 0); hw = nd['width'] / 2; rn = L
             tip = hw if nd['shape'] == 'bar' else 0.5
-            g['needle'] = [r0, round(L, 1), round(hw + (tip - hw) * r0 / L, 2), tip]; g['needleColor'] = role(nd['color'])
+            g['needle'] = [in0, round(L, 1), round(hw + (tip - hw) * in0 / L, 2), round(tip, 2)]; g['needleColor'] = role(nd['color'])
             sh = comps.get(c['id'].replace('needle', 'shadow'))
             if sh and sh is not c:
                 col = sh['props']['needle']['color']
@@ -156,7 +198,7 @@ def build(src, S):
         if sg == 'oil': at = [0.5, 0.85]
         add('bar_' + c['id'], 'meter', c['x'], c['y'], c['width'], c['height'], 2, signal=sg, min=lo, max=hi, segments=25 if seg else round(c['width'] / 2), gap=4 if seg else 0, colors=rs + ['danger'], at=at)
     # readings and labels
-    boxes = list(S['crops'].values()) + list(S.get('over_dials', {}).values())
+    boxes = list(S['crops'].values()) + list(S.get('over_dials', {}).values()) + [b for g in S.get('grow', []) for b in g[4].values()]
     baked = lambda c: any(b[0] <= c['x'] and b[1] <= c['y'] and c['x'] + c['width'] <= b[2] and c['y'] + c['height'] <= b[3] for b in boxes)
     for c in T['components']:
         if c['id'].startswith('cruise') or c['id'] in S.get('drop', []) or c['id'] == 'shift' or c['type'] not in ('text', 'clock', 'indicator.gear'): continue

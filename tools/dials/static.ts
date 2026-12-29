@@ -7,12 +7,15 @@ import {encodePng,imagesFor} from '/home/user/idv7lol/packages/theme-compiler/sr
 Object.assign(THUMB_SAMPLE,{'engine.power':186,'environment.outside.temp':19,'engine.rpm':4200});
 const [out,id]=process.argv.slice(2);
 const load=()=>{const r=parseThemeJson(readFileSync(`/home/user/idv7lol/themes/${id}/theme.json`,'utf8')) as any;if(!r.ok)throw new Error(JSON.stringify(r.issues));return r.theme;};
-const save=(t:any,p:string,name:string)=>{t.palette.default=p;const o=renderThumbnail(t,imagesFor(t,`/home/user/idv7lol/themes/${id}`),1920);writeFileSync(`${out}/${id}-${p}-${name}.png`,encodePng(o.width,o.height,o.rgba));};
+const save=(t:any,p:string,name:string,w=1920)=>{t.palette.default=p;const o=renderThumbnail(t,imagesFor(t,`/home/user/idv7lol/themes/${id}`),w);writeFileSync(`${out}/${id}-${p}-${name}.png`,encodePng(o.width,o.height,o.rgba));};
 const strip=(t:any)=>{
  if(id==='dual-glass'){const k=t.components.find((c:any)=>c.id==='card-range-panel');for(const x of [16,1768])for(const y of [312,415])t.components.push({...structuredClone(k),id:`p${x}-${y}`,x,y});}
  const live=new Set(['clock','indicator.gear','telltale','alert','value.digital','map']);
  t.components=t.components.filter((c:any)=>!live.has(c.type)&&!c.visibleWhen&&!(c.type==='text'&&c.binding)).filter((c:any)=>!(c.type==='gauge.arc'&&!c.props.track?.show&&!c.props.ticks?.major));
  for(const c of t.components){if(c.type==='gauge.arc'){c.props.fill.show=false;if(c.props.needle)c.props.needle.show=false;if(c.props.glow)c.props.glow.show=false;}
   if(c.type==='gauge.bar'){c.props.fill.color='#00000000';}}return t;};
+// the widths gen_dials.py's "grow" themes are drawn at (1920 x their scales)
+const GROW:any={boxer:[2304],'grand-tourer':[2304,2208],mirror:[2496]};
 for(const p of ['night','sport','eco']){save(load(),p,'full');save(strip(load()),p,'static');
+ for(const w of GROW[id]??[])for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());t.components=t.components.filter((c:any)=>c.id!=='shade'&&c.id!=='floor');const g=t.components.find((c:any)=>c.id==='bg'||c.id==='panel');g.height=720;g.props.fill=col;save(t,p,`${n}@${w}`,w);}
  if(id==='vertex'){for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());t.components=t.components.filter((c:any)=>!c.id.startsWith('edge'));t.components.find((c:any)=>c.id==='bg').props.fill=col;save(t,p,n);}}}

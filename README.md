@@ -1,8 +1,8 @@
 # My Cluster
 
-Twelve cluster themes for BMW iDrive 7 (MGU), drawn with the engine of [Cluster Themes by bimmer-lab](https://github.com/bimmer-lab/apps). Only these twelve are in it.
+Eleven cluster themes for BMW iDrive 7 (MGU), drawn with the engine of [Cluster Themes by bimmer-lab](https://github.com/bimmer-lab/apps). Only these eleven are in it.
 
-Blades, Halo, Aura, Dual Glass, Meridian, Overtake, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s. Each one changes its colours with the drive mode (Comfort, Sport, Eco Pro).
+Blades, Halo, Aura, Dual Glass, Meridian, Vertex, Tifosi, Boxer, Grand Tourer, Mirror and Ribbon 70s. Each one changes its colours with the drive mode (Comfort, Sport, Eco Pro). A widget for the iDrive home screen shows the theme on now and opens the app with a tap.
 
 ![All themes in Comfort](docs/themes.png)
 

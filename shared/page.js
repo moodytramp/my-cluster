@@ -76,6 +76,8 @@ class Page {
         this.hud.onStatus(() => this.kick());
         this.render();
     }
+    /** Back on the first tab (the home-screen widget's tap opens the app there). */
+    showFirst() { this.tab = this.cfg.tabs[0]; this.picker = null; this.confirm = null; this.kick(); }
     kick() { if (this.loop && this.loop.kick) this.loop.kick(); }
 
     /* ---------- settings ---------- */

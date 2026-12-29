@@ -513,12 +513,12 @@ async function runInner(impl) {
     active();
     const settings = new Settings(SPEC.settings);
     // impl.background(bg): what the app does with or without its screens (app.json "autostart": true, an app the
-    // platform starts by itself); bg = { app, log, settings, signals, spec, dataDir }. What it returns is
+    // platform starts by itself); bg = { app, log, settings, signals, spec, dataDir, widget }. What it returns is
     // ctx.background for impl.start. From the upstream MGU App Kit (issue #16).
     let background = null;
     if (impl && impl.background) {
         try {
-            background = await impl.background({ app, log, settings, signals: require('./signals'), spec: SPEC, dataDir: DATA_DIR });
+            background = await impl.background({ app, log, settings, signals: require('./signals'), spec: SPEC, dataDir: DATA_DIR, widget: SPEC.startWidget ? widget : null });
         } catch (e) { log.error('background start: ' + (e && e.stack || e)); }
         if (!app.rhmiApplication) { log.info('no screens for this start: running in the background'); return; }
     }

@@ -40,8 +40,8 @@
    "w": 1380,
    "h": 60,
    "colors": [
-    "background",
-    "background-2"
+    "well",
+    "well"
    ],
    "span": [
     0,
@@ -58,8 +58,8 @@
    "w": 460,
    "h": 60,
    "colors": [
-    "background",
-    "background-2"
+    "well",
+    "well"
    ],
    "span": [
     0,
@@ -81,6 +81,24 @@
    "radius": 32,
    "head": 0,
    "toggle": "!mapUp"
+  },
+  {
+   "id": "shade_low",
+   "type": "grad",
+   "z": 1,
+   "x": 0,
+   "y": 580,
+   "w": 1920,
+   "h": 80,
+   "colors": [
+    "clear",
+    "well"
+   ],
+   "span": [
+    580,
+    652
+   ],
+   "conn": 1
   },
   {
    "id": "pic_left",

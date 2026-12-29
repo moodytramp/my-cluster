@@ -1,12 +1,17 @@
 // static parts (no needles, lit arcs, readings) and a full picture of each theme, per palette
 // Draws from an idv7lol checkout at the path below: npx tsx static.ts <output folder> <theme>, run in that checkout. Then gen_dials.py.
-import {readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {parseThemeJson} from '/home/user/idv7lol/packages/theme-schema/src/index.js';
 import {renderThumbnail,THUMB_SAMPLE} from '/home/user/idv7lol/packages/theme-compiler/src/thumbnail.js';
 import {encodePng,imagesFor} from '/home/user/idv7lol/packages/theme-compiler/src/node.js';
 Object.assign(THUMB_SAMPLE,{'engine.power':186,'environment.outside.temp':19,'engine.rpm':4200});
 const [out,id]=process.argv.slice(2);
-const load=()=>{const r=parseThemeJson(readFileSync(`/home/user/idv7lol/themes/${id}/theme.json`,'utf8')) as any;if(!r.ok)throw new Error(JSON.stringify(r.issues));return r.theme;};
+const load=()=>{const r=parseThemeJson(readFileSync(`/home/user/idv7lol/themes/${id}/theme.json`,'utf8')) as any;if(!r.ok)throw new Error(JSON.stringify(r.issues));const t=r.theme;
+ // the speed dial with the uneven scale (gen_dials.py CITY), where the theme has one
+ const own=new URL(`./${id}-speed.png`,import.meta.url);if(existsSync(own))t.assets['relief-speed'].data='data:image/png;base64,'+readFileSync(own).toString('base64');
+ // the background ends black above the strip where BMW draws its gear letter
+ const bg=t.components.find((c:any)=>c.type==='rect'&&c.height===720&&c.props.fill?.stops);if(bg&&id!=='dual-glass'){bg.height=660;bg.props.fill.stops[1].color='#000000';}
+ return t;};
 const save=(t:any,p:string,name:string,w=1920)=>{t.palette.default=p;const o=renderThumbnail(t,imagesFor(t,`/home/user/idv7lol/themes/${id}`),w);writeFileSync(`${out}/${id}-${p}-${name}.png`,encodePng(o.width,o.height,o.rgba));};
 const strip=(t:any)=>{
  if(id==='dual-glass'){const k=t.components.find((c:any)=>c.id==='card-range-panel');for(const x of [16,1768])for(const y of [312,415])t.components.push({...structuredClone(k),id:`p${x}-${y}`,x,y});}

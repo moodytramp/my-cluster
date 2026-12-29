@@ -41,8 +41,8 @@
    "w": 1380,
    "h": 60,
    "colors": [
-    "background",
-    "background"
+    "well",
+    "well"
    ],
    "span": [
     0,
@@ -59,14 +59,32 @@
    "w": 460,
    "h": 60,
    "colors": [
-    "background",
-    "background"
+    "well",
+    "well"
    ],
    "span": [
     0,
     720
    ],
    "stripRow": "r"
+  },
+  {
+   "id": "shade_low",
+   "type": "grad",
+   "z": 1,
+   "x": 0,
+   "y": 576,
+   "w": 1920,
+   "h": 84,
+   "colors": [
+    "clear",
+    "well"
+   ],
+   "span": [
+    576,
+    652
+   ],
+   "conn": 1
   },
   {
    "id": "shade_top",
@@ -79,24 +97,6 @@
    "colors": [
     "shade",
     "clear"
-   ],
-   "conn": 1
-  },
-  {
-   "id": "shade_low",
-   "type": "grad",
-   "z": 1,
-   "x": 0,
-   "y": 576,
-   "w": 1920,
-   "h": 84,
-   "colors": [
-    "clear",
-    "shade"
-   ],
-   "span": [
-    576,
-    646
    ],
    "conn": 1
   },

@@ -15,11 +15,11 @@
    "h": 660,
    "colors": [
     "wash",
-    "background"
+    "well"
    ],
    "span": [
     0,
-    720
+    660
    ],
    "hole": [
     630,
@@ -40,8 +40,8 @@
    "w": 1380,
    "h": 60,
    "colors": [
-    "wash",
-    "background"
+    "well",
+    "well"
    ],
    "span": [
     0,
@@ -58,8 +58,8 @@
    "w": 460,
    "h": 60,
    "colors": [
-    "wash",
-    "background"
+    "well",
+    "well"
    ],
    "span": [
     0,

@@ -11,6 +11,7 @@
 const mgu = require('./kit/mgu');
 const HudApp = require('./hud');
 const Page = require('./page');
+const homeWidget = require('./widget');
 
 /** The engine, started once: by background() when the car starts the app (app.json "autostart", issue #16), or by
  * start() when it was opened first. null when it failed (nothing drawn, but the app stays up: an exit here would
@@ -20,6 +21,7 @@ function startHud(ctx) {
         const hud = new HudApp(ctx);
         hud.start();
         process.on('exit', () => { try { hud.stop(); } catch (e) { /* exiting anyway */ } });
+        engine = hud;
         return hud;
     } catch (e) {
         ctx.log.error('Cluster failed to start: ' + (e && e.stack || e));
@@ -27,22 +29,46 @@ function startHud(ctx) {
     }
 }
 
+/** The home-screen widget (widget.js), started once: by background() when the car starts the app, else by start(). It
+ * shows the theme picked also while "Start with the car" is off and the engine waits for the app to be opened. */
+let engine = null, widgetOn = false;
+function startWidget(ctx) {
+    if (widgetOn || !ctx.widget || !ctx.spec.startWidget) return;
+    widgetOn = true;
+    try { homeWidget.start(ctx.widget, ctx.spec.startWidget, () => homeWidget.current(ctx.settings, engine)); }
+    catch (e) { ctx.log.error('widget: ' + (e && e.stack || e)); }
+}
+
+/** A theme picked in an older version and gone since (Overtake): that choice goes back to its default. */
+function dropGone(settings) {
+    ['hudLayout', 'inComfort', 'inSport', 'inEco', 'inHybrid', 'inElectric'].forEach((k) => {
+        const s = settings.item(k);
+        if (s && s.options && !s.options.some((o) => o[0] === settings.get(k))) settings.set(k, s.default);
+    });
+}
+
 mgu.run({
     background(bg) {
+        dropGone(bg.settings);
+        startWidget(bg);
         // "Start with the car" off: nothing drawn until the app is opened (start() then starts the engine)
         if (bg.settings.get('autoStart') === false) { bg.log.info('Start with the car is off: waiting to be opened'); return null; }
         return startHud(bg);
     },
     start(ctx) {
+        startWidget(ctx);
         const hud = ctx.background || startHud(ctx);
         if (!hud) return;
-        new Page(ctx, hud, {
+        const page = new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { blades: 'sport blades', halo: 'rev curve · calm', aura: 'rings + map', dualglass: 'with map', meridian: 'full map', overtake: 'sporty', vertex: 'angular dials', tifosi: 'yellow rev dial', boxer: 'five round dials', grandtourer: 'green', mirror: 'mirrored dials', strip: '1970s strip' } },
+            look: { name: 'Themes', style: 'hero', tags: { blades: 'sport blades', halo: 'rev curve · calm', aura: 'rings + map', dualglass: 'with map', meridian: 'full map', vertex: 'angular dials', tifosi: 'yellow rev dial', boxer: 'five round dials', grandtourer: 'green', mirror: 'mirrored dials', strip: '1970s strip' } },
             tabs: ['look', 'map', 'alerts', 'settings'],
             settings: ['units', 'tempUnits', 'pressureUnits', 'powerUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'nightDim', 'cameraNotch', 'keepStrip', 'autoStart', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],
-        }).start();
+        });
+        page.start();
+        // a tap on the widget opens the app (the kit): on the Themes tab
+        if (ctx.widget) ctx.widget.onTap(() => page.showFirst());
     },
 });

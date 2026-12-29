@@ -1,5 +1,12 @@
 # Changelog of My Cluster
 
+## 1.2.0
+
+- A widget for the home screen: it shows the emblem and the name of the theme on now, and a tap opens the app on its Themes tab. Add it from the head unit's list of widgets. The first install of a version with a widget can hide the app's tile until the head unit is restarted.
+- Boxer and Mirror: the speed dial has two scales, a notch every 5 km/h up to 40 and every 10 km/h from there to 260. The needle follows it, so it stands higher at city speeds.
+- The bottom strip is black in every theme and the background fades into it, so the box round BMW's gear letter no longer shows as a cut-out.
+- The Overtake theme is gone. Where it was picked, the choice goes back to its default.
+
 ## 1.1.9
 
 Meridian: the car's arrow on the Waze map stands near the middle of the cluster (was at the bottom). The theme brings a map layout of its own, which the phone draws from its next connection on (Maps on cluster 0.18.0 and Cluster renderer 0.10.0 or newer). With older ones the arrow only moves part of the way.

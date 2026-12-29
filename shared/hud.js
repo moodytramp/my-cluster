@@ -527,6 +527,15 @@ function changes(was, now, w, h) {
 function rgba(c) { return [c[0] / 255, c[1] / 255, c[2] / 255, (c[3] === undefined ? 255 : c[3]) / 255]; }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
+/** Where a value stands on a dial, 0..1. "scale" [[value, 0..1], ...]: a dial whose steps change along the way. */
+function dialAt(w, raw) {
+    const s = w.scale, f = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
+    if (!s) return f(raw, w.min, w.max);
+    let i = 1;
+    while (i < s.length - 1 && raw > s[i][0]) i++;
+    return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * f(raw, s[i - 1][0], s[i][0]);
+}
+
 class HudApp {
     constructor(ctx) {
         this.ctx = ctx;
@@ -2755,7 +2764,7 @@ class HudApp {
         let raw = this._raw(w.signal);
         if (w.signal === 'rpm') { const test = this._testRpm(now); raw = isNum(test) ? test : this.car.data().rpm; }
         if (!x.glide) x.glide = new Glide();
-        x.glide.see(isNum(raw) ? Math.min(1, Math.max(0, (raw - w.min) / (w.max - w.min))) : 0, now);
+        x.glide.see(isNum(raw) ? dialAt(w, raw) : 0, now);
         const f = x.glide.at(now);
         if (w.type === 'level') {
             const v = Math.round((w.from + (w.to - w.from) * f - (w.lying ? w.x : w.y)) * 10) / 10;

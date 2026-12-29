@@ -6,7 +6,7 @@
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { chromium } = require('playwright');
-const N = 260;                          // px, for the widget's picture of 768 x 512
+const K = 260 / 240;                    // px per unit, for the widget's picture of 768 x 512
 const OUT = path.join(__dirname, '..', 'apps', 'my_cluster', 'hud', 'logos');
 const P = (r, a) => [120 + r * Math.cos(a * Math.PI / 180), 120 + r * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(2)).join(' ');
 const arc = (r, a, b) => `M${P(r, a)}A${r} ${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${P(r, b)}`;
@@ -15,42 +15,53 @@ const lin = (id, a, b, v) => `<linearGradient id="${id}" x1="0" y1="0" x2="${v ?
 const chrome = '<linearGradient id="m" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#9aa2aa"/><stop offset=".55" stop-color="#5c636b"/><stop offset="1" stop-color="#d5dade"/></linearGradient>';
 const mirror = (g) => g + `<g transform="translate(240 0) scale(-1 1)">${g}</g>`;
 const disc = (fill, r) => `<circle cx="120" cy="120" r="${r || 106}" fill="${fill}" stroke="url(#m)" stroke-width="7"/>`;
+// "WxH|": a drawing wider than the usual 240 x 240
+const BIG = /^(\d+)x(\d+)\|/;
+const poly = (pts, fill, more) => `<path d="M${pts.map((q) => q.map((v) => Math.round(v * 10) / 10).join(' ')).join('L')}Z" fill="${fill}" ${more || ''}/>`;
+/** swept feathers to the left of x 250, longest on top; mirrored for the right wing */
+const wings = (fill, edge) => {
+    const l = [0, 1, 2, 3, 4].map((i) => { const y = 34 + i * 27, t = 8 + i * i * 7 + i * 16; return poly([[t, y - 16 + i * 3], [252, y], [252, y + 20], [t + 34, y + 8 + i * 2]], fill, `stroke="${edge}" stroke-width="2" stroke-linejoin="round"`); }).join('');
+    return l + `<g transform="translate(560 0) scale(-1 1)">${l}</g>`;
+};
 const LOGOS = {
     // two blades, back to back, with three cuts of colour between them
-    blades: `<defs>${lin('r', '#ff4a32', '#7d0a08', 1)}</defs>` + mirror('<path d="M96 14L44 104Q38 116 43 128L84 226H108L72 128Q68 117 74 106L112 14Z" fill="url(#r)"/><path d="M96 14L44 104Q38 116 43 128L84 226" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>')
-        + '<path d="M112 84L126 84L112 156L98 156Z" fill="#fff"/><path d="M134 84L148 84L134 156L120 156Z" fill="#ff3b28"/>',
+    blades: `330x200|<defs>${lin('w', '#ffffff', '#aeb6be', 1)}</defs>` + [['#37b6e6', 0], ['#2b3f9e', 44], ['#e0252b', 88]].map(([c, x]) => poly([[x + 62, 6], [x + 100, 6], [x + 50, 100], [x + 100, 194], [x + 62, 194], [x + 12, 100]], c)).join('') + poly([[208, 6], [272, 6], [322, 100], [272, 194], [208, 194], [258, 100]], 'url(#w)'),
     halo: `<defs>${lin('b', '#3f8cff', '#dff0ff')}<filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`
         + `<path d="M20 128A118 118 0 0 1 220 128" fill="none" stroke="#3f8cff" stroke-width="16" filter="url(#g)" opacity=".8"/><path d="M20 128A118 118 0 0 1 220 128" fill="none" stroke="url(#b)" stroke-width="13" stroke-linecap="round"/><circle cx="120" cy="138" r="15" fill="#fff"/><path d="M72 180H168" stroke="#8a93a0" stroke-width="8" stroke-linecap="round"/>`,
     aura: `<defs>${lin('a', '#7a5cff', '#5fe0ff')}<radialGradient id="c"><stop stop-color="#8f7bff" stop-opacity=".75"/><stop offset="1" stop-color="#2a3cff" stop-opacity="0"/></radialGradient></defs><circle cx="120" cy="120" r="88" fill="url(#c)"/><path d="${arc(96, 130, 410)}" fill="none" stroke="url(#a)" stroke-width="19" stroke-linecap="round"/><circle cx="120" cy="120" r="24" fill="#fff"/>`,
     dualglass: `<defs>${lin('a', '#6f6bff', '#a9a6ff', 1)}${lin('b', '#5fd0ff', '#2a7bd8', 1)}</defs><circle cx="82" cy="120" r="68" fill="url(#a)" fill-opacity=".55" stroke="#c9c7ff" stroke-width="5"/><circle cx="158" cy="120" r="68" fill="url(#b)" fill-opacity=".55" stroke="#c5ecff" stroke-width="5"/><path d="M120 64A68 68 0 0 1 120 176A68 68 0 0 1 120 64Z" fill="#fff" fill-opacity=".85"/>`,
     meridian: `<g fill="none" stroke="#a7b0bb" stroke-width="6"><circle cx="120" cy="120" r="100"/><ellipse cx="120" cy="120" rx="48" ry="100"/><path d="M20 120H220M34 70H206M34 170H206"/></g><path d="M120 62L164 172L120 148L76 172Z" fill="#4d9bff" stroke="#0c0d0f" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>`,
     // half dials cut from straight lines that meet in a point
-    vertex: `<defs>${lin('r', '#ff3a2c', '#5a0706', 1)}</defs>` + mirror('<path d="M108 24H66L20 92L108 220V172L58 92L82 58H108Z" fill="url(#r)"/><path d="M108 24H66L20 92L108 220" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>') + '<path d="M120 84L136 108L120 132L104 108Z" fill="#fff"/>',
+    vertex: `340x200|<defs>${lin('w', '#ffffff', '#aeb6be', 1)}</defs>` + [['#37b6e6', 0], ['#2b3f9e', 36], ['#e0252b', 72]].map(([c, x]) => poly([[x + 8, 8], [x + 40, 8], [x + 122, 192], [x + 90, 192]], c)).join('') + poly([[262, 8], [332, 8], [250, 192], [202, 192], [190, 166]], 'url(#w)'),
     // a yellow rev counter with a red needle at the top end
-    tifosi: `<defs>${chrome}${lin('y', '#ffe14a', '#f0a800', 1)}</defs>${disc('url(#y)')}${ticks(76, 94, 150, 390, 7, '#17130a', 8)}<path d="${arc(85, 350, 390)}" fill="none" stroke="#d8160f" stroke-width="18"/><path d="M112 130L186 62L128 138Z" fill="#d8160f"/><circle cx="120" cy="134" r="19" fill="#17130a"/><path d="M84 178H107V190H84Z" fill="#009246"/><path d="M108 178H132V190H108Z" fill="#fff"/><path d="M133 178H156V190H133Z" fill="#ce2b37"/>`,
+    tifosi: `<defs>${lin('y', '#ffe600', '#f7b500', 1)}<clipPath id="c"><path d="M40 6H200V178Q200 200 180 208L120 234L60 208Q40 200 40 178Z"/></clipPath></defs><g clip-path="url(#c)"><path d="M0 0H240V240H0Z" fill="url(#y)"/><path d="M40 0H94V34H40Z" fill="#009246"/><path d="M94 0H146V34H94Z" fill="#fff"/><path d="M146 0H200V34H146Z" fill="#ce2b37"/></g><path d="M40 6H200V178Q200 200 180 208L120 234L60 208Q40 200 40 178Z" fill="none" stroke="#111" stroke-width="7"/>`
+        // a grand prix car of the fifties, rearing up
+        + '<g transform="rotate(17 120 130)"><path d="M50 128Q50 112 74 108L122 103Q126 118 142 118Q154 118 155 100L164 98Q172 104 184 110Q194 118 196 130L186 144H60Q50 140 50 128Z" fill="#111"/><path d="M122 103L130 90L133 103Z" fill="#111"/><circle cx="143" cy="98" r="11" fill="#111"/><path d="M84 122H118" stroke="#fbd000" stroke-width="4" stroke-linecap="round"/>' + [[78, 21], [170, 24]].map(([x, q]) => `<circle cx="${x}" cy="144" r="${q}" fill="#111" stroke="#fbd000" stroke-width="4"/><circle cx="${x}" cy="144" r="${q - 9}" fill="none" stroke="#fbd000" stroke-width="3"/><circle cx="${x}" cy="144" r="4" fill="#fbd000"/>`).join('') + '</g>',
     // the flat engine: pistons that punch away from each other
-    boxer: `<defs>${chrome}${lin('k', '#23272c', '#08090a', 1)}${lin('o', '#ffd98a', '#c0862a', 1)}</defs>${disc('url(#k)')}`
-        + [84, 120, 156].map((y) => `<path d="M58 ${y}H182" stroke="#8b929a" stroke-width="7"/><rect x="38" y="${y - 14}" width="34" height="28" rx="5" fill="url(#o)"/><rect x="168" y="${y - 14}" width="34" height="28" rx="5" fill="url(#o)"/>`).join('') + '<rect x="104" y="58" width="32" height="124" rx="10" fill="#e02a1c"/><circle cx="120" cy="84" r="7" fill="#fff"/><circle cx="120" cy="120" r="7" fill="#fff"/><circle cx="120" cy="156" r="7" fill="#fff"/>',
-    grandtourer: `<defs>${chrome}${lin('g', '#1c6a4d', '#06241a', 1)}</defs>${disc('url(#g)')}<circle cx="120" cy="120" r="88" fill="none" stroke="#d9c48a" stroke-width="3"/>${ticks(72, 84, 0, 330, 12, '#d9c48a', 5)}<path d="M112 92A34 34 0 1 0 114 146V122H92M126 90H176M151 90V152" transform="translate(120 120) scale(.84) translate(-117 -120)" fill="none" stroke="#f4efdf" stroke-width="13"/>`,
+    boxer: `<defs>${lin('o', '#ffe2a0', '#b9812a', 1)}<clipPath id="c"><path d="M30 14H210V120Q210 190 120 232Q30 190 30 120Z"/></clipPath></defs><g clip-path="url(#c)"><path d="M0 0H240V240H0Z" fill="#c4161c"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${-90 + i * 66} 240L${50 + i * 66} 40H${78 + i * 66}L${-62 + i * 66} 240Z" fill="#101214" stroke="url(#o)" stroke-width="4"/>`).join('')}<path d="M0 0H240V60H0Z" fill="url(#o)"/><path d="M30 60H210" stroke="#101214" stroke-width="4"/></g>`
+        + ['M56 24V50H68Q76 50 76 43Q76 37 69 37H56M69 37Q75 37 75 30Q75 24 68 24H56', 'M88 24H104V50H88Z', 'M115 24L133 50M133 24L115 50', 'M160 24H144V50H160M144 37H157', 'M170 50V24H182Q189 24 189 31Q189 38 182 38H170M180 38L189 50'].map((d) => `<path d="${d}" fill="none" stroke="#101214" stroke-width="5.5"/>`).join('')
+        + '<circle cx="120" cy="132" r="50" fill="url(#o)" stroke="#101214" stroke-width="5"/>' + [112, 132, 152].map((y) => `<path d="M86 ${y}H154" stroke="#101214" stroke-width="5"/><rect x="78" y="${y - 7}" width="18" height="14" rx="3" fill="#101214"/><rect x="144" y="${y - 7}" width="18" height="14" rx="3" fill="#101214"/>`).join('') + '<rect x="111" y="98" width="18" height="68" rx="6" fill="#c4161c" stroke="#101214" stroke-width="3"/><path d="M30 14H210V120Q210 190 120 232Q30 190 30 120Z" fill="none" stroke="url(#o)" stroke-width="8"/>',
+    grandtourer: `560x190|<defs>${lin('w', '#ffffff', '#aeb6be', 1)}${lin('g', '#2a8a62', '#063523')}</defs>${wings('url(#w)', '#0c1210')}${poly([[280, 6], [352, 40], [352, 116], [280, 178], [208, 116], [208, 40]], 'url(#g)', 'stroke="#f3f5f6" stroke-width="7" stroke-linejoin="round"')}<g transform="translate(194 -3) scale(.76)"><path d="M112 92A34 34 0 1 0 114 146V122H92M126 90H176M151 90V152" fill="none" stroke="#fff" stroke-width="12"/></g>`,
     // one dial and its reflection
-    mirror: `<defs>${chrome}${lin('s', '#7f8b96', '#2e353c', 1)}</defs>` + mirror(`<path d="M112 28A92 92 0 0 0 112 212Z" fill="url(#s)" stroke="url(#m)" stroke-width="7" stroke-linejoin="round"/>${[100, 130, 160, 190, 220, 250].map((a) => { const q = a * Math.PI / 180, f = (r) => `${(106 + r * Math.cos(q)).toFixed(1)} ${(120 + r * Math.sin(q)).toFixed(1)}`; return `<path d="M${f(60)}L${f(76)}" stroke="#fff" stroke-width="6"/>`; }).join('')}<path d="M104 128L52 84" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`),
+    mirror: `560x190|<defs>${chrome}${lin('w', '#ffffff', '#aeb6be', 1)}${lin('s', '#5b6d7e', '#1d262e', 1)}</defs>${wings('url(#w)', '#0c1016')}` + [0, 1].map((r) => `<g transform="${r ? 'translate(560 0) scale(-1 1)' : ''}"><path d="M275 12A78 78 0 0 0 275 168Z" fill="url(#s)" stroke="#f3f5f6" stroke-width="6" stroke-linejoin="round"/>${[110, 145, 180, 215, 250].map((a) => { const q = a * Math.PI / 180, f = (d) => `${(271 + d * Math.cos(q)).toFixed(1)} ${(90 + d * Math.sin(q)).toFixed(1)}`; return `<path d="M${f(52)}L${f(64)}" stroke="#fff" stroke-width="5"/>`; }).join('')}<path d="M268 98L230 60" stroke="#fff" stroke-width="7" stroke-linecap="round"/></g>`).join(''),
     strip: `<defs><clipPath id="c"><circle cx="120" cy="120" r="104"/></clipPath></defs><g clip-path="url(#c)"><path d="M0 0H240V240H0Z" fill="#efe0bd"/><path d="M0 96H240V124H0Z" fill="#f2b134"/><path d="M0 124H240V152H0Z" fill="#ec7a24"/><path d="M0 152H240V180H0Z" fill="#c2401f"/><path d="M0 180H240V240H0Z" fill="#5b2a1c"/>${[52, 86, 120, 154, 188].map((x, i) => `<path d="M${x} 48V${i % 2 ? 70 : 82}" stroke="#2a2320" stroke-width="7"/>`).join('')}<path d="M138 30L146 214" stroke="#17120f" stroke-width="9"/></g><circle cx="120" cy="120" r="104" fill="none" stroke="#2a2320" stroke-width="3"/>`,
     // BMW's own cluster: just two dials
     off: `<g fill="none" stroke="#8a93a0" stroke-width="9" stroke-linecap="round"><path d="M98 164A52 52 0 1 1 98 92"/><path d="M142 164A52 52 0 1 0 142 92"/><path d="M62 128L82 106M178 128L158 106"/></g>`,
 };
 (async () => {
-    const b = await chromium.launch(), p = await b.newPage({ viewport: { width: N, height: N } });
+    const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 620, height: 260 } });
     fs.mkdirSync(OUT, { recursive: true });
     for (const id of Object.keys(LOGOS)) {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 240 240">${LOGOS[id]}</svg>`;
+        const m = BIG.exec(LOGOS[id]), vw = m ? +m[1] : 240, vh = m ? +m[2] : 240, w = Math.round(vw * K), h = Math.round(vh * K);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}">${LOGOS[id].replace(BIG, '')}</svg>`;
         await p.setContent(`<style>*{margin:0}svg{display:block}</style>${svg}`);
-        if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], id + '.png'), omitBackground: true });
-        const px = await p.evaluate(async ([s, n]) => {
+        if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], id + '.png'), omitBackground: true, clip: { x: 0, y: 0, width: w, height: h } });
+        const px = await p.evaluate(async ([s, w, h]) => {
             const i = new Image(); i.src = 'data:image/svg+xml;base64,' + btoa(s); await i.decode();
-            const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.drawImage(i, 0, 0, n, n);
-            const d = g.getImageData(0, 0, n, n).data; let t = ''; for (let k = 0; k < d.length; k += 8192) t += String.fromCharCode.apply(null, d.subarray(k, k + 8192)); return btoa(t);
-        }, [svg, N]);
-        fs.writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ w: N, h: N, z: zlib.deflateSync(Buffer.from(px, 'base64'), { level: 9 }).toString('base64') }));
+            const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(i, 0, 0, w, h);
+            const d = g.getImageData(0, 0, w, h).data; let t = ''; for (let k = 0; k < d.length; k += 8192) t += String.fromCharCode.apply(null, d.subarray(k, k + 8192)); return btoa(t);
+        }, [svg, w, h]);
+        fs.writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ w, h, z: zlib.deflateSync(Buffer.from(px, 'base64'), { level: 9 }).toString('base64') }));
     }
     await b.close();
 })();

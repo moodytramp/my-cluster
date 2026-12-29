@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.2.2
+
+New widget emblems for Blades, Vertex, Tifosi, Boxer, Grand Tourer and Mirror. A logo of your own still comes first.
+
 ## 1.2.1
 
 The home-screen widget can show logos of your own: put them in a folder named my-cluster-logos on a USB stick (the file format is in shared/own_logos.js) and plug it in with the app running. They are copied into the app and stay there.

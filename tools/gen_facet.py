@@ -105,7 +105,10 @@ def side(c, right, col):
          [((777, 317, 0), (882, 317, 24), (980, 492, 14), (930, 580, 0)), ((557, 398, 0), (812, 398, 0), (914, 580, 0), (662, 580, 24))]
     for i, f in enumerate(F): c.shaded(rounded(ph(*f), True), blue, *((.45, .72), (.55, .85), (.6, .95), (.6, 1))[i])
     fine = tuple(round(v + (150 - v) * .28) if j < 2 else min(255, v + 40) for j, v in enumerate(blue))
-    for a, b in (((710, 222), (660, 312)), ((906, 350), (776, 579)), ((607, 400), (586, 436)), ((716, 400), (793, 545))): c.line(ph(a, b), 1.4, fine)
+    bare = c.im.copy(); inside = Image.new('L', c.im.size)                # the lines show on the facets only, never across the gaps
+    for f in F: ImageDraw.Draw(inside).polygon(c.P(rounded(ph(*f), True)), fill=255)
+    for a, b in (((716, 211), (658, 316)), ((912, 339), (774, 583)), ((610, 395), (580, 446)), ((713, 394), (793, 545))): c.line(ph(a, b), 1.4, fine)
+    c.im = Image.composite(c.im, bare, inside)
     # the small gauge: see-through too, a thin line along it
     bar = lambda t, x: ph((475 + 95 * t + x, 435 + 167 * t))[0]
     c.poly([bar(0, 7), bar(0, 24), bar(1, 24), bar(1, 7)], (150, 165, 210), 90)

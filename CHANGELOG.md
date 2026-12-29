@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.5.3
+
+- Facet: the fine lines stay inside the facets, they no longer cross the black gaps.
+
 ## 1.5.2
 
 - Facet: km/h stands next to the speed, both inside the black gap between the facets. The gear has the same size.

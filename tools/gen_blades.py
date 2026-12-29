@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the Blades theme: hud/layouts/blades.json and its pictures. Traced from a photo of the real cluster (0 to 8 on two
+"""Writes the Blades theme: hud/layouts/blades.json and its pictures. Traced from a photo of the real cluster (there 0 to 8, here 0 to 6, on two
 blades, bracket gauges for fuel and oil, slim lines for coolant, boost, torque and power). Needs Pillow.
 Run tools/make_blade_font.py first, tools/bake_fonts.py my_cluster after."""
 import json, math, os
@@ -61,6 +61,13 @@ class Pic:
 OUT = smooth([(669, 618)] and [(px(c)[0], Y0 + (Y8 - Y0) * v / 8) for v, c in enumerate([(1312, 0), (1245, 0), (1185, 0), (1128, 0), (1088, 0), (1130, 0), (1225, 0), (1322, 0), (1430, 0)])])
 IN = smooth([(px((x, 0))[0], Y0 + (Y8 - Y0) * v / 8) for v, x in ((0, 1425), (1, 1382), (2, 1340), (3, 1294), (4, 1262), (5, 1290), (6, 1368), (7, 1432), (8, 1490))])
 yv = lambda v: Y0 + (Y8 - Y0) * v / 8
+TOP, REDLINE = 6, 5                                       # the scale: 0 to 6 (x1000), red from 5 (the photo: 0 to 8)
+yr = lambda n: Y0 + (Y8 - Y0) * n / TOP
+def scale():                                              # the numbers: (text, x, y), beside the inner line as in the photo
+    gaps = (65, 77, 106, 82, 72)
+    for n in range(TOP + 1):
+        u = n / TOP * 4; i = min(3, int(u)); gap = gaps[i] + (gaps[i + 1] - gaps[i]) * (u - i)
+        yield str(n), xat(IN, yr(n)) + px((gap, 0))[0] - px((0, 0))[0] + 2, yr(n) - (4 if n == 0 else 0)
 def cut(line, y1, y0): return [p for p in line if y1 <= p[1] <= y0]
 def blade(acc):
     b = Pic((500, 60, 760, 612))
@@ -75,7 +82,7 @@ def blade(acc):
     lo, hi = OUT[0], OUT[-1]; long = [(lo[0] + 12 * (lo[0] - OUT[4][0]) / 10, lo[1] + 12 * (lo[1] - OUT[4][1]) / 10)] + OUT + [(hi[0] + 12 * (hi[0] - OUT[-5][0]) / 10, hi[1] + 12 * (hi[1] - OUT[-5][1]) / 10)]
     inner = offset(long, 9.1); side = lambda l: [(xat(l, Y0), Y0)] + cut(l, Y8, Y0) + [(xat(l, Y8), Y8)]
     b.poly(side(long) + side(inner)[::-1], acc)
-    # the white edge: one line that runs on past 0 and 8, thinner and dimmer until it is gone
+    # the white edge: one line that runs on past both ends, red from the red line, thinner and dimmer until it is gone
     edge = cut(OUT, Y8, Y0); (x0, y0), (x1, y1) = edge[0], edge[4]; (x8, y8), (x7, y7) = edge[-1], edge[-5]
     low, high = math.hypot(x0 - x1, y0 - y1), math.hypot(x8 - x7, y8 - y7); N = 30
     tail = [(x0 + (x0 - x1) / low * 19 * i / N + 2.5 * (i / N) ** 2, y0 + (y0 - y1) / low * 19 * i / N) for i in range(N, 0, -1)]
@@ -84,13 +91,13 @@ def blade(acc):
     for i in range(len(run) - 1):
         y = run[i][1]; f = 1 - .4 * min(1, max(0, abs((y - yv(4)) / (Y0 - yv(4))) - .7) / .3)
         t = max(0, 1 - (N - i) / N if i < N else 1 - (i - N - len(edge)) / N if i >= N + len(edge) else 1)
-        b.line(run[i:min(len(run), i + 3)], 1.2 + 3.8 * t ** .7, tuple(round(c * f * t) for c in WHITE))
-    for v in range(9):                                    # the marks grow out of the edge
-        x, y = xat(OUT, yv(v)), yv(v)
-        if v in (0, 8): b.line([(x, y), (x + 16, y)], 2.5, (136, 136, 145)); continue
-        n = 38 if v % 2 == 0 else 21; c = tuple(round(q * (.88 if v in (1, 7) else 1)) for q in WHITE)
-        b.poly([(xat(OUT, y - 9), y - 9), (x + 8, y - 2.6), (x + n, y - 1.6), (x + n, y + 1.6), (x + 8, y + 2.6), (xat(OUT, y + 9), y + 9)], c)
-    for v, x in ((0, 1490), (2, 1417), (4, 1368), (6, 1450), (8, 1562)): b.text(px((x, 0))[0] + 2, yv(v) - (0 if v else 4), str(v), 'BladeWide.ttf', 42, WHITE)
+        b.line(run[i:min(len(run), i + 3)], 1.2 + 3.8 * t ** .7, tuple(round(c * (1 if y < yr(REDLINE) else f) * t) for c in (RED if y < yr(REDLINE) else WHITE)))
+    for h in range(2 * TOP + 1):                          # the marks grow out of the edge: long at the numbers, short at the halves
+        n = h / 2; y = yr(n); x = xat(OUT, y)
+        if h in (0, 2 * TOP): b.line([(x, y), (x + 16, y)], 2.5, (136, 136, 145) if h == 0 else RED); continue
+        l = 21 if h % 2 else 38; c = RED if n > REDLINE else WHITE
+        b.poly([(xat(OUT, y - 9), y - 9), (x + 8, y - 2.6), (x + l, y - 1.6), (x + l, y + 1.6), (x + 8, y + 2.6), (xat(OUT, y + 9), y + 9)], c)
+    for t, x, y in scale(): b.text(x, y, t, 'BladeWide.ttf', 42, WHITE)
     return b
 
 # ---- the fuel bracket, top to bottom; the oil one is its mirror. Angles from C: 0 at the lower end, 1 at the top
@@ -166,7 +173,7 @@ def add(name, box, make, eco=True):
 def right_blade(acc):
     b = blade(acc); im = flip(Pic.done(b)); return im
 def nums(b):
-    for v, x in ((0, 1490), (2, 1417), (4, 1368), (6, 1450), (8, 1562)): b.text(2 * CX - px((x, 0))[0] - 2, yv(v) - (0 if v else 4), str(v), 'BladeWide.ttf', 42, WHITE)
+    for t, x, y in scale(): b.text(2 * CX - x, y, t, 'BladeWide.ttf', 42, WHITE)
 _text = Pic.text
 def bare(f, *a):                                          # the same artwork without its texts
     Pic.text = lambda *x, **k: None
@@ -203,7 +210,7 @@ W = []
 def w(id, type, x, y, ww, h, z, conn=0, **k): W.append(dict(id=id, type=type, z=z, x=round(x), y=round(y), w=round(ww), h=round(h), **({'conn': conn} if conn else {}), **k))
 w('back', 'grad', 0, 0, 1920, 660, 0, colors=['bg', 'bg'], span=[0, 720])
 for s, x, n in (('l', 0, 1380), ('r', 1460, 460)): w('strip_' + s, 'grad', x, 660, n, 60, 0, colors=['bg', 'bg'], span=[0, 720], stripRow=s)
-for n, b in (('left', LB), ('right', RB)): w('live_' + n, 'level', b[0], Y8, b[2] - b[0], Y0 - Y8, 1, signal='rpm', min=0, max=8000, **{'from': Y0, 'to': Y8}, mark=10, glow=[60, .5], heat=[1500, 4500])
+for n, b in (('left', LB), ('right', RB)): w('live_' + n, 'level', b[0], Y8, b[2] - b[0], Y0 - Y8, 1, signal='rpm', min=0, max=TOP * 1000, **{'from': Y0, 'to': Y8}, mark=10, glow=[60, .5], heat=[1500, 4500])
 MC = (2 * CX - C[0], C[1])
 def G(sig, mn, mx, c, st, sw, **k): return dict(signal=sig, min=mn, max=mx, center=[round(c[0], 1), round(c[1], 1)], start=st, sweep=sw, **k)
 fu, oi = ('fuel', 0, 1, C, A0, SW), ('oil', 50, 150, MC, 180 - A0, -SW)

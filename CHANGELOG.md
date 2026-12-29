@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.3
+
+Blades: the revs run from 0 to 6, with the edge red from 5.
+
 ## 1.1.2
 
 Blades: the lit part of the blades turns from grey to a glow in the mode's colour between 1500 and 4500 rpm.

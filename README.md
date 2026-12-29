@@ -19,7 +19,7 @@ If the cluster stays black: do not drive, stop the app, switch the car off and l
 
 ## Good to know
 
-- The scales are for a diesel: red line from 5000, 6000 at the top, 260 km/h. Blades has the 0 to 8 scale of the cluster it is modelled on, torque to 400 Nm and power to 160 kW. Ribbon 70s is in mph with orange marks at 60, 90 and 120 km/h. The numbers on the dials are part of the pictures, so the unit settings do not change them.
+- The scales are for a diesel: red line from 5000, 6000 at the top, 260 km/h. Blades has torque to 400 Nm and power to 160 kW. Ribbon 70s is in mph with orange marks at 60, 90 and 120 km/h. The numbers on the dials are part of the pictures, so the unit settings do not change them.
 - Aura, Dual Glass and Meridian show a map in the middle only with Waze on Cluster installed and "map in theme" on. Without it they show readings there.
 - The app cannot read cruise control, the odometer or the average consumption. The themes show other values in those places.
 

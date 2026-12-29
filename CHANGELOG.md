@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.1.9
+
+Meridian: the car's arrow on the Waze map stands near the middle of the cluster (was at the bottom). The theme brings a map layout of its own, which the phone draws from its next connection on (Maps on cluster 0.18.0 and Cluster renderer 0.10.0 or newer). With older ones the arrow only moves part of the way.
+
 ## 1.1.8
 
 Boxer is 20% bigger, and so are Grand Tourer's two dials (its middle 15%); Mirror is 30% bigger. All are still clear of the hood, the seat-belt light and BMW's gear letter. The drive mode in Boxer and Dual Glass sits higher, clear of the ring.

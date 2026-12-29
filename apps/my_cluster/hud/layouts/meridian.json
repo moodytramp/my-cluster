@@ -29,7 +29,8 @@
    ],
    "holeWhen": "mapUp",
    "holeInset": 0,
-   "holeRadius": 0
+   "holeRadius": 0,
+   "mapLayout": "my_cluster/meridian"
   },
   {
    "id": "strip_l",

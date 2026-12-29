@@ -320,6 +320,8 @@ const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 3
 // The map (Waze on Cluster, 1088x480) where "start panel" put it on the panel, BMW's own map view (the calibration
 // theme's window): the themes' windows were drawn around it, so a hosted map shows that same part, 1:1 where it fits.
 const MAP_SLOT = [416, 120, 1088, 480];
+// where Waze's arrow stands in that map, px down (measured on the car, photo of Dec 29 2026)
+const MAP_ARROW_Y = 364;
 const PIXEL_BYTES = 16 * 1024 * 1024;   // cluster-render's pixel memory for every app's images together (CompositorLimits.pixel_bytes)
 const SHEET_AREA_FRAC = 4;       // the first sheet size limit: 1/4 of the target area (see the header)
 const TICK_MS = 50;              // 20 Hz: shift bar and gauges
@@ -1011,6 +1013,9 @@ class HudApp {
      * Where the layout's map window hosts the map: the first widget with holeWhen "mapUp" and a hole, the hole inset
      * by holeInset (what shows through), on that widget's connection. The map's part: MAP_SLOT's pixels under the
      * window, 1:1, or scaled down to fit the map where the window is bigger, centred where it was. Null under 64x32.
+     * With "mapLayout" ("<app id>/<name>", the name in the app's cluster-map-layouts.json) the phone draws the map for that window instead, its
+     * arrow placed by the layout's safe area (Maps on cluster 0.18.0 with cluster-render 0.10.0, from the next phone
+     * connection on). Older ones ignore the name and get the part of the usual map with the arrow nearest the middle.
      */
     _mapHostRect(layout) {
         const w = layout.widgets.find((x) => x.holeWhen === 'mapUp' && Array.isArray(x.hole) && x.hole.length === 4 && x.hole.every(isNum));
@@ -1024,7 +1029,8 @@ class HudApp {
         r.src_h = Math.min(MAP_SLOT[3], Math.round(r.h / k));
         const clamp = (v, hi) => Math.max(0, Math.min(hi, Math.round(v)));
         r.src_x = clamp(r.x + r.w / 2 - MAP_SLOT[0] - r.src_w / 2, MAP_SLOT[2] - r.src_w);
-        r.src_y = clamp(r.y + r.h / 2 - MAP_SLOT[1] - r.src_h / 2, MAP_SLOT[3] - r.src_h);
+        r.src_y = clamp(w.mapLayout ? MAP_ARROW_Y - r.src_h / 2 : r.y + r.h / 2 - MAP_SLOT[1] - r.src_h / 2, MAP_SLOT[3] - r.src_h);
+        if (w.mapLayout) r.layout = w.mapLayout;
         return r;
     }
 
@@ -1034,7 +1040,7 @@ class HudApp {
      */
     _mapHost(r) {
         if (!this.waze || this.target !== 'panel') return;
-        const key = r ? [r.conn, r.x, r.y, r.w, r.h, r.src_x, r.src_y, r.src_w, r.src_h].join(',') : '';
+        const key = r ? [r.conn, r.x, r.y, r.w, r.h, r.src_x, r.src_y, r.src_w, r.src_h, r.layout || ''].join(',') : '';
         if (key === this.hostKey) return;
         if (this.hostCi !== null && this.clients[this.hostCi]) this.clients[this.hostCi].unhost('map');
         const was = this.hostKey;
@@ -1042,8 +1048,8 @@ class HudApp {
         this.hostCi = r ? r.conn : null;
         this.waze.hostState(null);
         if (!r) { if (was) this.log.info('waze: map host ended'); return; }
-        this._clientAt(r.conn).host('panel', { target: 'map', x: r.x, y: r.y, w: r.w, h: r.h, src_x: r.src_x, src_y: r.src_y, src_w: r.src_w, src_h: r.src_h });
-        this.log.info('waze: map host at ' + r.x + ',' + r.y + ' ' + r.w + 'x' + r.h + ', the map\'s ' + r.src_w + 'x' + r.src_h + ' at ' + r.src_x + ',' + r.src_y +
+        this._clientAt(r.conn).host('panel', { target: 'map', x: r.x, y: r.y, w: r.w, h: r.h, src_x: r.src_x, src_y: r.src_y, src_w: r.src_w, src_h: r.src_h, layout: r.layout });
+        this.log.info('waze: map host at ' + r.x + ',' + r.y + ' ' + r.w + 'x' + r.h + ', the map\'s ' + r.src_w + 'x' + r.src_h + ' at ' + r.src_x + ',' + r.src_y + (r.layout ? ' or its layout ' + r.layout : '') +
             ', connection ' + (r.conn + 1) + (this.clients[r.conn].ready ? (this.clients[r.conn].hostLayers ? '' : ' (kept: this cluster-render can\'t host)') : ' (sent once connected)'));
     }
 

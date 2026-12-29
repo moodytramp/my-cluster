@@ -139,7 +139,7 @@ def build(src, S):
             save(os.path.join(HUD, 'pictures', '%s_%s%s.json' % (tid, name, '' if same else '_' + tid + suf)), png(im))
     # the background, open where BMW draws its gear letter (x 1380..1460 of the strip)
     mp = S.get('map')
-    hole = dict(hole=list(mp[:4]), holeWhen='mapUp', holeInset=0, holeRadius=mp[4]) if mp else {}
+    hole = dict(hole=list(mp[:4]), holeWhen='mapUp', holeInset=0, holeRadius=mp[4], **(dict(mapLayout='my_cluster/meridian') if src == 'meridian' else {})) if mp else {}
     strips = (('l', 0, 1380), ('r', 1460, 460))
     if S['bg'] == 'column':
         pictures('back', (2, 0, 4, 660))

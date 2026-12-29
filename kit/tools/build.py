@@ -573,6 +573,9 @@ def build(app_id, language='en'):
             # a committed pack (e.g. dtc_scanner/dtc_db.pack); a local folder of the same name replaces it
             shutil.copy(os.path.join(adir, f), os.path.join(src, 'javascript', f))
             print('  %s (committed)' % f)
+    # an app's own map layouts, for Maps on cluster (read beside package.json)
+    if os.path.isfile(os.path.join(adir, 'cluster-map-layouts.json')):
+        shutil.copy(os.path.join(adir, 'cluster-map-layouts.json'), os.path.join(src, 'cluster-map-layouts.json'))
     # kit runtime
     if app_id == 'dtc_scanner' and language in ('zh-CN', 'ru'):
         module = 'build_diagnostic_zh' if language == 'zh-CN' else 'build_diagnostic_ru'

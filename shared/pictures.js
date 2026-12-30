@@ -17,10 +17,16 @@ function read(w, theme) {
 
 /** The picture's pixels as straight RGBA: { w, h, rgba }. A widget packed in a sheet needs them w x h exactly. */
 function load(w, theme) {
-    const p = read(w, theme), ch = p.ch, row = p.w * ch;
+    const p = read(w, theme);
     if (!w.own && (p.w !== w.w || p.h !== w.h)) throw new Error('picture "' + w.picture + '" is ' + p.w + 'x' + p.h + ', its widget ' + w.w + 'x' + w.h);
+    return unpack(p, 'picture "' + w.picture + '"');
+}
+
+/** The pixels of { w, h, ch, z } as straight RGBA. */
+function unpack(p, what) {
+    const ch = p.ch, row = p.w * ch;
     const src = zlib.inflateSync(Buffer.from(p.z, 'base64'));
-    if (src.length !== (row + 1) * p.h) throw new Error('picture "' + w.picture + '": wrong size');
+    if (src.length !== (row + 1) * p.h) throw new Error(what + ': wrong size');
     const out = Buffer.alloc(p.w * p.h * 4, 255);
     let was = Buffer.alloc(row), now = Buffer.alloc(row), s = 0, o = 0;
     for (let y = 0; y < p.h; y++) {
@@ -52,4 +58,4 @@ function layer(w, theme) {
     return { iw: p.w, ih: p.h, sampling: p.w === w.w && p.h === w.h ? 'nearest' : 'bilinear' };
 }
 
-module.exports = { load, layer };
+module.exports = { load, layer, unpack };

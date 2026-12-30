@@ -2,11 +2,12 @@
 /**
  * previews.js - the theme pictures the settings page shows (page.js). Made on the bench by
  * tools/previews.py into hud/previews/<layout>.json ({ big, small }: w, h, z = base64 of the deflated
- * RGBA rows), packed with the rest of hud/ by the build. Each one is inflated on first use and handed to
+ * RGBA rows; with "ch" they are packed as pictures.js has it, which tools/shrink_pictures.js does), packed with the rest of hud/ by the build. Each one is inflated on first use and handed to
  * the kit as a pixel image (record.js setImage): the renderer gets it once as a pixmap (renderd.js).
  */
 const zlib = require('zlib');
 const data = require('./hud_data');
+const pictures = require('./pictures');
 const rec = require('./kit/record');
 
 const BASE = 0x48500000;            // our image ids ('HP' + n): clear of the kit's own
@@ -21,7 +22,7 @@ function get(name, size) {
     try {
         const p = (data.json('previews/' + name + '.json') || {})[size];
         if (p && p.z) {
-            const px = zlib.inflateSync(Buffer.from(p.z, 'base64'));
+            const px = p.ch ? pictures.unpack(p, name).rgba : zlib.inflateSync(Buffer.from(p.z, 'base64'));
             if (px.length === p.w * p.h * 4) {
                 const id = BASE + next++;
                 rec.setImage(id, p.w, p.h, px);

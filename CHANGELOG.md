@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.15.1
+
+- The app takes a third less room (about 15.7 MB instead of 23.8 MB), for cars that refused 1.15.0 because the space for apps was used up. All themes are still there. The pictures are packed tighter by `tools/shrink_pictures.js`: a colour may be off by up to 2 steps of 255, by 1 where it is dark, and by up to 3 in the menu's small previews.
+
 ## 1.15.0
 
 - New theme: Orbit V2. Orbit without the fades: the map and the song's cover run from edge to edge and meet over a round dial that floats before a dark ring, a line of light along it in the ring's colour on the map's side and the song's on the other. Orbit stays as it was.

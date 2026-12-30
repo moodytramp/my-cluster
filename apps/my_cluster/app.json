@@ -2,7 +2,7 @@
   "id": "my_cluster",
   "title": "My Cluster",
   "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Prism V2, Prism Vector, Facet, Nova, Nova V2, Nova V3, Echo, Orbit, Orbit V2, Tifosi, Boxer, Grand Tourer, Mirror and Cruiser: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,

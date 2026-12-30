@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.12.1
+
+- Cruiser: fewer and wider numbers on the dial (0, 20, 60, 100 and so on to 260).
+
 ## 1.12.0
 
 - New theme: Cruiser, after a strip speedometer of the late sixties. A black dial between two chrome lines with tall thin numbers, fanned marks and a red needle; walnut at both ends with the gear, the drive mode and the fuel on the left, the song and its cover on the right. The padded dash is blue in Comfort, red in Sport and green in Eco Pro.

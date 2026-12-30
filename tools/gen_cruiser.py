@@ -19,7 +19,7 @@ def ray(v, y): return C + (TT + D - y) * math.tan(ang(v))
 mir = lambda b: (1920 - b[2], b[1], 1920 - b[0], b[3])
 WINS = WIN + tuple(mir(b) for b in WIN)
 
-W_, H_ = 12, 82                                           # a digit, between its strokes' middles
+W_, H_ = 20, 82                                           # a digit, between its strokes' middles
 def digit(c):
     r = W_ / 2; oval = lambda y0, y1: 'M0 %g A%g %g 0 0 1 %g %g V%g A%g %g 0 0 1 0 %g Z' % (y0 + r, r, r, W_, y0 + r, y1 - r, r, r, y1 - r)
     return {'0': oval(0, H_), '8': oval(0, 38) + oval(38, H_), '1': 'M1 %g L%g 0 V%g' % (W_ * .7, W_ * .5, H_ + 2.4),
@@ -27,8 +27,8 @@ def digit(c):
             '4': 'M%g %g V0 L-1 58 H%g' % (W_ * .78, H_ + 2.4, W_ + 3), '6': oval(36, H_) + 'M%g 18 V%g A%g %g 0 0 0 0 %g V48' % (W_, r, r, r, r)}[c]
 def number(v, y, col):
     s = str(v); at = [0]
-    for ch in s[:-1]: at.append(at[-1] + (15 if ch == '1' else 21))
-    x = ray(v, TT) - (at[-1] + W_) / 2
+    for ch in s[:-1]: at.append(at[-1] + (20 if ch == '1' else 31))
+    x = ray(v, TT) - (at[-1] + W_) / 2 - (14 if v in (0, TOP) else 0)      # the first and the last a little to the left of their marks
     return ''.join('<path transform="translate(%.2f %g)" d="%s" fill="none" stroke="%s" stroke-width="5" stroke-linejoin="round"/>' % (x + a, y, digit(c), col) for a, c in zip(at, s))
 
 def scene(h):
@@ -60,7 +60,7 @@ def scene(h):
     chrome = ''
     for i, y in enumerate((Y0, Y1)): chrome += rect((0, y - 4, 1920, y + 4), 0, lin('c%d' % i, 0, y - 4, 0, y + 4, [(0, '#5c636b', 1), (.25, '#f7fafd', 1), (.5, '#aab2ba', 1), (.62, '#3a4047', 1), (.85, '#c3cad1', 1), (1, '#23272b', 1)])) + rect((0, y - 4, 1920, y + 4), 0, lin('k%d' % i, 0, 0, 1920, 0, [(0, '#000', .55), (.22, '#000', 0), (.4, '#000', .28), (.6, '#fff', .25), (.8, '#000', .15), (1, '#000', .6)]))
     # numbers and marks, ivory
-    ivory = '#efeadd'; dial = ''.join(number(v, 200, ivory) for v in range(0, TOP + 1, 20))
+    ivory = '#efeadd'; dial = ''.join(number(v, 200, ivory) for v in (0, *range(20, TOP + 1, 40)))
     mark = lambda v, a, b, col, w: '<path d="M%.2f %gL%.2f %g" stroke="%s" stroke-width="%s" stroke-linecap="round"/>' % (ray(v, a), a, ray(v, b), b, col, w)
     for v in range(0, TOP + 1, 10): dial += mark(v, TT, TT + 50, ivory, 4) if v % 20 == 0 else mark(v, TT + 18, TT + 42, ivory, 2.4)
     defs = '<defs>%s</defs>' % G

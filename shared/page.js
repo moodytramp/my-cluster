@@ -455,6 +455,7 @@ class Page {
             'above BMW\'s own map view, so nothing shows twice. When the map goes away the theme fills back in.',
             'Needs robertnisipeanu\'s Maps on cluster (its waze-on-cluster part 0.14.5 or newer)',
             'with cluster-render 0.8.2 or newer.',
+            'After an update of this app: disconnect your phone and connect it again, or the car stands off-centre on the map.',
             'Turning this off gives Waze its usual place back.',
         ]);
     }
@@ -649,6 +650,13 @@ class Page {
         });
         // what the engine says it is doing (layers, pixel memory, why nothing shows): for checking on the car
         cv.text(this.hud.lastStatus || '', CX, bottom - 6, 15, C.label, { literal: true });
+        // where the album cover comes from or what is missing: under the right column, where no other check stands
+        if (this.hud.covers && !diag.length) {
+            const words = this.hud.covers.info().split(' '), lines = [''];
+            words.forEach((t) => { const l = lines[lines.length - 1], n = l ? l + ' ' + t : t; if (l && cv.textWidth(n, 15, { literal: true }) > colW) lines.push(t); else lines[lines.length - 1] = n; });
+            const top = 84 + (keys.length - per) * pitch + 22;
+            lines.forEach((t, i) => { if (top + 20 * i <= bottom - 24) cv.text(t, CX + colW + 24, top + 20 * i, 15, C.label, { literal: true }); });
+        }
         const dy = 84 + (keys.length - per) * pitch + 10;
         diag.forEach((t, i) => {
             if (dy + 20 * i > bottom - 24) return;

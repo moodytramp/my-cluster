@@ -60,6 +60,13 @@ function parseState(v) {
     return !m ? '' : /WARD$/.test(m[1]) ? 'PLAY' : m[1];
 }
 
+/** The same song by two of the car's names for it: one may be cut short or carry more ("Song", "Song (feat. X)"). */
+function alike(a, b) {
+    const n = (x) => str(x).toLowerCase().replace(/[\s.,;:!?'"()\[\]&/+-]+/g, '');
+    const x = n(a), y = n(b);
+    return !!x && !!y && (x === y || (x.length >= 4 && y.indexOf(x) === 0) || (y.length >= 4 && x.indexOf(y) === 0));
+}
+
 /** The rounded box's (n x m) coverage at a pixel, 0..1. */
 function corner(x, y, n, m, r) {
     const dx = Math.max(r - x - 0.5, x + 0.5 - (n - r), 0), dy = Math.max(r - y - 0.5, y + 0.5 - (m - r), 0);
@@ -147,6 +154,7 @@ class CoverArt {
         this.title = ''; this.titleAt = -1e9;      // what image() was last asked for
         this.busy = ''; this.bad = {};
         this.subs = null; this.logged = 0;
+        this.fileErr = ''; this.badWhy = '';       // for info(): why the file wasn't read, the picture not usable
     }
 
     _note(m) { if (this.logged++ < 12) this.log.info('cover: ' + m); }
@@ -168,8 +176,11 @@ class CoverArt {
     setSong(title, artist, album, track) {
         const s = this.song, key = title + '\u0001' + artist, t = track === undefined ? null : track;
         if (key === s.key) { s.track = t; if (album) s.album = album; return; }
+        // the artist came after the title: still the same song, and so is a cover that came with it
+        if (title && title === s.title && (!artist || !s.artist)) { s.key = key; s.artist = artist || s.artist; s.track = t; if (album) s.album = album; return; }
         const same = !!(album && album === s.album && artist === s.artist);
         this.song = { key, title, artist, album, track: t, fresh: t !== null && t !== s.track, at: this.now(), same };
+        this._files();
     }
 
     /** Subscribe the players: once, with the first cover widget. */
@@ -209,6 +220,12 @@ class CoverArt {
             .reduce((a, s) => (!a || s.playAt > a.playAt ? s : a), null);
     }
 
+    /** Whose cover file to read: the player that plays; a car that doesn't say so: the one with the song showing. */
+    _source() {
+        const all = Object.keys(this.players).map((i) => this.players[i]).filter((s) => s.meta && s.meta.title);
+        return this._playing() || all.find((s) => alike(this.text(s.meta.title), this.song.title)) || null;
+    }
+
     /** The playing player's song as hud.js keeps it: { title, artist, elapsed, total, at, moved }, or null. */
     playing() {
         const s = this._playing();
@@ -217,14 +234,14 @@ class CoverArt {
 
     /** Read the playing song's cover file, again as READ_AT says. */
     _files() {
-        const s = this._playing();
+        const s = this._source();
         if (!s || !s.meta.file || s.meta.file.charAt(0) !== '/') return;
         const m = s.meta, tkey = [m.title, m.artist, m.item, m.file].join('\u0001'), was = this.reading;
         if (was && was.tkey === tkey) return;
         if (was) was.timers.forEach(clearTimeout);
         const job = this.reading = { tkey, album: m.album, title: this.text(m.title), was: this.file ? this.file.id : '', timers: [] };
         const sameAlbum = !!(was && m.album && was.album === m.album);
-        const done = (code) => { if (code) this._note('file not read (' + code + ')'); };
+        const done = (code) => { this.fileErr = code || ''; if (code) this._note('file not read (' + code + ')'); };
         READ_AT.forEach((ms, i) => {
             const h = setTimeout(() => this.fs.stat(m.file, (e, st) => {
                 if (this.reading !== job) return;
@@ -236,6 +253,7 @@ class CoverArt {
                     const id = sha1(bytes);
                     if (id === job.was && !sameAlbum && i < READ_AT.length - 1) return;      // maybe still the last song's
                     if (!this.file || this.file.id !== id) this._note(bytes.length + ' bytes from the player');
+                    done('');
                     this.file = { id, bytes, title: job.title };
                 });
             }), ms);
@@ -252,9 +270,22 @@ class CoverArt {
             const known = h.track !== null && s.track !== null && s.fresh;
             if (known ? h.track === s.track || h.at >= s.at : h.at >= s.at - EARLY_MS) return h;
         }
-        if (f && plain(f.title) === plain(title)) return f;
+        if (f && alike(f.title, title)) return f;
         if (h && mine && s.same) return h;                                                    // the same album's
         return this.now() - this.titleAt < HOLD_MS ? undefined : null;
+    }
+
+    /** One line for the settings page: where the cover comes from, or what is missing. No titles. */
+    info() {
+        if (!this.subs) return 'Album cover: pick a theme with music to check it';
+        const name = Object.keys(this.players).filter((i) => this.players[i].meta && this.players[i].meta.title);
+        const src = this._source(), who = src ? name.find((i) => this.players[i] === src) : '';
+        const c = this.title ? this._pick(this.title) : null, a = this.asm;
+        const kb = (b) => Math.round(b / 1024) + ' KB';
+        if (c) return 'Album cover: ' + (this.bad[c.id] ? 'came, but can\'t be read (' + this.badWhy + ')' : (c === this.hmi ? 'from the head unit' : 'from ' + (who || 'the player')) + ', ' + kb(c.bytes.length));
+        const hmi = a.total && !a.done ? 'head unit sent ' + kb(a.filled) + ' of ' + kb(a.total) : this.hmi ? 'head unit has another song\'s' : 'head unit sends none';
+        const file = !src ? (name.length ? 'no player plays this song' : 'no player has a song') : !src.meta.file ? who + ' names no picture' : this.fileErr ? who + '\'s can\'t be opened (' + this.fileErr + ')' : who + '\'s is on its way';
+        return 'No album cover: ' + (this.title || this.song.title ? '' : 'no song title; ') + hmi + ', ' + file;
     }
 
     /** The cover for the song named title, n x m with corners r: { id, px } or null. Decodes in the background. */
@@ -280,10 +311,10 @@ class CoverArt {
                     this.shown[size] = { id: c.id, px };
                     this._note(im.w + 'x' + im.h + ' ready in ' + (this.now() - t0) + ' ms');
                 });
-            }).catch((e) => { this.bad = { [c.id]: true }; this._note('not usable (' + ((e && e.kind) || (e && e.name)) + ')'); }).then(() => { this.busy = ''; });
+            }).catch((e) => { this.bad = { [c.id]: true }; this.badWhy = (e && e.kind) || (e && e.name) || ''; this._note('not usable (' + ((e && e.kind) || (e && e.name)) + ')'); }).then(() => { this.busy = ''; });
         }
         return last;
     }
 }
 
-module.exports = { CoverArt, MP, placeholder, masked, parseItems, parseState, fitSteps };
+module.exports = { CoverArt, MP, placeholder, masked, alike, parseItems, parseState, fitSteps };

@@ -1,5 +1,11 @@
 # Changelog of My Cluster
 
+## 1.15.2
+
+- Album cover: also found when the car doesn't say which player is playing, when the player names the song a little differently than the head unit, and when the artist arrives after the title.
+- Settings has a line that says where the album cover comes from, or what is missing.
+- The Map page says to reconnect the phone after an update: a theme's new map shape only reaches the phone when it connects, and until then the car stands off-centre.
+
 ## 1.15.1
 
 - The app takes a third less room (about 15.7 MB instead of 23.8 MB), for cars that refused 1.15.0 because the space for apps was used up. All themes are still there. The pictures are packed tighter by `tools/shrink_pictures.js`: a colour may be off by up to 2 steps of 255, by 1 where it is dark, and by up to 3 in the menu's small previews.

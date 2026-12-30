@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.10.0
+
+- New theme: Echo. Two big glass panels, the map on the left and the song on its cover on the right, the song's progress in a drawn sound wave; between them the speed, the gear, the oil temperature and the revs as a line of light on both sides. Blue-green and purple in Comfort, orange and red in Sport, blue and green in Eco Pro.
+- Nova: the bottom edge of the speed's round digits is no longer cut off.
+
 ## 1.9.0
 
 - New theme: Nova. One wide lit frame, the speed's band down its left side and the revs' down its right, a tunnel of light that opens round the speed and the gear, slanted glass gauges for fuel and oil temperature, shift lights that close in on the middle before 5000 rpm. Violet in Comfort, red in Sport, blue in Eco Pro. No map.

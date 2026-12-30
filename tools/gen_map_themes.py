@@ -51,7 +51,7 @@ def layout(id, name, theme, W):
               open(os.path.join(HUD, 'layouts', id + '.json'), 'w'), indent=1, ensure_ascii=False)
 class Widgets(list):
     def add(s, id, type, x, y, w, h, z, conn=0, **k): s.append(dict(id=id, type=type, z=z, x=round(x), y=round(y), w=round(w), h=round(h), conn=conn, **k))
-    def text(s, id, t, font, x, y, w, h, color='fg', align='center', **k): s.add(id, 'text', x, y, w, h, 5, 2, text=t, font=font, color=color, align=align, **k)
+    def text(s, id, t, font, x, y, w, h, color='fg', align='center', **k): s.add(id, 'text', x, y, w, h, 5, k.pop('conn', 2), text=t, font=font, color=color, align=align, **k)
     def back(s, hole, name):
         s.add('back', 'grad', 0, 0, 1920, 660, 0, colors=['bg', 'bg'], span=[0, 720], hole=hole, holeWhen='mapUp', holeInset=0, holeRadius=0, mapLayout='my_cluster/' + name)
         s.add('strip_l', 'grad', 0, 660, 1380, 60, 0, colors=['bg', 'bg'], span=[0, 720], stripRow='l')

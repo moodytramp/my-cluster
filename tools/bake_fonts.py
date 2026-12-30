@@ -124,6 +124,7 @@ CLUSTER_FONTS += [
     ('x_num2', 'BladeWide.ttf', 64, DIGITS + 'PRNDSM-', 0, None, None, '', False),      # Facet
     ('nv_speed', 'NovaWide.ttf', 112, DIGITS + '-', 4, None, None, '', False),        # Nova
     ('nv_gear', 'NovaWide.ttf', 44, DIGITS + 'PRNDSM-', 2, None, None, '', False),
+    ('ec_gear', 'NovaWide.ttf', 34, DIGITS + 'PRNDSM-.', 2, None, None, '', False),        # Echo
     ('nv_val', 'NovaWide.ttf', 25, DIGITS + ':+-. °', 1, None, None, '°', False),
     ('nv_unit', 'NovaWide.ttf', 16, LOWER + UPPER + '/ °%', 0, None, None, '°'),
     ('nv_mode', 'NovaWide.ttf', 24, UPPER + ' +', 0),

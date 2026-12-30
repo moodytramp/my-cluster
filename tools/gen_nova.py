@@ -159,7 +159,7 @@ def nova():
     W.add('shift_l', 'meter', D(0), 156, 230, 4, 4, 3, signal='rpm', min=3400, max=4900, segments=3, gap=7, colors=['fg'] * 3, trackColor='dash')
     W.add('shift_m', 'meter', D(3), 156, 151, 4, 4, 3, signal='rpm', min=4750, max=4760, segments=2, gap=7, colors=['amber'] * 3, trackColor='amber_off')
     W.add('shift_r', 'meter', D(5), 156, 230, 4, 4, 3, signal='rpm', min=4400, max=2900, segments=3, gap=7, colors=['dash'] * 3, trackColor='fg')
-    W.text('speed', '{{speed}}', 'nv_speed', 760, 238, 400, 92); W.text('speed_u', '{{u:speed}}', 'nv_unit', 880, 346, 160, 22, 'dim')
+    W.text('speed', '{{speed}}', 'nv_speed', 760, 234, 400, 100); W.text('speed_u', '{{u:speed}}', 'nv_unit', 880, 346, 160, 22, 'dim')
     W.text('gear', '{{gear}}', 'nv_gear', 890, 402, 140, 40, 'soft')
     # the shelf
     y = 600; u = y + 3

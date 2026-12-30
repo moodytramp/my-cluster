@@ -291,10 +291,6 @@ def prism(vector=False, song=False):                      # song: Prism V2
         for i, (lab, val) in enumerate((('Oil', '{{oil}}'), ('Coolant', '{{coolant}}'))):
             x = 100 + i * 115; W.text('l%d' % i, lab, 'i_m22', x, 462, 110, 24, 'dim'); W.text('v%d' % i, val, 'i_m44', x, 498, 110, 44); W.text('u%d' % i, '{{u:temp}}', 'i_m22', x, 552, 110, 24, 'dim')
     elif not song:
-        # the engine's temperatures beside the map (without it they stand in the middle)
-        T = (('coolant', 'Coolant', 140), ('oil', 'Oil', 1650))
-        for n, lab, x in T:
-            W.text(n + '_l', lab, 'i_m22', x, 340, 116, 24, 'dim', toggle='mapUp'); W.text(n + '_v', '{{%s}}{{u:temp}}' % n, 'i_m44', x - 15, 374, 146, 46, toggle='mapUp')
         W.text('speed', '{{speed}}', 'x_num', 60, 462, 250, 62, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 316, 500, 70, 27, 'dim', 'left')
     if song:                                           # the speed at the top, the gear at the foot
         C = 176; W.text('speed', '{{speed}}', 'x_num3', C - 125, 142, 250, 56); W.text('speed_u', '{{u:speedLc}}', 'i_m24', C - 50, 208, 100, 27, 'dim')
@@ -308,9 +304,8 @@ def prism(vector=False, song=False):                      # song: Prism V2
         W.text('song_left', '{{mediaElapsed}}', 'h_label', C - 45, 458, 120, 27, align='right', **N)
         W.add('song_bar', 'meter', C - 75, 491, 150, 6, 5, 1, signal='mediaPct', min=0, max=100, segments=50, gap=0, colors=['accent'] * 3, showWhen='media')
     else: W.text('gear', '{{gear}}', 'x_num', 1610, 462, 200, 62, align='center'); W.text('mode', '{{modeShort}}', 'i_m24', 1610, 546, 200, 27, 'accent')
-    if song: W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}'))], 290, 0)
-    elif not vector: W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}')), (('Oil', '{{oil}}', '{{u:temp}}'), ('Fuel', '{{fuelPct}}', '%'), ('Coolant', '{{coolant}}', '{{u:temp}}'))], 212, 164)
-    W.strip(mode=False, engine=song); layout('prism2' if song else id, 'Prism V2' if song else 'Prism Vector' if vector else 'Prism', 'prism', W)
+    if not vector: W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}'))], 290, 0)
+    W.strip(mode=False, engine=not vector); layout('prism2' if song else id, 'Prism V2' if song else 'Prism Vector' if vector else 'Prism', 'prism', W)
 
 if __name__ == '__main__':                               # all, or the ones named
     for n, f in dict(vertex2=vertex2, prism=prism, prism2=lambda: prism(song=True), prismvector=lambda: prism(True)).items():

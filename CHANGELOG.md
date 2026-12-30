@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.8.2
+
+- Prism: the coolant and oil temperatures are in the bottom row beside the weather, as in Prism V2, with and without the map.
+
 ## 1.8.1
 
 - Two Prisms: Prism, without music, and Prism V2, with it. Prism V2 is now what 1.8.0 called Prism V3; the earlier Prism V2 is gone.

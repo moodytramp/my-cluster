@@ -128,6 +128,12 @@ CLUSTER_FONTS += [
     ('nv_val', 'NovaWide.ttf', 25, DIGITS + ':+-. °', 1, None, None, '°', False),
     ('nv_unit', 'NovaWide.ttf', 16, LOWER + UPPER + '/ °%', 0, None, None, '°'),
     ('nv_mode', 'NovaWide.ttf', 24, UPPER + ' +', 0),
+    # Cruiser
+    ('cr_speed', 'BarlowCondensed-SemiBold.ttf', 52, DIGITS + '- /' + LOWER),
+    ('cr_gear', 'BarlowCondensed-SemiBold.ttf', 128, DIGITS + 'PRNDSM-'),
+    ('cr_val', 'BarlowCondensed-SemiBold.ttf', 34, DIGITS + ':+-. °' + LOWER + UPPER, 0, None, None, '°'),
+    ('cr_small', 'BarlowCondensed-SemiBold.ttf', 28, UPPER + ' +'),
+    ('cr_title', 'BarlowSemiCondensed-SemiBold.ttf', 28, ''.join(chr(i) for i in range(32, 127))),
     # Orbit: Orbitron, its O for the slashed zero
     ('ob_speed', 'Orbitron[wght].ttf', 112, DIGITS + '-', 0, 'Medium', {'0': 'O'}, '', False),
     ('ob_gear', 'Orbitron[wght].ttf', 36, DIGITS + 'PRNDSM-.', 0, 'SemiBold', {'0': 'O'}, '', False),

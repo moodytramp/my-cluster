@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.12.0
+
+- New theme: Cruiser, after a strip speedometer of the late sixties. A black dial between two chrome lines with tall thin numbers, fanned marks and a red needle; walnut at both ends with the gear, the drive mode and the fuel on the left, the song and its cover on the right. The padded dash is blue in Comfort, red in Sport and green in Eco Pro.
+- The Ribbon 70s theme is gone. Where it was picked, Cruiser takes its place.
+
 ## 1.11.0
 
 - New theme: Orbit. The map fills the left side of the cluster and the song's cover the right, out to the edges; a ring of revs with the speed in the middle, a round cover with the song's progress as an orbit round it, and the range, gear, time, oil and outside temperatures on a planet's edge at the foot. Cool blue and gold in Comfort, red and gold in Sport, blue and aqua in Eco Pro.

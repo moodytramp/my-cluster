@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the nine dial themes from their idv7lol sources: layouts, pictures, colours and font list.
+"""Makes the eight dial themes from their idv7lol sources: layouts, pictures, colours and font list.
    python3 tools/gen_dials.py <idv7lol folder> <folder of the pictures tools/dials/static.ts drew>
    Needs Pillow. Then: python3 tools/bake_fonts.py my_cluster"""
 import base64, io, json, os, re, struct, sys, zlib
@@ -21,9 +21,6 @@ CITY = [[0, 0], [40, 4 / 15], [260, 1]]
 # id: name, background ("grad" a palette role that runs to black at 660; with low, two roles over 0..720 and black from there on; or "column": the picture's left edge stretched), crops
 # {name: box} of the dials, r0: where a needle leaves its hub, over: small crops drawn over the needles
 SPEC = {
-    'ribbon': dict(id='strip', name='Ribbon 70s', bg='column', r0={'needle-speed': 90, 'needle-fuel': 30, 'needle-coolant': 30}, clip=500,
-                   crops=dict(left=(44, 233, 390, 500), mid=(404, 140, 1490, 484), right=(1530, 233, 1884, 500), w1=(284, 554, 484, 644), w2=(668, 554, 868, 644), w3=(1052, 554, 1252, 644), w4=(1436, 554, 1636, 644)),
-                   over=dict(odo=(883, 452, 1037, 502)), drop=['odometer']),
     # 1.3 x its source, over the metal and above where it fades to black
     'mirror': dict(id='mirror', name='Mirror', bg='column', scale={'needle-speed': CITY}, r0={'needle-speed': 28, 'needle-rev': 28, 'needle-fuel': 11, 'needle-coolant': 11},
                    grow=[(1.3, (960, 344), (960, 318.2), lambda c: True, dict(speed=(360, 20, 960, 620), rev=(960, 20, 1560, 620), left=(96, 200, 328, 620), right=(1592, 200, 1824, 620)))], crops={}),

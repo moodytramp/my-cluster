@@ -869,7 +869,8 @@ class HudApp {
         // now playing (the Vector layouts' music panel): the head unit's own media state, front screen only. Optional
         // (app.json): not every unit may have it, and whether CarPlay fills it is not known yet. Added last, so the
         // one-at-a-time SOME/IP setup (signals.js) reaches every vehicle signal before it, whatever this one does
-        this.covers = new CoverArt({ signals: this.ctx.signals, log: this.log, text: mediaText });
+        this.covers = new CoverArt({ signals: this.ctx.signals, log: this.log, text: mediaText,
+            feed: { playerMetadata: (v) => this._mediaFeed('meta', v), trackProgress: (v) => this._mediaFeed('progress', v) } });
         extra[MEDIA_IF] = {
             $instance: 'HMI_CID',        // the front screen (the unit names its instances; there is no "1")
             playerMetadata: (v) => this._mediaFeed('meta', v),

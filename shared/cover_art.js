@@ -14,11 +14,16 @@ const { CoverAssembler } = require('./cover_chunks');
 const { decodeSteps, run } = require('./cover_decode');
 
 const MP = 'de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer';
-const PLAYERS = ['ExternalDeviceBtA', 'ExternalDeviceBtB', 'CarPlayMedia', 'AndroidAutoProjected', 'ExternalDeviceUsbFrontA'];
+const HMI = 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState';
+const PLAYERS = ['ExternalDeviceBtA', 'ExternalDeviceBtB', 'CarPlayMedia', 'AndroidAutoProjected', 'ExternalDeviceUsbFrontA',
+    'ExternalDeviceUsbFrontB', 'MusicCollectionInstanceFront', 'OnlineEntertainmentComponent_1'];
 const MAX_BYTES = 2 * 1024 * 1024;
 const EARLY_MS = 3000, HOLD_MS = 6000;
 // a new song's file may still hold the last song's picture for ~2 s: read again
 const READ_AT = [0, 2500, 5500];
+// a song still without a cover this long after its title: ask the car again. The second time subscribe anew too: some
+// head units send the cover with a new subscription only
+const ASK_AT = [1500, 4000, 8000, 15000];
 const DECODED_MS = 3000;
 const NO_VALUE = 0xFFFFFFF0;
 // the car's own "no picture yet" (a grey square), written into the file for 1-3 s at a song change
@@ -42,6 +47,21 @@ function valueOf(v) {
     if (v.id !== undefined && v.id !== null) return Buffer.isBuffer(v.id) ? v.id.toString('hex') : String(v.id);
     return v.value === undefined ? null : valueOf(v.value);
 }
+/** A cover's place as a plain path: some players write it as a file:// address. */
+function pathOf(x) {
+    const s = str(x);
+    if (!/^file:/i.test(s)) return s;
+    const p = s.replace(/^file:(\/\/(localhost)?)?/i, '');
+    try { return decodeURIComponent(p); } catch (e) { return p; }
+}
+/** An id to compare by value: 64-bit ones may come as objects. */
+function idOf(x) {
+    if (x === undefined || x === null) return null;
+    if (typeof x !== 'object') return String(x);
+    if (Buffer.isBuffer(x)) return x.toString('hex');
+    const s = String(x);
+    return s === '[object Object]' ? JSON.stringify(x) : s;
+}
 /** currentItemMetadata ([{ key, value }]) -> { title, artist, album, item, file } or null */
 function parseItems(v) {
     if (!Array.isArray(v)) return null;
@@ -51,7 +71,7 @@ function parseItems(v) {
         const k = keyName(x.key !== undefined ? x.key : x.type), val = k ? valueOf(x.value) : null;
         if (val !== null && val !== '' && o[k] === undefined) o[k] = val;
     });
-    return { title: str(o.TITLE), artist: str(o.ARTIST) || str(o.ALBUM_ARTIST), album: str(o.ALBUM), item: o.ITEM_ID === undefined ? '' : String(o.ITEM_ID), file: str(o.COVER_FILE) };
+    return { title: str(o.TITLE), artist: str(o.ARTIST) || str(o.ALBUM_ARTIST), album: str(o.ALBUM), item: o.ITEM_ID === undefined ? '' : String(o.ITEM_ID), file: pathOf(o.COVER_FILE) };
 }
 /** playerState (a number or 'PLAYER_STATE_PLAY') -> 'PLAY' | 'PAUSE' | 'STOP' | '' */
 function parseState(v) {
@@ -66,6 +86,9 @@ function alike(a, b) {
     const x = n(a), y = n(b);
     return !!x && !!y && (x === y || (x.length >= 4 && y.indexOf(x) === 0) || (y.length >= 4 && x.indexOf(y) === 0));
 }
+
+/** The rear seats' screen, not ours. */
+function rear(sink) { return /^[12]$|REAR|FOND/i.test(String(sink).trim()); }
 
 /** The rounded box's (n x m) coverage at a pixel, 0..1. */
 function corner(x, y, n, m, r) {
@@ -142,6 +165,7 @@ class CoverArt {
     /** o: { signals, log, text (folds a title as the page shows it), fs, now } */
     constructor(o) {
         this.signals = o.signals || null; this.log = o.log; this.text = o.text || str;
+        this.feed = o.feed || {};   // HmiMediaState's other fields' handlers: with our own subscription they stay fed too
         this.fs = o.fs || require('fs'); this.now = o.now || Date.now;
         this.asm = new CoverAssembler({ maxBytes: MAX_BYTES });
         this.hmi = null;            // { id, bytes, track, at }
@@ -154,6 +178,9 @@ class CoverArt {
         this.title = ''; this.titleAt = -1e9;      // what image() was last asked for
         this.busy = ''; this.bad = {};
         this.subs = null; this.logged = 0;
+        this.got = 0;               // pieces of a cover the head unit sent
+        this.asks = [];             // timers: ask again for a missing cover
+        this.own = null;            // our own subscription to HmiMediaState, made when a cover is missing
         this.fileErr = ''; this.badWhy = '';       // for info(): why the file wasn't read, the picture not usable
     }
 
@@ -161,32 +188,35 @@ class CoverArt {
 
     /** HmiMediaState.coverArt */
     onHmi(v) {
+        if (v && typeof v === 'object') this.got++;
         const r = this.asm.push(v);
         if (!r) return;
         if (r.none) { this.hmi = null; this._note('the head unit has none'); return; }
         if (r.tooBig) { this.hmi = null; this._note('too big'); return; }
         if (this._standIn(r.bytes)) return;
         this._note(r.bytes.length + ' bytes from the head unit');
-        this.hmi = { id: sha1(r.bytes), bytes: r.bytes, track: v.trackId === undefined ? null : v.trackId, at: this.now() };
+        this.hmi = { id: sha1(r.bytes), bytes: r.bytes, track: idOf(v.trackId), at: this.now() };
     }
 
     _standIn(b) { return b.length === STAND_IN.bytes && sha1(b) === STAND_IN.sha1; }
 
     /** The song showing (hud.js, on each metadata value). */
     setSong(title, artist, album, track) {
-        const s = this.song, key = title + '\u0001' + artist, t = track === undefined ? null : track;
+        const s = this.song, key = title + '\u0001' + artist, t = idOf(track);
         if (key === s.key) { s.track = t; if (album) s.album = album; return; }
         // the artist came after the title: still the same song, and so is a cover that came with it
         if (title && title === s.title && (!artist || !s.artist)) { s.key = key; s.artist = artist || s.artist; s.track = t; if (album) s.album = album; return; }
         const same = !!(album && album === s.album && artist === s.artist);
         this.song = { key, title, artist, album, track: t, fresh: t !== null && t !== s.track, at: this.now(), same };
         this._files();
+        this._askLater();
     }
 
     /** Subscribe the players: once, with the first cover widget. */
     start() {
         if (this.subs || !this.signals || !this.signals.watch) return;
         this.subs = [];
+        this._askLater();
         PLAYERS.reduce((p, inst) => p.then(() => {
             if (!this.subs) return null;
             const on = (f) => (v) => { try { f(v); } catch (e) { this._note('player value: ' + (e && e.name)); } };
@@ -202,7 +232,7 @@ class CoverArt {
                 }),
                 playerState: on((v) => { s.state = parseState(v); if (s.state === 'PLAY') s.playAt = this.now(); this._files(); }),
             }, this.log)).then((sub) => {
-                if (this.subs) this.subs.push(sub); else if (sub && sub.shutdown) sub.shutdown();
+                if (this.subs) { this.subs.push(sub); s.sub = sub; } else if (sub && sub.shutdown) sub.shutdown();
             });
         }).catch((e) => this._note('player ' + inst + ': ' + (e && e.name))), Promise.resolve());
     }
@@ -210,9 +240,53 @@ class CoverArt {
     stop() {
         (this.subs || []).forEach((s) => { try { if (s && s.shutdown) Promise.resolve(s.shutdown()).catch(() => {}); } catch (e) { /* gone */ } });
         this.subs = null;
+        this.asks.forEach(clearTimeout); this.asks = [];
+        this._drop();
         if (this.reading) this.reading.timers.forEach(clearTimeout);
         this.reading = null;
     }
+
+    _drop() {
+        const o = this.own; this.own = null;
+        try { if (o && o.shutdown) Promise.resolve(o.shutdown()).catch(() => {}); } catch (e) { /* gone */ }
+    }
+
+    /** The song showing has no cover: ask for it at ASK_AT, until it comes or the song changes. */
+    _askLater() {
+        this.asks.forEach(clearTimeout); this.asks = [];
+        const key = this.song.key;
+        if (!this.subs || !this.song.title) return;
+        this.asks = ASK_AT.map((ms, i) => {
+            const h = setTimeout(() => {
+                if (!this.subs || this.song.key !== key || this._pick(this.song.title)) return;
+                this._ask(i === 1);
+            }, ms);
+            if (h.unref) h.unref();
+            return h;
+        });
+    }
+
+    /** Read the cover, and what the players play, once more. anew: with a new subscription to the head unit's media state. */
+    _ask(anew) {
+        const get = (sub, f, on) => {
+            const p = sub && sub.proxy;
+            if (p && typeof p.getValue === 'function') setImmediate(() => { try { p.getValue(f, 4000).then((v) => { if (this.subs && v) on(v); }).catch(() => {}); } catch (e) { /* not now */ } });
+        };
+        Object.keys(this.players).forEach((i) => {
+            const s = this.players[i];
+            get(s.sub, 'currentItemMetadata', (v) => { const m = parseItems(v); if (m) { s.meta = m; if (this.reading && this.fileErr) this.reading.tkey = ''; this._files(); } });
+        });
+        if (this.own && !anew) { get(this.own, 'coverArt', (v) => this.onOwn(v)); return; }
+        if (!this.signals || !this.signals.watch || this.busyOwn) return;
+        this.busyOwn = true;
+        this._drop();
+        Promise.resolve(this.signals.watch(HMI, 'HMI_CID', Object.assign({}, this.feed, { coverArt: (v) => this.onOwn(v) }), this.log)).then((sub) => {
+            if (this.subs) this.own = sub; else if (sub && sub.shutdown) sub.shutdown();
+        }).catch((e) => this._note('media state: ' + (e && e.name))).then(() => { this.busyOwn = false; });
+    }
+
+    /** coverArt of our own subscription: "none" there doesn't take away a cover we have. */
+    onOwn(v) { if (v && typeof v === 'object' && !rear(v.sink) && Number(v.totalSize) !== 0) this.onHmi(v); }
 
     /** The player that plays (the latest to start), or null. */
     _playing() {
@@ -283,7 +357,7 @@ class CoverArt {
         const c = this.title ? this._pick(this.title) : null, a = this.asm;
         const kb = (b) => Math.round(b / 1024) + ' KB';
         if (c) return 'Album cover: ' + (this.bad[c.id] ? 'came, but can\'t be read (' + this.badWhy + ')' : (c === this.hmi ? 'from the head unit' : 'from ' + (who || 'the player')) + ', ' + kb(c.bytes.length));
-        const hmi = a.total && !a.done ? 'head unit sent ' + kb(a.filled) + ' of ' + kb(a.total) : this.hmi ? 'head unit has another song\'s' : 'head unit sends none';
+        const hmi = a.total && !a.done ? 'head unit sent ' + kb(a.filled) + ' of ' + kb(a.total) : this.hmi ? 'head unit has another song\'s' : 'head unit sends none' + (this.got ? ' (' + this.got + ' empty)' : '');
         const file = !src ? (name.length ? 'no player plays this song' : 'no player has a song') : !src.meta.file ? who + ' names no picture' : this.fileErr ? who + '\'s can\'t be opened (' + this.fileErr + ')' : who + '\'s is on its way';
         return 'No album cover: ' + (this.title || this.song.title ? '' : 'no song title; ') + hmi + ', ' + file;
     }

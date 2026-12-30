@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.15.4
+
+- Album cover: a song that shows without its cover makes the app ask the car again, four times in 15 seconds, once with a new subscription (some head units send the cover only then). Cover files given as file:// addresses are read, and three more players are listened to (second USB, music collection, online).
+
 ## 1.15.3
 
 - Map: the arrow stands in the middle of the map you see in Orbit, Orbit V2, Echo and Meridian (it was too far to the right). The themes now ask for it with a narrow strip, the way Maps on cluster measured with Waze. Reconnect the phone once after the update.

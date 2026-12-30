@@ -13,10 +13,11 @@ const DEFAULT_MAX = 2 * 1024 * 1024;
 function toBuf(x) {
     if (x === null || x === undefined) return null;
     if (Buffer.isBuffer(x)) return x;
-    if (x instanceof Uint8Array) return Buffer.from(x.buffer, x.byteOffset, x.byteLength);
+    if (ArrayBuffer.isView(x)) return Buffer.from(x.buffer, x.byteOffset, x.byteLength);
     if (Array.isArray(x)) return Buffer.from(x);
     if (typeof x === 'string') return Buffer.from(x, 'base64');
-    if (typeof x === 'object' && Array.isArray(x.data)) return Buffer.from(x.data);
+    if (x instanceof ArrayBuffer) return Buffer.from(x);
+    if (typeof x === 'object' && x.data !== undefined && x.data !== x) return toBuf(x.data);
     return null;
 }
 

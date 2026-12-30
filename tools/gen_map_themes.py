@@ -292,9 +292,9 @@ def prism(vector=False, song=False):                      # song: Prism V2
             x = 100 + i * 115; W.text('l%d' % i, lab, 'i_m22', x, 462, 110, 24, 'dim'); W.text('v%d' % i, val, 'i_m44', x, 498, 110, 44); W.text('u%d' % i, '{{u:temp}}', 'i_m22', x, 552, 110, 24, 'dim')
     elif not song:
         W.text('speed', '{{speed}}', 'x_num', 60, 462, 250, 62, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 316, 500, 70, 27, 'dim', 'left')
-    if song:                                           # the speed at the top, the gear at the foot
-        C = 176; W.text('speed', '{{speed}}', 'x_num3', C - 125, 142, 250, 56); W.text('speed_u', '{{u:speedLc}}', 'i_m24', C - 50, 208, 100, 27, 'dim')
-        W.text('gear', '{{gear}}', 'x_num2', C - 100, 508, 200, 48); W.text('mode', '{{modeShort}}', 'i_m24', C - 100, 568, 200, 27, 'accent')
+    if song:                                           # the gear at the top, the speed at the foot
+        C = 176; W.text('gear', '{{gear}}', 'x_num2', C - 100, 146, 200, 48); W.text('mode', '{{modeShort}}', 'i_m24', C - 100, 206, 200, 27, 'accent')
+        W.text('speed', '{{speed}}', 'x_num', C - 125, 494, 250, 62); W.text('speed_u', '{{u:speedLc}}', 'i_m24', C - 50, 568, 100, 27, 'dim')
     if song:                                           # the song on its cover, on the right
         C, N = 1722, dict(showWhen='media')
         W.add('cover_big', 'cover', CB[0], CB[1], CB[2] - CB[0], CB[3] - CB[1], 3, 1, mask='prism2_cover', tile='trail')

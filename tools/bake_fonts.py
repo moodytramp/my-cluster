@@ -121,7 +121,6 @@ CLUSTER_FONTS += [
     ('k_gear', 'BladeWide.ttf', 90, DIGITS + 'PRNDSM-', 0, None, None, '', False),
     ('k_speed', 'BladeWide.ttf', 128, DIGITS + '-', 0, None, None, '', False),
     ('x_num', 'BladeWide.ttf', 84, DIGITS + 'PRNDSM-', 0, None, None, '', False),       # Prism
-    ('x_num3', 'BladeWide.ttf', 76, DIGITS + 'PRNDSM-', 0, None, None, '', False),      # Prism V2
     ('x_num2', 'BladeWide.ttf', 64, DIGITS + 'PRNDSM-', 0, None, None, '', False),      # Facet
     ('k_val', 'BarlowSemiCondensed-SemiBold.ttf', 40, DIGITS + ':+-. ', 0, None, None, '', False),
     ('k_unit', 'Barlow-Medium.ttf', 28, LOWER + UPPER + '/ °', 0, None, None, '°'),

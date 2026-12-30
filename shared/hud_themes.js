@@ -315,6 +315,27 @@ THEMES.facet_eco = {
     bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [8, 12, 40, 255], line: [244, 246, 250, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
     trail_left: [50, 180, 255, 255], trail_right: [50, 140, 255, 255],
 };
+THEMES.nova = {
+    name: 'Nova', modes: true,
+    fg: [243, 238, 254, 255], dim: [177, 152, 225, 255], soft: [215, 197, 252, 255], track: [34, 20, 61, 255], arc: [142, 90, 246, 255], accent: [182, 148, 249, 255],
+    glow: 0, stripe: false, bar: { low: [142, 90, 246], mid: [189, 158, 250], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [142, 90, 246], to: [189, 158, 250] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [16, 8, 33, 255], line: [222, 207, 252, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [188, 156, 252, 240], thin: [189, 158, 250, 190], dash: [93, 64, 150, 255], amber: [255, 150, 60, 255], amber_off: [128, 66, 34, 255],
+};
+THEMES.nova_sport = {
+    name: 'Nova (Sport)',
+    fg: [254, 238, 241, 255], dim: [225, 152, 167, 255], soft: [252, 197, 208, 255], track: [61, 20, 29, 255], arc: [246, 90, 121, 255], accent: [249, 148, 169, 255],
+    glow: 0, stripe: false, bar: { low: [246, 90, 121], mid: [250, 158, 176], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [246, 90, 121], to: [250, 158, 176] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [33, 8, 13, 255], line: [252, 207, 216, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [252, 156, 175, 240], thin: [250, 158, 176, 190], dash: [150, 64, 81, 255], amber: [255, 150, 60, 255], amber_off: [128, 66, 34, 255],
+};
+THEMES.nova_eco = {
+    name: 'Nova (Eco Pro)',
+    fg: [238, 243, 254, 255], dim: [152, 174, 225, 255], soft: [197, 213, 252, 255], track: [20, 33, 61, 255], arc: [90, 137, 246, 255], accent: [148, 179, 249, 255],
+    glow: 0, stripe: false, bar: { low: [90, 137, 246], mid: [158, 186, 250], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [90, 137, 246], to: [158, 186, 250] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [8, 16, 33, 255], line: [207, 220, 252, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [156, 185, 252, 240], thin: [158, 186, 250, 190], dash: [64, 90, 150, 255], amber: [255, 150, 60, 255], amber_off: [128, 66, 34, 255],
+};
 Object.assign(THEMES, require('./dial_themes'));
 ['vertex', 'vertex_sport', 'vertex_eco'].forEach((k) => { THEMES[k].blade = [92, 96, 104, 255]; });      // Vertex V2's right blade without a cover
 // every theme: the shift-point red, used by "hot" (the gear and SHIFT at the shift point, the rev bar past it)

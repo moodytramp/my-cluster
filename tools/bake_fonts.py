@@ -122,6 +122,11 @@ CLUSTER_FONTS += [
     ('k_speed', 'BladeWide.ttf', 128, DIGITS + '-', 0, None, None, '', False),
     ('x_num', 'BladeWide.ttf', 84, DIGITS + 'PRNDSM-', 0, None, None, '', False),       # Prism
     ('x_num2', 'BladeWide.ttf', 64, DIGITS + 'PRNDSM-', 0, None, None, '', False),      # Facet
+    ('nv_speed', 'NovaWide.ttf', 112, DIGITS + '-', 4, None, None, '', False),        # Nova
+    ('nv_gear', 'NovaWide.ttf', 44, DIGITS + 'PRNDSM-', 2, None, None, '', False),
+    ('nv_val', 'NovaWide.ttf', 25, DIGITS + ':+-. °', 1, None, None, '°', False),
+    ('nv_unit', 'NovaWide.ttf', 16, LOWER + UPPER + '/ °%', 0, None, None, '°'),
+    ('nv_mode', 'NovaWide.ttf', 24, UPPER + ' +', 0),
     ('k_val', 'BarlowSemiCondensed-SemiBold.ttf', 40, DIGITS + ':+-. ', 0, None, None, '', False),
     ('k_unit', 'Barlow-Medium.ttf', 28, LOWER + UPPER + '/ °', 0, None, None, '°'),
 ]

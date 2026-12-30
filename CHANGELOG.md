@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.9.0
+
+- New theme: Nova. One wide lit frame, the speed's band down its left side and the revs' down its right, a tunnel of light that opens round the speed and the gear, slanted glass gauges for fuel and oil temperature, shift lights that close in on the middle before 5000 rpm. Violet in Comfort, red in Sport, blue in Eco Pro. No map.
+
 ## 1.8.4
 
 - Prism V2: the cover behind the song reaches the right edge of the cluster.

@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.11.0
+
+- New theme: Orbit. The map fills the left side of the cluster and the song's cover the right, out to the edges; a ring of revs with the speed in the middle, a round cover with the song's progress as an orbit round it, and the range, gear, time, oil and outside temperatures on a planet's edge at the foot. Cool blue and gold in Comfort, red and gold in Sport, blue and aqua in Eco Pro.
+
 ## 1.10.0
 
 - New theme: Echo. Two big glass panels, the map on the left and the song on its cover on the right, the song's progress in a drawn sound wave; between them the speed, the gear, the oil temperature and the revs as a line of light on both sides. Blue-green and purple in Comfort, orange and red in Sport, blue and green in Eco Pro.

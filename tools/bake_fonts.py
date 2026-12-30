@@ -128,6 +128,12 @@ CLUSTER_FONTS += [
     ('nv_val', 'NovaWide.ttf', 25, DIGITS + ':+-. °', 1, None, None, '°', False),
     ('nv_unit', 'NovaWide.ttf', 16, LOWER + UPPER + '/ °%', 0, None, None, '°'),
     ('nv_mode', 'NovaWide.ttf', 24, UPPER + ' +', 0),
+    # Orbit: Orbitron, its O for the slashed zero
+    ('ob_speed', 'Orbitron[wght].ttf', 112, DIGITS + '-', 0, 'Medium', {'0': 'O'}, '', False),
+    ('ob_gear', 'Orbitron[wght].ttf', 36, DIGITS + 'PRNDSM-.', 0, 'SemiBold', {'0': 'O'}, '', False),
+    ('ob_val', 'Orbitron[wght].ttf', 25, DIGITS + ':+-. °' + LOWER + UPPER, 0, 'Medium', {'0': 'O'}, '°', False),
+    ('ob_unit', 'Orbitron[wght].ttf', 22, LOWER + '/', 0, 'Medium'),
+    ('ob_mode', 'Orbitron[wght].ttf', 22, UPPER + ' +', 0, 'Medium'),
     ('k_val', 'BarlowSemiCondensed-SemiBold.ttf', 40, DIGITS + ':+-. ', 0, None, None, '', False),
     ('k_unit', 'Barlow-Medium.ttf', 28, LOWER + UPPER + '/ °', 0, None, None, '°'),
 ]

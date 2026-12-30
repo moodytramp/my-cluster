@@ -357,6 +357,27 @@ THEMES.echo_eco = {
     bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [8, 19, 33, 255], line: [209, 227, 250, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
     trail: [116, 175, 251, 240], trail2: [126, 252, 235, 240], wave: [156, 252, 240, 255], wave_off: [50, 133, 122, 255],
 };
+THEMES.orbit = {
+    name: 'Orbit', modes: true,
+    fg: [250, 251, 254, 255], dim: [164, 177, 193, 255], soft: [204, 217, 234, 255], track: [60, 36, 2, 255], arc: [110, 147, 196, 255], accent: [164, 188, 218, 255], danger: [255, 59, 48, 255],
+    glow: 0, stripe: false, bar: { low: [110, 147, 196], mid: [164, 188, 218], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [110, 147, 196], to: [164, 188, 218] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [12, 19, 29, 255], line: [219, 228, 240, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [81, 126, 184, 255], trail2: [190, 207, 228, 255], song: [251, 193, 106, 255],
+};
+THEMES.orbit_sport = {
+    name: 'Orbit (Sport)',
+    fg: [250, 251, 254, 255], dim: [208, 157, 149, 255], soft: [250, 197, 189, 255], track: [61, 33, 0, 255], arc: [240, 89, 66, 255], accent: [245, 152, 137, 255], danger: [255, 59, 48, 255],
+    glow: 0, stripe: false, bar: { low: [240, 89, 66], mid: [245, 152, 137], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [240, 89, 66], to: [245, 152, 137] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [38, 8, 3, 255], line: [251, 214, 208, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [237, 56, 29, 255], trail2: [248, 180, 170, 255], song: [255, 184, 102, 255],
+};
+THEMES.orbit_eco = {
+    name: 'Orbit (Eco Pro)',
+    fg: [250, 251, 254, 255], dim: [148, 181, 209, 255], soft: [187, 221, 251, 255], track: [6, 55, 49, 255], arc: [61, 159, 245, 255], accent: [134, 195, 249, 255], danger: [255, 59, 48, 255],
+    glow: 0, stripe: false, bar: { low: [61, 159, 245], mid: [134, 195, 249], high: [255, 69, 58], midAt: 'shift' }, rev: { from: [61, 159, 245], to: [134, 195, 249] },
+    bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [2, 22, 39, 255], line: [207, 231, 252, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
+    trail: [22, 140, 243, 255], trail2: [168, 212, 250, 255], song: [117, 240, 223, 255],
+};
 Object.assign(THEMES, require('./dial_themes'));
 ['vertex', 'vertex_sport', 'vertex_eco'].forEach((k) => { THEMES[k].blade = [92, 96, 104, 255]; });      // Vertex V2's right blade without a cover
 // every theme: the shift-point red, used by "hot" (the gear and SHIFT at the shift point, the rev bar past it)

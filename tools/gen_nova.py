@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes Nova: one wide lit frame round a big speed, the speed's band down its left side and the revs' down its right, two
-slanted glass gauges outside it (fuel, oil temperature), shift lights above the speed, a tunnel of light behind it all. The scene
+slanted glass gauges outside it (fuel, oil temperature), shift lights above the speed, a tunnel of light behind it all; and Nova V2, the
+map inside the frame, the speed and the gear beside their bands (the tunnel shows while there is no map). The scene
 is one SVG; the pictures cut from it are see-through where a live part shines from below. Needs Pillow, numpy and node with
 Playwright. Run tools/bake_fonts.py my_cluster after."""
 import colorsys, math, os, random, subprocess, tempfile
@@ -19,12 +20,13 @@ EDGE = (401, 306, 479.4, 232)                               # the band's edge: x
 # its outer top side runs on from the frame's, its long side is parallel to the frame, its foot to the shelf
 GLASS = [(240, 290, 12), (140, 425, 40), (240, 622, 34), (394, 575, 24)]
 GY0, GY1 = 336, 610
+TUNNEL = (('tunnel_l', (350, 84, 960, 558)), ('tunnel_r', (960, 84, 1570, 558)))      # Nova V2, no map
 BOX = (116, 74, 552, 656)                                 # the left block; the right one mirrors it
 HIGH, MID, SHELF, TOP = (536, 118, 1384, 392), (536, 392, 1384, 570), (536, 570, 1384, 656), (528, 74, 1392, 94)
 
 d = lambda pts: 'M' + 'L'.join('%.2f %.2f' % p for p in pts)
 def ring(a, b): return d(rounded(a) + rounded(b)[::-1]) + 'Z'
-def scene(hue):
+def scene(hue, deep_in=True):
     def c(l, s=.8, dh=0): r, g, b = colorsys.hls_to_rgb(((hue + dh) % 360) / 360, l, s); return '#%02x%02x%02x' % tuple(round(v * 255) for v in (r, g, b))
     G = []                                                # gradients
     def lin(id, stops, x1=0, y1=0, x2=0, y2=1, user=True):
@@ -38,7 +40,7 @@ def scene(hue):
     o.append(both('<ellipse cx="420" cy="330" rx="230" ry="250" fill="%s" opacity=".30" %s/>' % (c(.42, .75), blur(40))))
     o.append('<ellipse cx="960" cy="14" rx="420" ry="16" fill="%s" opacity=".55" %s/>' % (c(.45, .7), blur(22)))
     o.append('<ellipse cx="960" cy="320" rx="520" ry="210" fill="%s" opacity=".42" %s/>' % (c(.34, .75), blur(40)))      # a glow behind the speed
-    o.append(tunnel(c, G, blur))
+    if deep_in: o.append(tunnel(c, G, blur))
     # the frame: its glow, the band's glass, the lit rim
     fade = lin('fo', [(0, '#fff', 1), (.33, '#fff', 1), (1, '#fff', 0)], 440, 0, 870, 0); foot = lin('fo2', [(0, '#fff', 1), (.33, '#fff', 1), (1, '#fff', 0)], 470, 0, 890, 0)
     G.append('<mask id="fm" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="720"><rect width="960" height="320" fill="%s"/><rect y="320" width="960" height="400" fill="%s"/></mask>' % (fade, foot))
@@ -119,48 +121,70 @@ def holes():
     band = [(x, y) for x, y in rounded([(e[0], Y0 - 3, 0), (e[1], e[3], 26), (e[2], YF, 0), (e[2] + BAND, YF, 0), (e[1] + BAND, e[3], 24), (e[0] + BAND, Y0 - 3, 0)])]
     return '<defs>%s</defs><rect width="1920" height="720" fill="#fff"/><path d="%sZ" fill="#1c1c1c"/><path d="%s" fill="#fff"/><path d="%sZ" fill="url(#h)"/>' % (G, d(band), ring(OUT, IN), d(rounded([(241, 295, 12), (143, 426, 38), (242, 618, 32), (390, 573, 22)], True)))
 
-def nova():
+def window():
+    """Where the map is seen: all of the frame's inside, up to the bands' inner edges."""
+    e = EDGE; half = rounded([(960, 87, 0), (e[0] + BAND + 1, 93, 0), (e[1] + BAND + 1, e[3], 3), (e[2] + BAND + 1, YF - 8, 0), (960, 555, 0)])
+    return '<rect width="1920" height="720" fill="#000"/><path d="%sZ" fill="#fff"/>' % d(half + [(1920 - x, y) for x, y in half[::-1]])
+
+def nova(v2=False):
+    id, z = ('nova2', 1) if v2 else ('nova', 0)
     svg = lambda body, w=1920, h=H, v=None: '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (w, h, *(v or (w, h)), body)
     with tempfile.TemporaryDirectory() as t:
-        F = {'holes': svg(holes())}
-        for m, hue in MODES.items(): body, g = scene(hue); F['s' + m] = svg('<defs>%s</defs>%s' % (g, body))
+        F = {'holes': svg(holes()), **({'win': svg(window())} if v2 else {})}
+        for m, hue in MODES.items():
+            for n in ('s', 't') if v2 else ('s',): body, g = scene(hue, not v2 or n == 't'); F[n + m] = svg('<defs>%s</defs>%s' % (g, body))
         for n, s in F.items(): open(os.path.join(t, n + '.svg'), 'w').write(s)
         subprocess.check_call(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'svg_png.js')] + [os.path.join(t, n + '.svg') for n in F])
         I = {n: Image.open(os.path.join(t, n + '.png')).convert('RGB') for n in F}
     X = np.arange(1920)[None, :].repeat(H, 0)
     def edge(b, l, r): return (np.clip(np.minimum((X - b[0]) / l, (b[2] - 1 - X) / r), 0, 1) * 255).round().astype('uint8')      # a piece's sides melt into the softer scene below
     al = Image.fromarray(np.minimum(np.asarray(I['holes'].convert('L')), edge(BOX, 8, 24)))
+    see = 1 - np.asarray(I['win'].convert('L')) / 255 if v2 else np.ones((H, 1920)); shut = lambda a: Image.fromarray((np.asarray(a) * see).round().astype('uint8'))
+    across = (('foot', (536, 538, 1384, 570)),) if v2 else (('high', HIGH), ('mid', MID)); across += (('shelf', SHELF), ('top', TOP))
     for m in MODES:
-        im = I['s' + m]; save('nova_back_nova' + m, im.resize((960, 330), Image.BOX))
-        a = im.convert('RGBA'); a.putalpha(al); b = im.transpose(Image.FLIP_LEFT_RIGHT).convert('RGBA'); b.putalpha(al)
-        save('nova_left_nova' + m, a.crop(BOX)); save('nova_right_nova' + m, b.crop(BOX).transpose(Image.FLIP_LEFT_RIGHT))
-        
-        for n, b in (('high', HIGH), ('mid', MID), ('shelf', SHELF), ('top', TOP)): q = im.convert('RGBA'); q.putalpha(Image.fromarray(edge(b, 16, 16))); save('nova_%s_nova%s' % (n, m), q.crop(b))
-    W = Widgets(); W.back([0, 0, 0, 0], ''); W[0] = {k: v for k, v in W[0].items() if not k.startswith('hole') and k != 'mapLayout'}
-    W[0].update(h=60)                                     # the scene covers the rest
-    W.add('scene', 'picture', 0, 0, 1920, H, 0, 1, picture='nova_back', own=True)
+        im = I['s' + m]; b = im
+        if v2: b = im.convert('RGBA'); b.putalpha(shut(np.full((H, 1920), 255)))
+        save('%s_back_%s%s' % (id, id, m), b.resize((960, 330), Image.BOX))
+        a = im.convert('RGBA'); a.putalpha(shut(al)); b = im.transpose(Image.FLIP_LEFT_RIGHT).convert('RGBA'); b.putalpha(shut(al))
+        save('%s_left_%s%s' % (id, id, m), a.crop(BOX)); save('%s_right_%s%s' % (id, id, m), b.crop(BOX).transpose(Image.FLIP_LEFT_RIGHT))
+        for n, b in across: q = im.convert('RGBA'); q.putalpha(shut(edge(b, 16, 16))); save('%s_%s_%s%s' % (id, n, id, m), q.crop(b))
+        if v2:
+            for n, b in TUNNEL: save('nova2_%s_nova2%s' % (n, m), I['t' + m].crop(b))
+    W = Widgets(); W.back([350, 84, 1220, 474] if v2 else [0, 0, 0, 0], id)
+    if v2:
+        for n, b in TUNNEL: W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 0, 1, picture='nova2_' + n, toggle='!mapUp')
+    else:
+        W[0] = {k: v for k, v in W[0].items() if not k.startswith('hole') and k != 'mapLayout'}
+        W[0].update(h=60)                                 # the scene covers the rest
+    W.add('scene', 'picture', 0, 0, 1920, H, z, 1, picture=id + '_back', own=True)
     e = EDGE
     for right in (False, True):
         s = 'right' if right else 'left'; X = (lambda x: 1920 - x) if right else (lambda x: x); sg = -1 if right else 1
         def level(id, z, x0, x1, y0, y1, bend, conn=0, foot=0, **k): W.add(id, 'level', X(x1) if right else x0, y0, x1 - x0, y1 + foot - y0, z, conn, bend=[X(bend[0]), X(bend[1]), X(bend[2]), bend[3]], **{'from': y1, 'to': y0}, **k)
         k = dict(signal='rpm' if right else 'speed', min=0, max=6000 if right else 260)
-        level('band_' + s, 1, 300, 540, Y0, Y1, e, foot=YF - Y1, fillColor='trail', markColor='fg', mark=5, glow=[90, .55], reach=[0, BAND + 8, sg], **k)
-        sh = BAND + 9; level('flag_' + s, 3, 350, 580, Y0, Y1, (e[0] + sh, e[1] + sh, 475 + sh, e[3]), fillColor='thin', markColor='fg', mark=2.4, reach=[27, 29, sg], conn=3, **k)
+        level('band_' + s, 1 + z, 300, 540, Y0, Y1, e, foot=YF - Y1, fillColor='trail', markColor='fg', mark=5, glow=[90, .55], reach=[0, BAND + (0 if v2 else 8), sg], **k)
+        sh = BAND + 9; level('flag_' + s, 3 + z, 350, 580, Y0, Y1, (e[0] + sh, e[1] + sh, 475 + sh, e[3]), fillColor='thin', markColor='fg', mark=2.4, reach=[27, 29, sg], conn=3, **k)
         a, b, c = GLASS[:3]
         gk = dict(signal='oil', min=50, max=150) if right else dict(signal='fuel', min=0, max=1); gb = (gx(GY0), b[0], gx(GY1 + 12), b[1]); gm = (gx(GY0) + 4, b[0] + 11, gx(GY1) + 5, b[1])
-        level('glass_' + s, 1, 134, 372, GY0, GY1, gb, foot=12, fillColor='trail', markColor='fg', mark=1, glow=[60, .5], reach=[0, 122, sg], **gk)
-        level('glmark_' + s, 3, 134, 372, GY0, GY1, gm, conn=3, fillColor='clear', markColor='fg', mark=3, reach=[0, 42, sg], **gk)
-        W.add('pic_' + s, 'picture', 1920 - BOX[2] if right else BOX[0], BOX[1], BOX[2] - BOX[0], BOX[3] - BOX[1], 2, 1, picture='nova_' + s)
+        level('glass_' + s, 1 + z, 134, 372, GY0, GY1, gb, foot=12, fillColor='trail', markColor='fg', mark=1, glow=[60, .5], reach=[0, 122, sg], **gk)
+        level('glmark_' + s, 3 + z, 134, 372, GY0, GY1, gm, conn=3, fillColor='clear', markColor='fg', mark=3, reach=[0, 42, sg], **gk)
+        W.add('pic_' + s, 'picture', 1920 - BOX[2] if right else BOX[0], BOX[1], BOX[2] - BOX[0], BOX[3] - BOX[1], 2 + z, 1, picture=id + '_' + s)
         x = X(292) - 60; W.text('g_' + s, '{{oil}}' if right else '{{fuelPct}}', 'nv_val', x, 474, 120, 24); W.text('gu_' + s, '{{u:temp}}' if right else '%', 'nv_unit', x, 504, 120, 22, 'dim')
         W.add('gi_' + s, 'icon', *((X(292) - 23, 530, 46, 44) if right else (X(292) - 13, 536, 27, 29)), 5, 2, icon='oilcan' if right else 'fuel', color='dim')
-    for n, b in (('high', HIGH), ('mid', MID), ('shelf', SHELF), ('top', TOP)): W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 2, 1, picture='nova_' + n)
+    for n, b in across: W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 2 + z, 1, picture=id + '_' + n)
     # the shift lights close in on the middle; the right three run backwards, so what is lit there is the dark part
-    D = lambda i: 649 + 79 * i
-    W.add('shift_l', 'meter', D(0), 156, 230, 4, 4, 3, signal='rpm', min=3400, max=4900, segments=3, gap=7, colors=['fg'] * 3, trackColor='dash')
-    W.add('shift_m', 'meter', D(3), 156, 151, 4, 4, 3, signal='rpm', min=4750, max=4760, segments=2, gap=7, colors=['amber'] * 3, trackColor='amber_off')
-    W.add('shift_r', 'meter', D(5), 156, 230, 4, 4, 3, signal='rpm', min=4400, max=2900, segments=3, gap=7, colors=['dash'] * 3, trackColor='fg')
-    W.text('speed', '{{speed}}', 'nv_speed', 760, 234, 400, 100); W.text('speed_u', '{{u:speed}}', 'nv_unit', 880, 346, 160, 22, 'dim')
-    W.text('gear', '{{gear}}', 'nv_gear', 890, 402, 140, 40, 'soft')
+    D = lambda i: 649 + 79 * i; ys = 120 if v2 else 156
+    W.add('shift_l', 'meter', D(0), ys, 230, 4, 4 + z, 3, signal='rpm', min=3400, max=4900, segments=3, gap=7, colors=['fg'] * 3, trackColor='dash')
+    W.add('shift_m', 'meter', D(3), ys, 151, 4, 4 + z, 3, signal='rpm', min=4750, max=4760, segments=2, gap=7, colors=['amber'] * 3, trackColor='amber_off')
+    W.add('shift_r', 'meter', D(5), ys, 230, 4, 4 + z, 3, signal='rpm', min=4400, max=2900, segments=3, gap=7, colors=['dash'] * 3, trackColor='fg')
+    if v2:
+        W.text('speed', '{{speed}}', 'nv_speed2', 452, 261, 250, 82, edge='edge'); W.text('speed_u', '{{u:speed}}', 'nv_unit', 497, 349, 160, 26, edge='edge')
+        W.text('gear', '{{gear}}', 'nv_gear2', 1218, 261, 250, 82, edge='edge'); W.text('rpm', '{{rpm}} RPM', 'nv_rpm', 1263, 349, 160, 26, edge='edge')
+        for i, (lab, val, unit) in enumerate((('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}'))):      # no map: three readings in the tunnel's end
+            x = 960 + (i - 1) * 112 - 56; k = dict(toggle='!mapUp', conn=3); W.text('mid_l%d' % i, lab, 'nv_unit', x, 290, 112, 22, 'dim', **k); W.text('mid_v%d' % i, val, 'nv_val', x, 324, 112, 24, **k); W.text('mid_u%d' % i, unit, 'nv_unit', x, 358, 112, 22, 'dim', **k)
+    else:
+        W.text('speed', '{{speed}}', 'nv_speed', 760, 234, 400, 100); W.text('speed_u', '{{u:speed}}', 'nv_unit', 880, 346, 160, 22, 'dim')
+        W.text('gear', '{{gear}}', 'nv_gear', 890, 402, 140, 40, 'soft')
     # the shelf
     y = 600; u = y + 3
     W.add('pump', 'icon', 404, y - 4, 27, 29, 5, 2, icon='fuel', color='dim'); W.text('range', '{{range}} ', 'nv_val', 436, y, 104, 24, align='right'); W.text('range_u', '{{u:distLc}}', 'nv_unit', 544, u, 50, 22, 'dim', 'left')
@@ -168,5 +192,5 @@ def nova():
     W.text('mode', '{{mode}}', 'nv_mode', 840, 592, 240, 24)
     W.add('coolant_i', 'icon', 1162, y - 10, 40, 40, 5, 2, icon='therm', color='dim'); W.text('coolant_v', '{{coolant}}°', 'nv_val', 1200, y, 94, 24, align='left')
     W.text('out', '{{ambient}}', 'nv_val', 1376, y, 84, 24, align='right'); W.text('out_u', '{{u:temp}}', 'nv_unit', 1465, u, 44, 22, 'dim', 'left')
-    layout('nova', 'Nova', 'nova', W)
-if __name__ == '__main__': nova()
+    layout(id, 'Nova V2' if v2 else 'Nova', id, W)
+if __name__ == '__main__': nova(); nova(True)

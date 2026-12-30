@@ -10,6 +10,7 @@
  * align: 'left' | 'center' | 'right' within the box; x shifts the start (px). The text's cell top sits at
  * the box top (y = 0). spacing: extra px between characters. glow: 0..1, a soft
  * halo in the same colour under the text (the HUD look); 0 = none.
+ * edge: a colour for a thin outline round the text (readable on a bright map); leave 3 px free round the ink for it.
  * Output is straight (non-premultiplied) RGBA, as cluster-render image layers take it.
  */
 const data = require('./hud_data');
@@ -112,6 +113,7 @@ function tint(m, boxW, boxH, opts) {
         const r = Math.max(2, Math.round(loadFont(opts.font).metrics.size / 24));
         halo = blur(m, boxW, boxH, r, 2);
     }
+    const edge = opts.edge ? blur(m, boxW, boxH, 1, 2) : null;
     const out = Buffer.alloc(boxW * boxH * 4, 0);
     const ca = color[3] / 255;
     const c2 = opts.color2;          // optional: the colour at the bottom of the box (a top-to-bottom gradient)
@@ -119,6 +121,12 @@ function tint(m, boxW, boxH, opts) {
     for (let i = 0; i < m.length; i++) {
         let a = m[i] / 255;
         if (halo) a = a + (1 - a) * (halo[i] / 255) * glow; // glyph over its own halo
+        if (edge && edge[i] && a * ca < 1) {              // the glyph over its outline
+            const t = a * ca, e = Math.min(1, edge[i] / 70) * (opts.edge[3] / 255) * (1 - t), n = t + e, q = i * 4;
+            for (let j = 0; j < 3; j++) out[q + j] = Math.round((color[j] * t + opts.edge[j] * e) / n);
+            out[q + 3] = Math.round(n * 255);
+            continue;
+        }
         if (a <= 0) continue;
         if (c2) {
             const y = Math.floor(i / boxW);

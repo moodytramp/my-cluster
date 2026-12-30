@@ -215,7 +215,7 @@
  *   normal and the setting "smartTemps" is on; temperature values take their band's colour, outside blue at 3 C and
  *   under (smart_temps.js).
  * Text "showWhen": "media" / "!media" (something with a title is playing, HmiMediaState, or not) and "mapUp" / "!mapUp"
- *   (the Waze map shows inside the theme): empty otherwise, without a rebuild. Text "ellipsis": true: a text wider than
+ *   (the Waze map shows inside the theme): empty otherwise, without a rebuild. Text "edge": a role, a thin outline in that colour (over a map). Text "ellipsis": true: a text wider than
  *   the box is cut to fit, ending in "...".
  * Switch-off guard (vehicle_state.js): no new layer while BMW's vehicle state is off / switching on / off, the layers
  *   dropped at 12 or 5 and under, built again when the car is on.
@@ -2856,7 +2856,7 @@ class HudApp {
             const buf = textRaster.drawText(w.w, w.h, s, {
                 font, offsetY, color: color(this.theme, role), align: w.align, spacing: w.spacing,
                 color2: w.color2 && role !== 'hot' ? color(this.theme, w.color2) : null,
-                glow: w.glow ? this.theme.glow : 0,
+                glow: w.glow ? this.theme.glow : 0, edge: w.edge ? color(this.theme, w.edge) : null,
             });
             this._blitDiff(x, buf);
         } else if (w.type === 'badge') {

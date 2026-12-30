@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.13.0
+
+- New theme: Nova V2. Nova's lit frame with the map filling its inside, the speed beside its band on the left, the gear and the revs beside theirs on the right. Without a map the light tunnel is there, with the torque, the power and the boost at its end.
+- Text over a map can have a thin outline ("edge"), so it stays readable on a bright map.
+
 ## 1.12.1
 
 - Cruiser: fewer and wider numbers on the dial (0, 20, 60, 100 and so on to 260).

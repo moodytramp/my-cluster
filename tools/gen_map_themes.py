@@ -261,14 +261,14 @@ def prism(vector=False, song=False):                      # song: Prism V2
     if not song:                                          # Prism V2 shows Prism's pictures
       for mode in MODES:
         save(id + '_left_prism' + mode, pic(False, mode)); save(id + '_right_prism' + mode, pic(True, mode))
-    CB = (1328, 84, 1900, 612)                            # Prism V2: the cover's box behind the numbers and the song
+    CB = (1328, 84, 1920, 612)                            # Prism V2: the cover's box behind the numbers and the song
     if song:
         im = Image.new('L', ((CB[2] - CB[0]) * K, (CB[3] - CB[1]) * K)); P = lambda pts: [((x - CB[0]) * K, (y - CB[1]) * K) for x, y in pts]
         ImageDraw.Draw(im).polygon(P([(1920 - TOP[0] + 5, TOP[1]), (1920 - BEND[0] + 5, BEND[1]), (1920 - FOOT[0] + 5, FOOT[1]), (CB[2], FOOT[1]), (CB[2], TOP[1])]), fill=255)
         shape = np.asarray(im.resize((CB[2] - CB[0], CB[3] - CB[1]), Image.BOX)) / 255; Y, X = np.mgrid[CB[1]:CB[3], CB[0]:CB[2]].astype(float)
         soft = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
         out = X - np.array([1920 - ex(y) for y in Y[:, 0]])[:, None]                      # px from the gauge
-        shape = shape * soft((402 - out) / 44) * soft((CB[2] - X) / 30) * soft((Y - CB[1]) / 10 + .2) * soft((CB[3] - Y) / 14)      # its far side runs along the gauge's
+        shape = shape * soft((Y - CB[1]) / 10 + .2) * soft((CB[3] - Y) / 14)      # to the panel's right edge
         # holes for the numbers of the picture under it
         n = np.asarray(pic(True, '').convert('RGB')).astype(float); x0 = CB[0] - (1920 - B[2]); y0_ = CB[1] - B[1]; n = np.pad(n, ((0, 0), (0, 200), (0, 0)))[y0_:y0_ + shape.shape[0], x0:x0 + shape.shape[1]]
         ink = np.where(out > 9, np.clip((n.max(2) - 70) / 170, 0, 1), 0)

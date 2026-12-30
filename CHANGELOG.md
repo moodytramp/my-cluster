@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.8.4
+
+- Prism V2: the cover behind the song reaches the right edge of the cluster.
+
 ## 1.8.3
 
 - Prism V2: the gear is at the top and the speed at the bottom, back at its full size.

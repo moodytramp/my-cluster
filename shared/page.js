@@ -258,13 +258,16 @@ class Page {
         // the gallery, two rows: a tap shows that theme (in the drive mode the car is in, when it changes with it)
         const looks = this.looks(), cols = Math.max(5, Math.ceil(looks.length / 2)), gap = 12, gy = py + ph + 16;
         const gw = (CW - gap * (cols - 1)) / cols, gh = (bottom - gy - 4 - gap) / 2;
+        // many themes make narrow tiles: a line too long for its tile is drawn a little smaller
+        const pad = cols > 11 ? 9 : 12;
+        const line = (str, x, y, size, c, o) => { const w = cv.textWidth ? cv.textWidth(str, size, o) : 0; cv.text(str, x, y, w > gw - 2 * pad ? size * (gw - 2 * pad) / w : size, c, o); };
         looks.forEach((v, i) => {
             const x = CX + (i % cols) * (gw + gap), yy = gy + Math.floor(i / cols) * (gh + gap), sel = v === shown;
             glass(cv, x, yy, gw, gh, sel);
             const ih = Math.min(gh - 34, (gw - 16) * 0.375), iw = ih / 0.375;
             this.picture(cv, v, 'small', x + (gw - iw) / 2, yy + 8, iw, ih);
-            cv.text(this.layoutName(v), x + 12, yy + gh - 28, 16, '#ffffff', { font: 'bold', literal: true });
-            cv.text(this.tag(v), x + 12, yy + gh - 10, 13, C.dim, { literal: true });
+            line(this.layoutName(v), x + pad, yy + gh - 28, 16, '#ffffff', { font: 'bold', literal: true });
+            line(this.tag(v), x + pad, yy + gh - 10, 13, C.dim, { literal: true });
             cv.target(x, yy, gw, gh, () => this.chooseLayout(this.lookKey(), v), 'look:' + v, 16);
         });
     }

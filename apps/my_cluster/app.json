@@ -1,8 +1,8 @@
 {
   "id": "my_cluster",
   "title": "My Cluster",
-  "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Prism V2, Prism Vector, Facet, Nova, Nova V2, Echo, Orbit, Tifosi, Boxer, Grand Tourer, Mirror and Cruiser: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
-  "version": "1.13.0",
+  "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Prism V2, Prism Vector, Facet, Nova, Nova V2, Nova V3, Echo, Orbit, Tifosi, Boxer, Grand Tourer, Mirror and Cruiser: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
+  "version": "1.14.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -211,6 +211,10 @@
           "Nova V2"
         ],
         [
+          "nova3",
+          "Nova V3"
+        ],
+        [
           "echo",
           "Echo"
         ],
@@ -313,6 +317,10 @@
           "Nova V2"
         ],
         [
+          "nova3",
+          "Nova V3"
+        ],
+        [
           "echo",
           "Echo"
         ],
@@ -409,6 +417,10 @@
           "Nova V2"
         ],
         [
+          "nova3",
+          "Nova V3"
+        ],
+        [
           "echo",
           "Echo"
         ],
@@ -503,6 +515,10 @@
         [
           "nova2",
           "Nova V2"
+        ],
+        [
+          "nova3",
+          "Nova V3"
         ],
         [
           "echo",
@@ -605,6 +621,10 @@
           "Nova V2"
         ],
         [
+          "nova3",
+          "Nova V3"
+        ],
+        [
           "echo",
           "Echo"
         ],
@@ -703,6 +723,10 @@
         [
           "nova2",
           "Nova V2"
+        ],
+        [
+          "nova3",
+          "Nova V3"
         ],
         [
           "echo",

@@ -337,6 +337,7 @@ THEMES.nova_eco = {
     trail: [156, 185, 252, 240], thin: [158, 186, 250, 190], dash: [64, 90, 150, 255], amber: [255, 150, 60, 255], amber_off: [128, 66, 34, 255],
 };
 ['', '_sport', '_eco'].forEach((m) => { THEMES['nova2' + m] = Object.assign({}, THEMES['nova' + m], { name: THEMES['nova' + m].name.replace('Nova', 'Nova V2'), edge: [6, 4, 14, 235] }); });
+['', '_sport', '_eco'].forEach((m) => { THEMES['nova3' + m] = Object.assign({}, THEMES['nova' + m], { name: THEMES['nova' + m].name.replace('Nova', 'Nova V3') }); });
 THEMES.echo = {
     name: 'Echo', modes: true,
     fg: [240, 252, 254, 255], dim: [152, 198, 205, 255], soft: [194, 238, 244, 255], track: [47, 19, 57, 255], arc: [61, 220, 245, 255], accent: [119, 231, 248, 255],

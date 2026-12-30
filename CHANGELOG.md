@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.14.0
+
+- New theme: Nova V3. The map sits in a lit window in the middle, its sides leaning as the bands do, with Nova's light tunnel behind the speed and the gear. Without a map the window shows the torque, the power and the boost. Nova V2, with the map filling the frame, stays.
+- Theme menu: a name too long for its tile is drawn a little smaller.
+
 ## 1.13.0
 
 - New theme: Nova V2. Nova's lit frame with the map filling its inside, the speed beside its band on the left, the gear and the revs beside theirs on the right. Without a map the light tunnel is there, with the torque, the power and the boost at its end.

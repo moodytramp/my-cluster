@@ -297,7 +297,23 @@ class CoverArt {
     /** Whose cover file to read: the player that plays; a car that doesn't say so: the one with the song showing. */
     _source() {
         const all = Object.keys(this.players).map((i) => this.players[i]).filter((s) => s.meta && s.meta.title);
-        return this._playing() || all.find((s) => alike(this.text(s.meta.title), this.song.title)) || null;
+        return this._playing() || all.find((s) => alike(this.text(s.meta.title), this.song.title)) ||
+            all.find((s) => this._albumOf(s, this.song.title, this.song.artist)) || null;
+    }
+
+    /** This player's song is of the album title, by the artist. */
+    _albumOf(s, title, artist) {
+        const a = this.text(s.meta.artist);
+        return !!s.meta.title && alike(this.text(s.meta.album), title) && (!a || !artist || alike(a, artist));
+    }
+
+    /** The head unit's "title" is the album's name (Apple Music in CarPlay): the player's { title, artist }, else null.
+     *  sure: the head unit marked it as a title; then only a player that plays can tell otherwise. */
+    real(title, artist, sure) {
+        const p = this._playing();
+        const s = p && this._albumOf(p, title, artist) ? p : sure ? null :
+            Object.keys(this.players).map((i) => this.players[i]).find((x) => x.meta && this._albumOf(x, title, artist));
+        return s ? { title: this.text(s.meta.title), artist: this.text(s.meta.artist) || artist } : null;
     }
 
     /** The playing player's song as hud.js keeps it: { title, artist, elapsed, total, at, moved }, or null. */
@@ -313,7 +329,7 @@ class CoverArt {
         const m = s.meta, tkey = [m.title, m.artist, m.item, m.file].join('\u0001'), was = this.reading;
         if (was && was.tkey === tkey) return;
         if (was) was.timers.forEach(clearTimeout);
-        const job = this.reading = { tkey, album: m.album, title: this.text(m.title), was: this.file ? this.file.id : '', timers: [] };
+        const job = this.reading = { tkey, album: m.album, title: this.text(m.title), artist: this.text(m.artist), was: this.file ? this.file.id : '', timers: [] };
         const sameAlbum = !!(was && m.album && was.album === m.album);
         const done = (code) => { this.fileErr = code || ''; if (code) this._note('file not read (' + code + ')'); };
         READ_AT.forEach((ms, i) => {
@@ -328,7 +344,7 @@ class CoverArt {
                     if (id === job.was && !sameAlbum && i < READ_AT.length - 1) return;      // maybe still the last song's
                     if (!this.file || this.file.id !== id) this._note(bytes.length + ' bytes from the player');
                     done('');
-                    this.file = { id, bytes, title: job.title };
+                    this.file = { id, bytes, title: job.title, album: this.text(job.album), artist: job.artist, from: s };
                 });
             }), ms);
             if (h.unref) h.unref();
@@ -339,12 +355,15 @@ class CoverArt {
     /** The cover of the song named title: { id, bytes }, null: none, undefined: may still come (keep the last). */
     _pick(title) {
         if (!title) return null;
-        const h = this.hmi, s = this.song, f = this.file, mine = plain(s.title) === plain(title);
+        const h = this.hmi, s = this.song, f = this.file;
+        const r = this.real(s.title, s.artist, false), mine = plain(s.title) === plain(title) || !!(r && plain(r.title) === plain(title));
         if (h && mine) {
             const known = h.track !== null && s.track !== null && s.fresh;
             if (known ? h.track === s.track || h.at >= s.at : h.at >= s.at - EARLY_MS) return h;
         }
         if (f && alike(f.title, title)) return f;
+        // named otherwise than at the player, but the player plays, and it is the same artist's
+        if (f && mine && f.artist && alike(f.artist, s.artist) && this._playing() === f.from) return f;
         if (h && mine && s.same) return h;                                                    // the same album's
         return this.now() - this.titleAt < HOLD_MS ? undefined : null;
     }

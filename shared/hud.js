@@ -2667,10 +2667,16 @@ class HudApp {
         this.mediaLogged = (this.mediaLogged || 0) + 1;
         if (this.mediaLogged <= 6) this.log.info('media ' + kind + ': ' + JSON.stringify(v).slice(0, 300));
         if (kind === 'meta') {
-            const type = (t) => MEDIA_TYPES[t] || String(t || '').toUpperCase();
+            const type = (t) => MEDIA_TYPES[t] || (/ARTIST|ALBUM|TITLE/.exec(String(t || '').toUpperCase()) || [''])[0];
             const lines = [[mediaText(v.firstLineText), type(v.firstLineType)], [mediaText(v.secondLineText), type(v.secondLineType)]];
             let title = '', artist = '';
             lines.forEach(([t, k]) => { if (!t) return; if (k === 'TITLE' && !title) title = t; else if (k === 'ARTIST' && !artist) artist = t; });
+            // album and artist only (Apple Music in CarPlay): the title may be among the three rows; else the album stands in
+            // and _media() looks the song up at the player
+            const typed = !!title;
+            if (!title && v.threeRowText && lines.some(([t, k]) => t && k === 'ALBUM')) {
+                title = String(v.threeRowText).split(/[\r\n]+/).map(mediaText).find((r) => r && !lines.some(([t]) => t === r)) || '';
+            }
             if (!title) title = (lines.find(([t, k]) => t && k !== 'ARTIST' && t !== artist) || [''])[0];
             if (!artist) artist = (lines.find(([t]) => t && t !== title) || [''])[0];
             if (!title && v.threeRowText) {
@@ -2678,7 +2684,7 @@ class HudApp {
                 title = rows[0] || ''; artist = rows[1] || '';
             }
             if (title !== m.title || artist !== m.artist) { m.elapsed = 0; m.total = 0; m.moved = 0; }
-            m.title = title; m.artist = artist;
+            m.title = title; m.artist = artist; m.typed = typed;
             const album = lines.find(([t, k]) => t && k === 'ALBUM');
             this.covers.setSong(title, artist, album ? album[0] : '', v.trackId);
         } else {
@@ -2697,8 +2703,10 @@ class HudApp {
     /** The song: the head unit's media state; the playing player's own (cover_art.js) when that names none, or has no time. */
     _media() {
         const m = this.media, p = this.covers && this.covers.playing();
-        if (!p) return m;
-        return !m || !m.title || (!m.total && p.total && p.title === m.title) ? p : m;
+        if (p && (!m || !m.title || (!m.total && p.total && p.title === m.title))) return p;
+        // the head unit named the album as the song: the song's name from the player
+        const r = m && m.title && this.covers ? this.covers.real(m.title, m.artist, m.typed) : null;
+        return r ? Object.assign({}, m, r) : m;
     }
 
     /** The track's elapsed seconds now: carried on from the last value while it was still moving (playing). */

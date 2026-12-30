@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.15.6
+
+- Apple Music in CarPlay: the head unit can name the album and the artist without the song. The album showed as the title, and the cover was left out because it came under the song's own name. The song's name now comes from the CarPlay player, and its cover shows.
+
 ## 1.15.5
 
 - Orbit V2: the round cover (or its music note) could stay black, because the cluster ran out of picture memory. The big dim cover behind the song now takes a quarter of the memory it did, in Orbit, Orbit V2, Echo, Prism V2 and Vertex V2.

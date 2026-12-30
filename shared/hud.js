@@ -323,6 +323,7 @@ const MAX_CONN = 4;              // connections a layout may ask for ("conn"): 3
 const MAP_SLOT = [416, 120, 1088, 480];
 // where Waze's arrow stands in that map, px down (measured on the car, photo of Dec 29 2026)
 const MAP_ARROW_Y = 364;
+const MAP_ARROW_X = 538;       // and across: the middle of the narrow strip Maps on cluster gives the phone (its PATCH.md, "Safe area")
 const PIXEL_BYTES = 16 * 1024 * 1024;   // cluster-render's pixel memory for every app's images together (CompositorLimits.pixel_bytes)
 const SHEET_AREA_FRAC = 4;       // the first sheet size limit: 1/4 of the target area (see the header)
 const TICK_MS = 50;              // 20 Hz: shift bar and gauges
@@ -375,6 +376,12 @@ function mediaText(v) {
     try { t = t.normalize('NFD'); } catch (e) { /* no ICU: keep it */ }
     return t.replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
         .replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
+}
+/** The map layouts this app declares (cluster-map-layouts.json, beside the built app's package.json), or none. */
+let mapLayoutList = null;
+function mapLayouts() {
+    if (!mapLayoutList) { try { mapLayoutList = require('../cluster-map-layouts.json').layouts || []; } catch (e) { mapLayoutList = []; } }
+    return mapLayoutList;
 }
 /** Seconds as m:ss. */
 function clockOf(sec) { const t = Math.max(0, Math.floor(sec)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }   // its speed scale: 0..200 mph by 20, 0..330 km/h by 30 (linear)
@@ -1040,7 +1047,10 @@ class HudApp {
         r.src_w = Math.min(MAP_SLOT[2], Math.round(r.w / k));
         r.src_h = Math.min(MAP_SLOT[3], Math.round(r.h / k));
         const clamp = (v, hi) => Math.max(0, Math.min(hi, Math.round(v)));
-        r.src_x = clamp(r.x + r.w / 2 - MAP_SLOT[0] - r.src_w / 2, MAP_SLOT[2] - r.src_w);
+        // where the layout wants the arrow, across its window: the usual map is cut so that its arrow stands there too
+        const own = w.mapLayout ? mapLayouts().find((l) => l.name === w.mapLayout.split('/')[1]) : null;
+        r.src_x = clamp(own ? MAP_ARROW_X - (own.safe.x + own.safe.w / 2 - inset) * r.src_w / r.w
+            : r.x + r.w / 2 - MAP_SLOT[0] - r.src_w / 2, MAP_SLOT[2] - r.src_w);
         r.src_y = clamp(w.mapLayout ? MAP_ARROW_Y - r.src_h / 2 : r.y + r.h / 2 - MAP_SLOT[1] - r.src_h / 2, MAP_SLOT[3] - r.src_h);
         if (w.mapLayout) r.layout = w.mapLayout;
         return r;

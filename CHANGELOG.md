@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.15.3
+
+- Map: the arrow stands in the middle of the map you see in Orbit, Orbit V2, Echo and Meridian (it was too far to the right). The themes now ask for it with a narrow strip, the way Maps on cluster measured with Waze. Reconnect the phone once after the update.
+- Until the phone has a theme's map shape, or with older versions of Maps on cluster, the usual map is cut so that its arrow stands there too.
+
 ## 1.15.2
 
 - Album cover: also found when the car doesn't say which player is playing, when the player names the song a little differently than the head unit, and when the artist arrives after the title.

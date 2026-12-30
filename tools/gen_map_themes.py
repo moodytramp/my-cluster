@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the two themes with the map between their dials (and Prism Vector, a Prism without one): Vertex V2 (Vertex's rims from its pictures, grey blades inside
-them, the right one showing the album cover) and Prism (a hexagon with straight scales). Needs Pillow and numpy.
+them, the right one showing the album cover) Prism (a hexagon with straight scales) and Prism V2 (Prism with the gear under the speed and the song on the right). Needs Pillow and numpy.
 Run tools/gen_dials.py first, tools/bake_fonts.py my_cluster after."""
 import base64, json, math, os, sys, zlib
 import numpy as np
@@ -192,7 +192,7 @@ def vectors(B, c, right):
     line([R, F], 2, c['floor']); line([(730, 612), (888, 612)], 3.4, c['edges'][right], np.clip((X - 735) / 25, 0, 1) * np.clip((892 - X) / 60, .0, 1))
     return Image.fromarray(np.clip(a, 0, 255).round().astype('uint8'))
 
-def prism(vector=False):
+def prism(vector=False, song=False):
     B = (90, 34, 960 if vector else 762, 652)                                # the left picture; the right one mirrors it
     TOP, BEND, FOOT = (556, 84), (365, 300), (588, 612)   # the scale's edge
     REACH = 150                                           # px from the edge to the band's inner side, along x
@@ -254,7 +254,8 @@ def prism(vector=False):
         for mk, col in ((tm, WHITE), (tr, RED)): im.paste(Image.new('RGB', im.size, col), (0, 0), mk.resize(im.size, Image.BOX))
         im = im.convert('RGBA'); im.putalpha(al); return im
     id = 'prismvector' if vector else 'prism'
-    for mode in MODES:
+    if not song:                                          # Prism V2 shows Prism's pictures
+      for mode in MODES:
         save(id + '_left_prism' + mode, pic(False, mode)); save(id + '_right_prism' + mode, pic(True, mode))
     HOLE = [516, 92, 888, 512]
     W = Widgets(); W.back(HOLE, 'prism')
@@ -272,11 +273,24 @@ def prism(vector=False):
         W.text('speed', '{{speed}}', 'x_num', 820, 226, 280, 62); W.text('speed_u', '{{u:speedLc}}', 'i_m27', 900, 304, 120, 30)
         for i, (lab, val) in enumerate((('Oil', '{{oil}}'), ('Coolant', '{{coolant}}'))):
             x = 100 + i * 115; W.text('l%d' % i, lab, 'i_m22', x, 462, 110, 24, 'dim'); W.text('v%d' % i, val, 'i_m44', x, 498, 110, 44); W.text('u%d' % i, '{{u:temp}}', 'i_m22', x, 552, 110, 24, 'dim')
-    else: W.text('speed', '{{speed}}', 'x_num', 60, 462, 250, 62, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 316, 500, 70, 27, 'dim', 'left')
-    W.text('gear', '{{gear}}', 'x_num', 1610, 462, 200, 62, align='center'); W.text('mode', '{{modeShort}}', 'i_m24', 1610, 546, 200, 27, 'accent')
+    else:
+        # the engine's temperatures beside the map (without it they stand in the middle)
+        T = (('coolant', 'Coolant', 76 if song else 140), ('oil', 'Oil', 194 if song else 1650))
+        for n, lab, x in T:
+            W.text(n + '_l', lab, 'i_m22', x, 340, 116, 24, 'dim', toggle='mapUp'); W.text(n + '_v', '{{%s}}{{u:temp}}' % n, *(('i_m36', x, 374, 116, 38) if song else ('i_m44', x - 15, 374, 146, 46)), toggle='mapUp')
+        W.text('speed', '{{speed}}', 'x_num', 60, 462, 250, 62, align='right'); W.text('speed_u', '{{u:speedLc}}', 'i_m24', 316, 500, 70, 27, 'dim', 'left')
+    if song:                                              # the gear under the speed, the song on the right
+        W.text('gear', '{{gear}}', 'x_num2', 160, 546, 150, 48, align='right'); W.text('mode', '{{modeShort}}', 'i_m22', 316, 568, 110, 24, 'accent', 'left')
+        C, N = 1735, dict(showWhen='media')
+        W.add('cover', 'cover', C - 75, 286, 150, 150, 5, 1, radius=4, tile='track', color='dim')
+        W.text('song_title', '{{mediaTitle}}', 'h_title', C - 125, 452, 250, 42, ellipsis=True, **N); W.text('song_artist', '{{mediaArtist}}', 'h_artist', C - 125, 497, 250, 32, ellipsis=True, **N)
+        W.text('song_none', 'Nothing playing', 'h_label', C - 125, 460, 250, 28, 'dim', showWhen='!media')
+        W.text('song_left', '{{mediaElapsed}}', 'h_label', C + 5, 542, 120, 27, align='right', **N)
+        W.add('song_bar', 'meter', C - 125, 576, 250, 6, 5, 1, signal='mediaPct', min=0, max=100, segments=50, gap=0, colors=['accent'] * 3, showWhen='media')
+    else: W.text('gear', '{{gear}}', 'x_num', 1610, 462, 200, 62, align='center'); W.text('mode', '{{modeShort}}', 'i_m24', 1610, 546, 200, 27, 'accent')
     if not vector: W.middle([(('Torque', '{{torque}}', '{{u:torque}}'), ('Power', '{{power}}', '{{u:powerLc}}'), ('Boost', '{{boost}}', '{{u:boostLc}}')), (('Oil', '{{oil}}', '{{u:temp}}'), ('Fuel', '{{fuelPct}}', '%'), ('Coolant', '{{coolant}}', '{{u:temp}}'))], 212, 164)
-    W.strip(mode=False); layout(id, 'Prism Vector' if vector else 'Prism', 'prism', W)
+    W.strip(mode=False); layout('prism2' if song else id, 'Prism V2' if song else 'Prism Vector' if vector else 'Prism', 'prism', W)
 
 if __name__ == '__main__':                               # all, or the ones named
-    for n, f in dict(vertex2=vertex2, prism=prism, prismvector=lambda: prism(True)).items():
+    for n, f in dict(vertex2=vertex2, prism=prism, prism2=lambda: prism(song=True), prismvector=lambda: prism(True)).items():
         if n in (sys.argv[1:] or [n]): f()

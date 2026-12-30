@@ -32,7 +32,7 @@ SPEC = {
                          grow=[(1.2, (384, 372), (403.8, 353.4), lambda c: c['x'] + c['width'] / 2 < 640, dict(speed=(108, 56, 700, 650))),
                                (1.2, (1536, 372), (1516.2, 353.4), lambda c: c['x'] + c['width'] / 2 > 1280, dict(rev=(1220, 56, 1812, 650))),
                                (1.15, (960, 372), (960, 353.8), lambda c: True, dict(small=(704, 374, 1216, 598), line=(848, 236, 1072, 244)))], crops={}),
-    'meridian': dict(id='meridian', name='Meridian', bg=('surface', 'surface'), low=576, crops={}, map=(0, 0, 1920, 646, 0)),
+    'meridian': dict(id='meridian', name='Meridian', bg=('surface', 'surface'), low=576, crops={}, map=(0, 0, 1920, 648, 0)),
     'vertex': dict(id='vertex', name='Vertex', bg=('background', 'background'), top=46, clip=640, over_dials=dict(left=(66, 40, 770, 644), right=(1124, 40, 1854, 644)), crops={}, r0={k: 60 for k in ('speed-dial', 'rev-dial', 'fuel-dial', 'oil-dial')}),
     'tifosi': dict(id='tifosi', name='Tifosi', bg=('background', 'background-2'), r0={'needle-revs': 44},
                    # the rev dial 1.2 x its source, in two halves; the rest moves up with its centre

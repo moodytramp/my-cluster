@@ -1,5 +1,11 @@
 # Changelog of My Cluster
 
+## 1.7.0
+
+- Prism V2: Prism with the gear under the speed and the song, with its cover, on the right.
+- Prism and Prism V2: the coolant and oil temperatures show beside the map too.
+- Meridian: a sharper map. The phone draws it at the size it is shown (1920x648); before it drew 1088x366, stretched 1.8 times. The new size applies from the next phone connection.
+
 ## 1.6.1
 
 - Prism Vector: the panes of glass float over the floor and end in one flat line.

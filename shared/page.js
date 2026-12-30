@@ -323,7 +323,7 @@ class Page {
         cv.roundRect(x, y, w, h, 10, '#000000');
         const p = name !== 'off' && previews.get(name, size);
         if (p) cv.image(p.id, x, y, w, h);
-        else cv.text(name === 'off' ? "BMW's own " + this.cfg.what : this.layoutName(name), x + w / 2, y + h / 2 + 7, 18, C.dim, { align: 'center', literal: true });
+        else cv.text(name === 'off' ? (w < 200 ? 'BMW' : "BMW's own " + this.cfg.what) : this.layoutName(name), x + w / 2, y + h / 2 + 7, 18, C.dim, { align: 'center', literal: true });
         cv.strokeRoundRect(x, y, w, h, 10, 1, '#ffffff10');
     }
 

@@ -17,6 +17,7 @@ const strip=(t:any)=>{
  if(id==='dual-glass'){const k=t.components.find((c:any)=>c.id==='card-range-panel');for(const x of [16,1768])for(const y of [312,415])t.components.push({...structuredClone(k),id:`p${x}-${y}`,x,y});}
  const live=new Set(['clock','indicator.gear','telltale','alert','value.digital','map']);
  t.components=t.components.filter((c:any)=>!live.has(c.type)&&!c.visibleWhen&&!(c.type==='text'&&c.binding)).filter((c:any)=>!(c.type==='gauge.arc'&&!c.props.track?.show&&!c.props.ticks?.major));
+ if(id==='mirror')t.components=t.components.filter((c:any)=>c.id!=='lens-top');      // the small round window between the dials: nothing to show in it here
  for(const c of t.components){if(c.type==='gauge.arc'){c.props.fill.show=false;if(c.props.needle)c.props.needle.show=false;if(c.props.glow)c.props.glow.show=false;}
   if(c.type==='gauge.bar'){c.props.fill.color='#00000000';}}return t;};
 // the widths gen_dials.py's "grow" themes are drawn at (1920 x their scales)

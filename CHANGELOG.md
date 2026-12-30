@@ -1,5 +1,11 @@
 # Changelog of My Cluster
 
+## 1.8.0
+
+- Prism V3: a Prism V2 with the album cover large behind the song, along the rev gauge, the speed and the gear at the gauge's middle, and the coolant and oil temperatures in the bottom row.
+- Mirror: the empty round window between the two dials is gone.
+- Ribbon 70s: the drive mode shows in the fourth window at the bottom.
+
 ## 1.7.0
 
 - Prism V2: Prism with the gear under the speed and the song, with its cover, on the right.

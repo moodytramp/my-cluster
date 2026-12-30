@@ -229,6 +229,7 @@ def build(src, S):
         if sig == 'vehicle.consumption': continue
         text(c['id'], t, st, x, y, w, h)
     if src == 'ribbon': text('gear', '{{gearnum}}', dict(size=36, weight='medium', color='$text', align='center'), 885, 454, 150, 46)
+    if src == 'ribbon': text('drive-mode', '{{modeShort}}', dict(size=32, weight='medium', color='$text', align='center'), 1452, 582, 168, 40)      # the fourth window
     med = lambda s, c='$text', al='center': dict(size=s, weight='medium', color=c, align=al)
     if src == 'dual-glass':
         for i, (n, lab, val, x, y) in enumerate((('range', 'Range', '{{range}} {{u:distLc}}', 16, 209), ('avg', 'Average', '{{avgSpeed}} {{u:speedLc}}', 16, 312), ('torque', 'Torque', '{{torque}} {{u:torque}}', 16, 415),

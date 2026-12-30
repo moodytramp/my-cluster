@@ -288,6 +288,20 @@
    "color": "text",
    "align": "center",
    "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 1452,
+   "y": 586,
+   "w": 168,
+   "h": 34,
+   "text": "{{modeShort}}",
+   "font": "i_m32",
+   "color": "text",
+   "align": "center",
+   "conn": 2
   }
  ]
 }

@@ -39,11 +39,12 @@ function startWidget(ctx) {
     catch (e) { ctx.log.error('widget: ' + (e && e.stack || e)); }
 }
 
-/** A theme picked in an older version and gone since (Overtake): that choice goes back to its default. */
+/** A theme picked in an older version and gone since (Overtake): that choice goes back to its default, or to the theme it became. */
+const BECAME = { prism3: 'prism2' };
 function dropGone(settings) {
     ['hudLayout', 'inComfort', 'inSport', 'inEco', 'inHybrid', 'inElectric'].forEach((k) => {
         const s = settings.item(k);
-        if (s && s.options && !s.options.some((o) => o[0] === settings.get(k))) settings.set(k, s.default);
+        if (s && s.options && !s.options.some((o) => o[0] === settings.get(k))) settings.set(k, BECAME[settings.get(k)] || s.default);
     });
 }
 
@@ -61,7 +62,7 @@ mgu.run({
         if (!hud) return;
         const page = new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { blades: 'sport blades', halo: 'rev curve · calm', halo2: 'map + music', aura: 'rings + map', dualglass: 'with map', meridian: 'full map', vertex: 'angular dials', vertex2: 'song', prism: 'hexagon + map', prism2: 'map + song', prism3: 'map + cover', prismvector: 'no map', facet: 'blue + red', tifosi: 'yellow rev dial', boxer: 'five round dials', grandtourer: 'green', mirror: 'mirrored dials', strip: '1970s' } },
+            look: { name: 'Themes', style: 'hero', tags: { blades: 'sport blades', halo: 'rev curve · calm', halo2: 'map + music', aura: 'rings + map', dualglass: 'with map', meridian: 'full map', vertex: 'angular dials', vertex2: 'song', prism: 'hexagon + map', prism2: 'map + song', prismvector: 'no map', facet: 'blue + red', tifosi: 'yellow rev dial', boxer: 'five round dials', grandtourer: 'green', mirror: 'mirrored dials', strip: '1970s' } },
             tabs: ['look', 'map', 'alerts', 'settings'],
             settings: ['units', 'tempUnits', 'pressureUnits', 'powerUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'nightDim', 'cameraNotch', 'keepStrip', 'autoStart', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)

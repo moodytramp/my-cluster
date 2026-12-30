@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.8.1
+
+- Two Prisms: Prism, without music, and Prism V2, with it. Prism V2 is now what 1.8.0 called Prism V3; the earlier Prism V2 is gone.
+- Prism V2: the speed sits higher, away from the scale's numbers, and the gear lower, near the line under it.
+
 ## 1.8.0
 
 - Prism V3: a Prism V2 with the album cover large behind the song, along the rev gauge, the speed and the gear at the gauge's middle, and the coolant and oil temperatures in the bottom row.

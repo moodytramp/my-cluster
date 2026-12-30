@@ -380,6 +380,8 @@ THEMES.orbit_eco = {
     bg: [0, 0, 0, 255], clear: [0, 0, 0, 0], panel: [2, 22, 39, 255], line: [207, 231, 252, 255], head: [226, 228, 232, 255], ink: [12, 12, 14, 255], well: [0, 0, 0, 255],
     trail: [22, 140, 243, 255], trail2: [168, 212, 250, 255], song: [117, 240, 223, 255],
 };
+// Orbit V2: the same colours
+['', '_sport', '_eco'].forEach((m) => { THEMES['orbit2' + m] = Object.assign({}, THEMES['orbit' + m], { name: THEMES['orbit' + m].name.replace('Orbit', 'Orbit V2') }); });
 THEMES.cruiser = {
     name: 'Cruiser', modes: true,
     fg: [243, 239, 228, 255], dim: [168, 164, 154, 255], track: [44, 46, 48, 255], arc: [80, 170, 226, 255], accent: [115, 187, 232, 255], danger: [255, 59, 48, 255], needle: [255, 58, 44, 255],

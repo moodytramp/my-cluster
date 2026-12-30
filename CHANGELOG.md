@@ -1,5 +1,9 @@
 # Changelog of My Cluster
 
+## 1.15.0
+
+- New theme: Orbit V2. Orbit without the fades: the map and the song's cover run from edge to edge and meet over a round dial that floats before a dark ring, a line of light along it in the ring's colour on the map's side and the song's on the other. Orbit stays as it was.
+
 ## 1.14.0
 
 - New theme: Nova V3. The map sits in a lit window in the middle, its sides leaning as the bands do, with Nova's light tunnel behind the speed and the gear. Without a map the window shows the torque, the power and the boost. Nova V2, with the map filling the frame, stays.

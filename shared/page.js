@@ -652,8 +652,8 @@ class Page {
         cv.text(this.hud.lastStatus || '', CX, bottom - 6, 15, C.label, { literal: true });
         // where the album cover comes from or what is missing: under the right column, where no other check stands
         if (this.hud.covers && !diag.length) {
-            const words = this.hud.covers.info().split(' '), lines = [''];
-            words.forEach((t) => { const l = lines[lines.length - 1], n = l ? l + ' ' + t : t; if (l && cv.textWidth(n, 15, { literal: true }) > colW) lines.push(t); else lines[lines.length - 1] = n; });
+            const lines = [];
+            [this.hud.covers.info(), this.hud.mediaNames()].filter(Boolean).forEach((s) => { lines.push(''); s.split(' ').forEach((t) => { const l = lines[lines.length - 1], n = l ? l + ' ' + t : t; if (l && cv.textWidth(n, 15, { literal: true }) > colW) lines.push(t); else lines[lines.length - 1] = n; }); });
             const top = 84 + (keys.length - per) * pitch + 22;
             lines.forEach((t, i) => { if (top + 20 * i <= bottom - 24) cv.text(t, CX + colW + 24, top + 20 * i, 15, C.label, { literal: true }); });
         }

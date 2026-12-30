@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.15.7
+
+- YouTube Music in CarPlay: the song's name in place of the album's, also when the player gives no album or writes the album or the artists differently than the head unit.
+- Settings: a line with what the head unit and the player call the song, to see why a name is wrong.
+
 ## 1.15.6
 
 - Apple Music in CarPlay: the head unit can name the album and the artist without the song. The album showed as the title, and the cover was left out because it came under the song's own name. The song's name now comes from the CarPlay player, and its cover shows.

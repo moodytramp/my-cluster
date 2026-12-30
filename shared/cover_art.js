@@ -298,7 +298,13 @@ class CoverArt {
     _source() {
         const all = Object.keys(this.players).map((i) => this.players[i]).filter((s) => s.meta && s.meta.title);
         return this._playing() || all.find((s) => alike(this.text(s.meta.title), this.song.title)) ||
-            all.find((s) => this._albumOf(s, this.song.title, this.song.artist)) || null;
+            all.find((s) => this._albumOf(s, this.song.title, this.song.artist)) || all.find((s) => this._byArtist(s, this.song.artist)) || null;
+    }
+
+    /** What the player calls its song, for the settings page. */
+    names() {
+        const s = this._source(), q = (x) => '"' + this.text(x).slice(0, 22) + '"';
+        return s ? Object.keys(this.players).find((i) => this.players[i] === s) + (s.state ? ' (' + s.state.toLowerCase() + ')' : '') + ' title ' + q(s.meta.title) + ', artist ' + q(s.meta.artist) + ', album ' + q(s.meta.album) : '';
     }
 
     /** This player's song is of the album title, by the artist. */
@@ -307,13 +313,25 @@ class CoverArt {
         return !!s.meta.title && alike(this.text(s.meta.album), title) && (!a || !artist || alike(a, artist));
     }
 
-    /** The head unit's "title" is the album's name (Apple Music in CarPlay): the player's { title, artist }, else null.
-     *  sure: the head unit marked it as a title; then only a player that plays can tell otherwise. */
-    real(title, artist, sure) {
-        const p = this._playing();
-        const s = p && this._albumOf(p, title, artist) ? p : sure ? null :
-            Object.keys(this.players).map((i) => this.players[i]).find((x) => x.meta && this._albumOf(x, title, artist));
-        return s ? { title: this.text(s.meta.title), artist: this.text(s.meta.artist) || artist } : null;
+    /** This player's song is by the artist, or by one of them ("A, B" and "A & C"). */
+    _byArtist(s, artist) {
+        const a = this.text(s.meta.artist), parts = (x) => x.split(/\s*(?:[,;&/\u2022\u00b7]|\bfeat\.?|\bft\.?|\bx\b)\s*/i).filter(Boolean);
+        return !!s.meta.title && !!a && !!artist && (alike(a, artist) || parts(a).some((x) => parts(artist).some((y) => plain(x) === plain(y))));
+    }
+
+    /**
+     * The head unit's "title" isn't the song's (the album's: Apple Music, YouTube Music in CarPlay): the player's { title, artist },
+     * else null. sure: the head unit marked it as a title; then only a player that plays, with that album or artist, can tell
+     * otherwise. album: it marked it as the album, so it named no song at all: then the player that plays does.
+     */
+    real(title, artist, sure, album) {
+        const p = this._playing(), out = (s) => ({ title: this.text(s.meta.title), artist: this.text(s.meta.artist) || artist });
+        if (p && (this._albumOf(p, title, artist) || album)) return out(p);
+        if (p && this._byArtist(p, artist)) return alike(this.text(p.meta.title), title) ? null : out(p);
+        if (sure) return null;
+        const all = Object.keys(this.players).map((i) => this.players[i]).filter((x) => x.meta);
+        const s = all.find((x) => this._albumOf(x, title, artist)) || (album ? all.find((x) => this._byArtist(x, artist)) : null);
+        return s ? out(s) : null;
     }
 
     /** The playing player's song as hud.js keeps it: { title, artist, elapsed, total, at, moved }, or null. */
@@ -356,7 +374,7 @@ class CoverArt {
     _pick(title) {
         if (!title) return null;
         const h = this.hmi, s = this.song, f = this.file;
-        const r = this.real(s.title, s.artist, false), mine = plain(s.title) === plain(title) || !!(r && plain(r.title) === plain(title));
+        const r = this.real(s.title, s.artist, false, !!s.album && s.album === s.title), mine = plain(s.title) === plain(title) || !!(r && plain(r.title) === plain(title));
         if (h && mine) {
             const known = h.track !== null && s.track !== null && s.fresh;
             if (known ? h.track === s.track || h.at >= s.at : h.at >= s.at - EARLY_MS) return h;

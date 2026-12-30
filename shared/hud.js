@@ -2686,6 +2686,8 @@ class HudApp {
             if (title !== m.title || artist !== m.artist) { m.elapsed = 0; m.total = 0; m.moved = 0; }
             m.title = title; m.artist = artist; m.typed = typed;
             const album = lines.find(([t, k]) => t && k === 'ALBUM');
+            m.sent = lines.filter(([t]) => t).map(([t, k]) => (k || 'line').toLowerCase() + ' "' + t.slice(0, 22) + '"').join(', ');
+            m.isAlbum = !typed && !!album && album[0] === title;
             this.covers.setSong(title, artist, album ? album[0] : '', v.trackId);
         } else {
             const e = Number(v.elapsed), t = Number(v.total);
@@ -2697,6 +2699,12 @@ class HudApp {
         }
     }
 
+    /** One line for the settings page: what the head unit and the player call the song (to see why a name is wrong). */
+    mediaNames() {
+        const m = this.media, p = this.covers && this.covers.names();
+        return m && m.sent ? 'Song: head unit ' + m.sent + (p ? '; ' + p : '; no player has a song') : '';
+    }
+
     /** Something is playing that has a title (the music panel shows it; "showWhen": "media"). */
     _mediaOn() { const m = this._media(); return !!(m && m.title); }
 
@@ -2705,7 +2713,7 @@ class HudApp {
         const m = this.media, p = this.covers && this.covers.playing();
         if (p && (!m || !m.title || (!m.total && p.total && p.title === m.title))) return p;
         // the head unit named the album as the song: the song's name from the player
-        const r = m && m.title && this.covers ? this.covers.real(m.title, m.artist, m.typed) : null;
+        const r = m && m.title && this.covers ? this.covers.real(m.title, m.artist, m.typed, m.isAlbum) : null;
         return r ? Object.assign({}, m, r) : m;
     }
 

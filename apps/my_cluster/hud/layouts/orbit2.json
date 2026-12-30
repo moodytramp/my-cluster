@@ -55,6 +55,7 @@
    "h": 622,
    "conn": 1,
    "mask": "orbit2_cover",
+   "own": true,
    "tile": "song"
   },
   {

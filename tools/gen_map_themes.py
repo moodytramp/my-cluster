@@ -130,7 +130,7 @@ def vertex2():
     outside = b.copy(); outside[cut] = 0; print('vertex2: blade outside the cover box', round(outside.max(), 2))
     b, l, lit = b[cut], l[cut], lit[cut]; Y, X = np.mgrid[CB[1]:CB[3], CB[0]:CB[2]].astype(float)
     bright = .8 * lit * np.clip(1.15 - np.abs(Y - 330) / 560, .5, 1) * (.36 + .64 * np.clip((X - 1470) / 90, 0, 1))      # dark enough for the numbers and the song on it
-    save('vertex2_cover', Image.fromarray(np.dstack([bright * 255, l * 255, b * 0, b * 255]).round().astype('uint8'), 'RGBA'))
+    save('vertex2_cover', Image.fromarray(np.dstack([bright * 255, l * 255, b * 0, b * 255]).round().astype('uint8'), 'RGBA').resize(((CB[2] - CB[0]) // 2, (CB[3] - CB[1]) // 2), Image.BOX))
     # the map's window: up to the blades, soft at its edges, darker under the speed and the song
     HOLE = (468, 64, 1452, 616); q = 4; hb = Image.new('L', ((HOLE[2] - HOLE[0]) // q + 80, (HOLE[3] - HOLE[1]) // q + 80))
     E = [(736, 72), (722, 122), (606, 160), (478, 338), (564, 610)]
@@ -145,7 +145,7 @@ def vertex2():
     W.add('window', 'picture', HOLE[0], HOLE[1], HOLE[2] - HOLE[0], HOLE[3] - HOLE[1], 1, 1, picture='vertex2_window', own=True)
     for w in json.load(open(os.path.join(HUD, 'layouts', 'vertex.json')))['widgets']:
         if w['type'] == 'gauge': W.append(dict(w, conn=0))
-    W.add('cover_big', 'cover', CB[0], CB[1], CB[2] - CB[0], CB[3] - CB[1], 3, 1, mask='vertex2_cover', tile='blade')
+    W.add('cover_big', 'cover', CB[0], CB[1], CB[2] - CB[0], CB[3] - CB[1], 3, 1, mask='vertex2_cover', own=True, tile='blade')
     W.add('pic_left', 'picture', LB[0], LB[1], LB[2] - LB[0], LB[3] - LB[1], 4, 1, picture='vertex2_left'); W.add('pic_right', 'picture', RB[0], RB[1], RB[2] - RB[0], RB[3] - RB[1], 4, 1, picture='vertex2_right')
     W.text('speed', '{{speed}}', 'i_b112n', 435, 306, 250, 86, 'text'); W.text('speed_u', '{{u:speedLc}}', 'i_m27', 500, 404, 120, 28, 'dim')
     C = 1368; N = dict(showWhen='media')
@@ -273,7 +273,7 @@ def prism(vector=False, song=False):                      # song: Prism V2
         n = np.asarray(pic(True, '').convert('RGB')).astype(float); x0 = CB[0] - (1920 - B[2]); y0_ = CB[1] - B[1]; n = np.pad(n, ((0, 0), (0, 200), (0, 0)))[y0_:y0_ + shape.shape[0], x0:x0 + shape.shape[1]]
         ink = np.where(out > 9, np.clip((n.max(2) - 70) / 170, 0, 1), 0)
         bright = .30 + .24 * np.clip((out - 70) / 120, 0, 1); bright *= 1 - .55 * np.exp(-(((X - 1722) / 160) ** 4 + ((Y - 440) / 90) ** 4))      # darker under the song
-        save('prism2_cover', Image.fromarray(np.dstack([bright * 255, (.25 + .75 * np.clip(1 - out / 380, 0, 1)) * 85, shape * 0, shape * (1 - ink) * 255]).round().astype('uint8'), 'RGBA'))
+        save('prism2_cover', Image.fromarray(np.dstack([bright * 255, (.25 + .75 * np.clip(1 - out / 380, 0, 1)) * 85, shape * 0, shape * (1 - ink) * 255]).round().astype('uint8'), 'RGBA').resize(((CB[2] - CB[0]) // 2, (CB[3] - CB[1]) // 2), Image.BOX))
     HOLE = [516, 92, 888, 512]
     W = Widgets(); W.back(HOLE, 'prism')
     if vector: W[0] = {k: v for k, v in W[0].items() if not k.startswith('hole') and k != 'mapLayout'}
@@ -297,7 +297,7 @@ def prism(vector=False, song=False):                      # song: Prism V2
         W.text('speed', '{{speed}}', 'x_num', C - 125, 494, 250, 62); W.text('speed_u', '{{u:speedLc}}', 'i_m24', C - 50, 568, 100, 27, 'dim')
     if song:                                           # the song on its cover, on the right
         C, N = 1722, dict(showWhen='media')
-        W.add('cover_big', 'cover', CB[0], CB[1], CB[2] - CB[0], CB[3] - CB[1], 3, 1, mask='prism2_cover', tile='trail')
+        W.add('cover_big', 'cover', CB[0], CB[1], CB[2] - CB[0], CB[3] - CB[1], 3, 1, mask='prism2_cover', own=True, tile='trail')
         W.add('cover', 'cover', C - 75, 205, 150, 150, 5, 1, radius=4, tile='track', color='dim')
         W.text('song_title', '{{mediaTitle}}', 'h_title', C - 125, 371, 250, 42, ellipsis=True, **N); W.text('song_artist', '{{mediaArtist}}', 'h_artist', C - 125, 416, 250, 32, ellipsis=True, **N)
         W.text('song_none', 'Nothing playing', 'h_label', C - 125, 379, 250, 28, 'dim', showWhen='!media')

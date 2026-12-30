@@ -1,5 +1,10 @@
 # Changelog of My Cluster
 
+## 1.15.5
+
+- Orbit V2: the round cover (or its music note) could stay black, because the cluster ran out of picture memory. The big dim cover behind the song now takes a quarter of the memory it did, in Orbit, Orbit V2, Echo, Prism V2 and Vertex V2.
+- Map arrow in Orbit, Orbit V2 and Echo: in the middle of the whole map shape, 32 to 42 px further right. The phone learns it when it connects again.
+
 ## 1.15.4
 
 - Album cover: a song that shows without its cover makes the app ask the car again, four times in 15 seconds, once with a new subscription (some head units send the cover only then). Cover files given as file:// addresses are read, and three more players are listened to (second USB, music collection, online).

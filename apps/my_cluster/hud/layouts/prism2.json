@@ -311,6 +311,7 @@
    "h": 528,
    "conn": 1,
    "mask": "prism2_cover",
+   "own": true,
    "tile": "trail"
   },
   {

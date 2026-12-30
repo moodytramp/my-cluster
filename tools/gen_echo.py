@@ -105,7 +105,7 @@ def echo():
     # the cover: big and dim behind the song, brighter towards the panel's outer side
     CB = other(HOLE); sh = np.asarray(I['panel'].convert('L').transpose(Image.FLIP_LEFT_RIGHT).crop(CB)).astype(float) / 255; Y, X = np.mgrid[CB[1]:CB[3], CB[0]:CB[2]].astype(float)
     br = .42 - .24 * np.exp(-(((X - 1640) / 220) ** 4 + ((Y - 300) / 110) ** 4)); br *= np.clip((FOOT + 60 - Y) / 200, .3, 1)
-    save('echo_cover', Image.fromarray(np.dstack([br * 255, br * 90, sh * 0, sh * 255]).round().astype('uint8'), 'RGBA'))
+    save('echo_cover', Image.fromarray(np.dstack([br * 255, br * 90, sh * 0, sh * 255]).round().astype('uint8'), 'RGBA').resize((sh.shape[1] // 2, sh.shape[0] // 2), Image.BOX))
 
     W = Widgets(); w, h = HOLE[2] - HOLE[0], HOLE[3] - HOLE[1]
     W.add('back', 'grad', 0, 0, 1920, H, 0, colors=['bg', 'bg'], span=[0, 720], hole=[HOLE[0], HOLE[1], w, h], holeWhen='mapUp', holeInset=0, holeRadius=0, mapLayout='my_cluster/echo')
@@ -115,7 +115,7 @@ def echo():
         W.add('revs_%d' % i, 'level', X(x1) if i else x0, Y0 + 14, x1 - x0, Y1 - Y0 - 28, 1, signal='rpm', min=0, max=6000, **{'from': Y1 - 14, 'to': Y0 + 14}, bend=[round(X(edge(Y0 + 14)), 1), X(CORE[1]), round(X(edge(Y1 - 14)), 1), CORE[3]],
               reach=[0, BAND + 3, -1 if i else 1], mark=5, glow=[90, .6], markColor='fg', fillColor='trail2' if i else 'trail')
     W.add('wave', 'meter', WAVE[0], WAVE[1], WAVE[2] - WAVE[0], WAVE[3] - WAVE[1], 1, signal='mediaPct', min=0, max=100, segments=(WAVE[2] - WAVE[0]) // STEP, gap=0, colors=['wave'] * 3, trackColor='wave_off')
-    W.add('cover_big', 'cover', CB[0], CB[1], w, h, 1, 1, mask='echo_cover', tile='trail2')
+    W.add('cover_big', 'cover', CB[0], CB[1], w, h, 1, 1, mask='echo_cover', own=True, tile='trail2')
     W.add('scene', 'picture', 0, 0, 1920, H, 2, 1, picture='echo_back', own=True)
     for n, b in PIECES.items(): W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 3, 1, picture='echo_' + n)
     # the core

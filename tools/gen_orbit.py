@@ -66,11 +66,11 @@ def orbit():
     x0, y0, x1, y1 = COVER; X, Y = (v[y0:y1, x0:x1] for v in (X, Y))
     a = win[:, ::-1][y0:y1, x0:x1]
     br = .50 - .36 * np.exp(-(((X - 1500) / 250) ** 4 + ((Y - 475) / 88) ** 4))
-    save('orbit_cover', Image.fromarray(np.dstack([br * 255, br * 60, a * 0, a * 255]).round().astype('uint8'), 'RGBA'))
+    save('orbit_cover', Image.fromarray(np.dstack([br * 255, br * 60, a * 0, a * 255]).round().astype('uint8'), 'RGBA').resize(((x1 - x0) // 2, (y1 - y0) // 2), Image.BOX))
 
     W = Widgets(); W.add('back', 'grad', 0, 0, 1920, H, 0, colors=['bg', 'bg'], span=[0, 720], hole=[HOLE[0], HOLE[1], HOLE[2] - HOLE[0], HOLE[3] - HOLE[1]], holeWhen='mapUp', holeInset=0, holeRadius=0, mapLayout='my_cluster/orbit')
     W.add('scene', 'picture', 0, 0, 1920, H, 1, 1, picture='orbit_back', own=True)
-    W.add('cover_big', 'cover', x0, y0, x1 - x0, y1 - y0, 2, 1, mask='orbit_cover', tile='song')
+    W.add('cover_big', 'cover', x0, y0, x1 - x0, y1 - y0, 2, 1, mask='orbit_cover', own=True, tile='song')
     for n, b in (('ring', RING), ('song', SONG), ('limb', LIMB)): W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 3, 1, picture='orbit_' + n)
     def gauge(id, c, r, half, start, sweep, **k): q = r + half + 8; W.add(id, 'gauge', c[0] - q, c[1] - q, 2 * q, 2 * q, 4, 0, center=list(c), start=start, sweep=sweep, band=[r - half, r + half, 1], **k)
     gauge('revs', C, R, 7, 135, 270, signal='rpm', min=0, max=6000, colors=['trail', 'trail2'], red=5000, redColor='danger', needle=[R - 11, R + 11, 2.5, 2.5], needleColor='fg')

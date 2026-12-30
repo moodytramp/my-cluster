@@ -2125,7 +2125,7 @@ class HudApp {
         plan.forEach((e) => {
             if (e.kind === 'sheet') { sheets++; bytes += e.w * e.h * 4; px += e.w * e.h * 8; this._guard('sheet ' + e.members[0].id, () => this._createSheet(e)); }
             else {
-                if (e.w.type === 'picture') { own++; const l = pictures.layer(e.w, this.themeName); px += l.iw * l.ih * 8; } else if (IMAGE_TYPES[e.w.type]) { own++; px += e.w.w * e.w.h * 8; } else effects++;
+                if (e.w.type === 'picture' || halfCover(e.w)) { own++; const l = pictures.layer(halfCover(e.w) ? Object.assign({}, e.w, { picture: e.w.mask }) : e.w, this.themeName); px += l.iw * l.ih * 8; } else if (IMAGE_TYPES[e.w.type]) { own++; px += e.w.w * e.w.h * 8; } else effects++;
                 this._guard('widget ' + e.w.id, () => this._create(e.w, null));
             }
         });
@@ -2251,7 +2251,7 @@ class HudApp {
         else {
             c = this._clientAt(this._connOf(w));
             const base = { target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h };
-            if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : w.type === 'picture' ? pictures.layer(w, this.themeName) : null, base));
+            if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : w.type === 'picture' ? pictures.layer(w, this.themeName) : halfCover(w) ? pictures.layer(Object.assign({}, w, { picture: w.mask }), this.themeName) : null, base));
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
@@ -2820,11 +2820,15 @@ class HudApp {
         } else if (w.type === 'cover') {
             // "cover": the album cover, a square with round corners ("radius"); a tile with a note on it while there is none
             // "mask": a picture that shapes it instead: alpha the shape, red how bright the cover is, green the tile without one
-            const im = this._mediaOn() ? this.covers.image(this._media().title, w.w, w.h, w.radius || 0) : null, key = im ? im.id : 'none';
+            // "own": its own layer, as small as the mask picture and stretched (the big dim ones: a quarter of the memory)
+            const mask = w.mask && (force || !x.size) ? pictures.load(Object.assign({}, w, { picture: w.mask }), this.themeName) : null;
+            if (mask) x.size = [mask.w, mask.h];
+            const size = x.size || [w.w, w.h];
+            const im = this._mediaOn() ? this.covers.image(this._media().title, size[0], size[1], w.radius || 0) : null, key = im ? im.id : 'none';
             if (!force && key === x.last) return;
             x.last = key;
             const tile = color(this.theme, w.tile || 'track');
-            if (w.mask) this._blit(x, null, masked(im && im.px, pictures.load(Object.assign({}, w, { picture: w.mask }), this.themeName).rgba, tile));
+            if (w.mask) this._blit(x, null, masked(im && im.px, (mask || pictures.load(Object.assign({}, w, { picture: w.mask }), this.themeName)).rgba, tile));
             else this._blit(x, null, im ? im.px : placeholder(w.w, w.radius || 0, tile, color(this.theme, w.color || 'dim')));
         } else if (w.type === 'nav') this._navUpdate(x, now, force);
         else if (w.type === 'garland') this._garlandTick(x, now);
@@ -3243,6 +3247,8 @@ function dimTheme(theme, k) {
 }
 
 function pad2(n) { return n < 10 ? '0' + n : String(n); }
+/** A cover on its own layer, as small as its mask picture ("own"). */
+function halfCover(w) { return w.type === 'cover' && !!w.mask && w.own === true; }
 function mib(bytes) { return (bytes / 1048576).toFixed(1) + ' MiB'; }
 
 module.exports = HudApp;

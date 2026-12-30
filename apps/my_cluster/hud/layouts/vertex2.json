@@ -235,6 +235,7 @@
    "h": 536,
    "conn": 1,
    "mask": "vertex2_cover",
+   "own": true,
    "tile": "blade"
   },
   {

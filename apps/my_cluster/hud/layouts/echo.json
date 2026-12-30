@@ -142,6 +142,7 @@
    "h": 456,
    "conn": 1,
    "mask": "echo_cover",
+   "own": true,
    "tile": "trail2"
   },
   {

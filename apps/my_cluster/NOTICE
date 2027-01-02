@@ -47,7 +47,7 @@ Besides its own code, the app ships with:
    (https://github.com/Asksket/apps), offered in issue #15: MIT, the same licence as this repository.
 8. The separate Hybrid and Electric theme slots are an idea from FDX100's KurdBimmer Themes (https://github.com/FDX100/KB, MIT), pointed out in issue #31. The code here is our own.
 
-9. The album cover (Halo V2): cover_chunks.js and cover_decode.js, and in cover_art.js the reading of BMW's MediaPlayer
+9. The album cover (Halo): cover_chunks.js and cover_decode.js, and in cover_art.js the reading of BMW's MediaPlayer
    fields and of the head unit's stand-in picture, are ported from Afterglow by cauliflowermossgrape
    (https://github.com/T3RRORTOAST/afterglow): MIT, Copyright (c) 2026 cauliflowermossgrape, the licence at the end of this file.
 

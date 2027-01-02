@@ -1,6 +1,6 @@
 {
  "schemaVersion": 2,
- "name": "Prism V2",
+ "name": "Prism",
  "theme": "prism",
  "packWaste": 2.2,
  "_about": "Made by tools/gen_map_themes.py (edit that and run it again).",

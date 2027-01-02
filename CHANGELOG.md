@@ -1,5 +1,14 @@
 # Changelog of My Cluster
 
+## 1.16.0
+
+- Blades is redrawn. The rev blades follow close photos: a split white edge that folds into each mark, a grey filling, yellow and red lines before the top. A pane beside each, outlined in dark grey: the map fills the left one, the song with its cover the right one, over the same cover large and dimmed. Without a map the left pane shows coolant and boost. Torque and power are gone from this theme. Where Blades was chosen, the new one shows by itself.
+- Boxer is rearranged: the map in the left dial, the gear in the middle of the fourth, the song on its cover in the right one with its progress round the rim. Fuel and oil temperature are numbers in the bottom row, beside the range and the outside temperature. Without a map the left dial is the fuel gauge. The phone learns the new map shapes when it connects again.
+- Vertex V2: the grey behind the speed is a clear panel with a bevelled edge, no longer a fading gradient, and the cover on the right has the same shape. The speed has its km/h beside it and Vertex's fine line under it.
+- The first versions of Halo, Vertex and Prism are gone. Halo V2, Vertex V2 and Prism V2, with the map and the song, are now called Halo, Vertex and Prism. Where an old one was chosen, the new one takes its place.
+- Nova V3, Echo, Orbit V2 and Prism Vector are gone. Where one of them was chosen, Nova V2, Orbit or Prism takes its place.
+- The gradients are back exactly as they were drawn before 1.15.1, now packed without any loss. The app takes about as much room as before.
+
 ## 1.15.7
 
 - YouTube Music in CarPlay: the song's name in place of the album's, also when the player gives no album or writes the album or the artists differently than the head unit.

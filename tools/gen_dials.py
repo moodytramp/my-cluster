@@ -8,6 +8,8 @@ from dial_png import png
 SRC, PICS = sys.argv[1], sys.argv[2]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 HUD = os.path.join(ROOT, 'apps', 'my_cluster', 'hud')
+ONLY = {t: os.path.join(ROOT, 'tools', 'dials', t) for t in ('vertex', 'boxer')}      # no themes of their own any more: today's Vertex (tools/gen_map_themes.py) and Boxer (tools/gen_boxer.py) are made from them
+USED = ('dials0', 'dials1')                               # of Boxer's pictures, the ones its theme still shows
 MODES = (('night', ''), ('sport', '_sport'), ('eco', '_eco'))
 SIG = {'vehicle.speed': 'speed', 'engine.rpm': 'rpm', 'fuel.level': 'fuel', 'engine.coolant.temp': 'coolant', 'engine.oil.temp': 'oil', 'engine.boost': 'boost', 'engine.power': 'powerPct'}
 TOK = {'vehicle.speed': '{{speed}}', 'vehicle.range': '{{range}}', 'environment.outside.temp': '{{ambientN}}', 'engine.oil.temp': '{{oil}}', 'engine.coolant.temp': '{{coolant}}',
@@ -139,7 +141,8 @@ def build(src, S):
             made.append((suf, im))
         same = all(m[1].tobytes() == made[0][1].tobytes() for m in made)
         for suf, im in made[:1] if same else made:
-            save(os.path.join(HUD, 'pictures', '%s_%s%s.json' % (tid, name, '' if same else '_' + tid + suf)), png(im))
+            if tid == 'boxer' and name not in USED: continue
+            save(os.path.join(ONLY['vertex'] if tid == 'vertex' else os.path.join(HUD, 'pictures'), '%s_%s%s.json' % (tid, name, '' if same else '_' + tid + suf)), png(im))
     # the background, open where BMW draws its gear letter (x 1380..1460 of the strip): it ends black there, and so does the
     # whole strip, or the letter's black box shows as a cut-out
     mp = S.get('map')
@@ -246,7 +249,7 @@ def build(src, S):
         if w['type'] == 'picture' and not w.get('own'): w['conn'] = 1
         elif w['type'] == 'text': w['conn'] = 2
     json.dump(dict(schemaVersion=2, name=S['name'], theme=tid, packWaste=2.2, _about='Made by tools/gen_dials.py (edit that and run it again).', widgets=W),
-              open(os.path.join(HUD, 'layouts', tid + '.json'), 'w'), indent=1, ensure_ascii=False)
+              open(os.path.join(ONLY[tid], 'layout.json') if tid in ONLY else os.path.join(HUD, 'layouts', tid + '.json'), 'w'), indent=1, ensure_ascii=False)
 
 for s in SPEC: build(s, SPEC[s])
 with open(os.path.join(ROOT, 'shared', 'dial_themes.js'), 'w') as f:

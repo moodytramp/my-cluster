@@ -40,7 +40,7 @@ function startWidget(ctx) {
 }
 
 /** A theme picked in an older version and gone since (Overtake, Ribbon 70s): that choice goes back to its default, or to the theme it became. */
-const BECAME = { prism3: 'prism2', strip: 'cruiser' };
+const BECAME = { halo: 'halo2', boxer: 'boxer2', vertex: 'vertex2', prism: 'prism2', prism3: 'prism2', prismvector: 'prism2', strip: 'cruiser', nova3: 'nova2', echo: 'orbit', orbit2: 'orbit' };
 function dropGone(settings) {
     ['hudLayout', 'inComfort', 'inSport', 'inEco', 'inHybrid', 'inElectric'].forEach((k) => {
         const s = settings.item(k);
@@ -62,7 +62,7 @@ mgu.run({
         if (!hud) return;
         const page = new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { blades: 'sport blades', halo: 'rev curve · calm', halo2: 'map + music', aura: 'rings + map', dualglass: 'with map', meridian: 'full map', vertex: 'angular dials', vertex2: 'song', prism: 'hexagon + map', prism2: 'map + song', prismvector: 'no map', facet: 'blue + red', nova: 'light tunnel', nova2: 'map in frame', nova3: 'map in center', echo: 'map + wave', orbit: 'map + orbit', orbit2: 'floating dial', tifosi: 'yellow rev dial', boxer: 'five round dials', grandtourer: 'green', mirror: 'mirrored dials', cruiser: '1960s + song' } },
+            look: { name: 'Themes', style: 'hero', tags: { blades: 'map + song', halo2: 'map + music', aura: 'rings + map', dualglass: 'with map', meridian: 'full map', vertex2: 'map + song', prism2: 'map + song', facet: 'blue + red', nova: 'light tunnel', nova2: 'map in frame', orbit: 'map + orbit', tifosi: 'yellow rev dial', boxer2: 'dials, map + song', grandtourer: 'green', mirror: 'mirrored dials', cruiser: '1960s + song' } },
             tabs: ['look', 'map', 'alerts', 'settings'],
             settings: ['units', 'tempUnits', 'pressureUnits', 'powerUnits', 'clock', 'timeZone', 'tankLitres', 'redline', 'shiftBefore', 'coldGuard', 'nightDim', 'cameraNotch', 'keepStrip', 'autoStart', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)

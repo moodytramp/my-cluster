@@ -1,6 +1,6 @@
 'use strict';
 /**
- * cover_art.js - the album cover of the song playing, for the "cover" widget (Halo V2). Two sources, read only:
+ * cover_art.js - the album cover of the song playing, for the "cover" widget (Halo). Two sources, read only:
  *  - HmiMediaState.coverArt: the head unit's own, for whatever plays, in pieces (cover_chunks.js);
  *  - MediaPlayer, one instance per source (Bluetooth, CarPlay, Android Auto, USB): the cover as a file. Subscribed
  *    with the first cover widget only. It also names the song, for when HmiMediaState doesn't.

@@ -111,9 +111,11 @@ CLUSTER_FONTS = [
     ('h_speed', 'Barlow-Medium.ttf', 232, DIGITS + '-', 0, None, None, '', False),
     ('h_val', 'Barlow-Medium.ttf', 40, DIGITS + '.:-+' + UPPER + ' °', 0, None, None, '°'),
     ('h_mode', 'Barlow-Medium.ttf', 28, UPPER + ' '),
-    ('h_title', 'BarlowSemiCondensed-SemiBold.ttf', 38, ''.join(chr(i) for i in range(32, 127))),     # Halo V2: the song (hud.js mediaText folds it to ASCII)
+    ('h_title', 'BarlowSemiCondensed-SemiBold.ttf', 38, ''.join(chr(i) for i in range(32, 127))),     # Halo: the song (hud.js mediaText folds it to ASCII)
     ('h_artist', 'Barlow-Medium.ttf', 26, ''.join(chr(i) for i in range(32, 127))),
     ('h_gear', 'Barlow-Medium.ttf', 32, DIGITS + 'PRNDSM-'),
+    ('bx_title', 'BarlowSemiCondensed-SemiBold.ttf', 30, ''.join(chr(i) for i in range(32, 127))),    # Boxer, Blades: the song
+    ('bx_artist', 'Barlow-Medium.ttf', 23, ''.join(chr(i) for i in range(32, 127))),
     ('h_label', 'Barlow-Medium.ttf', 22, UPPER + LOWER + DIGITS + '/°.:- '),
 ]
 # Blades: our own wide square numerals (tools/make_blade_font.py), the small print in Barlow
@@ -124,12 +126,9 @@ CLUSTER_FONTS += [
     ('x_num2', 'BladeWide.ttf', 64, DIGITS + 'PRNDSM-', 0, None, None, '', False),      # Facet
     ('nv_speed', 'NovaWide.ttf', 112, DIGITS + '-', 4, None, None, '', False),        # Nova
     ('nv_speed2', 'NovaWide.ttf', 78, DIGITS + '-', 3, None, None, '', False),        # Nova V2
-    ('nv_speed3', 'NovaWide.ttf', 68, DIGITS + '-', 3, None, None, '', False),        # Nova V3
     ('nv_rpm', 'NovaWide.ttf', 16, DIGITS + ' RPM-'),
     ('nv_gear2', 'NovaWide.ttf', 78, DIGITS + 'PRNDSM-', 3, None, None, '', False),
-    ('nv_gear3', 'NovaWide.ttf', 68, DIGITS + 'PRNDSM-', 3, None, None, '', False),
     ('nv_gear', 'NovaWide.ttf', 44, DIGITS + 'PRNDSM-', 2, None, None, '', False),
-    ('ec_gear', 'NovaWide.ttf', 34, DIGITS + 'PRNDSM-.', 2, None, None, '', False),        # Echo
     ('nv_val', 'NovaWide.ttf', 25, DIGITS + ':+-. °', 1, None, None, '°', False),
     ('nv_unit', 'NovaWide.ttf', 16, LOWER + UPPER + '/ °%', 0, None, None, '°'),
     ('nv_mode', 'NovaWide.ttf', 24, UPPER + ' +', 0),

@@ -1790,6 +1790,7 @@ const GAUGE = `// The live parts of one round dial, over its picture: a lit band
 //   u_c0,u_c1 band colour from the dial's left to its right; u_red rgb, past the fraction in w (over 1: none)
 //   u_needle  from radius, to radius (0: none), half width at each
 //   u_nc      needle colour; u_shadow offset x, y, alpha, extra half width
+//   u_clip    only up to an edge with a notch: its x, y (x mirrored on a dial that runs backwards), x per px down below it and above it (z 0: everywhere), and u_tip, where the edge turns outwards above that
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -1808,6 +1809,8 @@ uniform vec4 u_red;
 uniform vec4 u_needle;
 uniform vec3 u_nc;
 uniform vec4 u_shadow;
+uniform vec4 u_clip;
+uniform vec2 u_tip;
 
 float needle(vec2 q, float extra) {
     vec2 d = vec2(dot(q, u_val.yz), q.y * u_val.y - q.x * u_val.z);
@@ -1841,6 +1844,10 @@ void main() {
         if (u_shadow.z > 0.0) o = over(o, vec3(0.0), u_shadow.z * needle(p - u_shadow.xy, u_shadow.w));
         o = over(o, u_nc, needle(p, 0.0));
     }
+    if (u_clip.z != 0.0) {
+        float y = p.y - u_clip.y;
+        o.a *= clamp(u_clip.x + max(max(y * u_clip.z, y * u_clip.w), u_tip.x - u_clip.x + (u_tip.y - p.y) * 4.0) - p.x * sign(u_ang.y) + 0.5, 0.0, 1.0);
+    }
     gl_FragColor = o;
 }
 `;
@@ -1849,7 +1856,7 @@ const LEVEL = `// A straight readout's live parts, under or over its picture: th
 // Upright (u_slant.x = 0): lit from the bottom up, a marker line across, a soft glow round it. Lying (u_slant.x > 0): lit
 // from the left, brighter towards the marker, whose line leans by u_slant.y px per px down.
 //   u_heat upright: marker px where the lit part starts to glow in the marker's colour, and where it glows fully
-//   u_mark marker rgb, thickness px; u_fill lit rgba; u_glow glow px, alpha; u_track lying: top and bottom of the lit part
+//   u_mark marker rgb, thickness px; u_fill lit rgba; u_glow glow px, alpha (below 0: only past the marker); u_track lying: top and bottom of the lit part
 precision mediump float;
 varying vec2 v_uv;
 uniform vec2 u_size;
@@ -1862,6 +1869,7 @@ uniform vec2 u_track;
 uniform vec2 u_heat;
 uniform vec4 u_bend;   // upright, along a bent edge: its x at the top, at the bend, at the foot; the bend's y
 uniform vec3 u_reach;  // px from that edge: the lit part's start and end, which side (1 right, -1 left; 0: no edge)
+uniform float u_soft;  // over 0: the lit part darkens towards the foot and the bend is round, x = u_bend.x + y * u_bend.y + sqrt(y * y + soft * soft) * u_bend.z, y from u_bend.w
 
 void main() {
     vec2 p = v_uv * u_size;
@@ -1870,14 +1878,15 @@ void main() {
         float d = p.y - u_val, h = u_mark.w * 0.5;
         float heat = clamp((u_heat.x - u_val) / max(u_heat.x - u_heat.y, 1.0), 0.0, 1.0);
         float near = 1.0 - clamp(d / max(u_size.y - u_val, 1.0), 0.0, 1.0);       // 1 at the marker, 0 at the foot
-        float lit = clamp(d + 0.5, 0.0, 1.0) * mix(u_fill.a * (0.45 + 0.55 * u_val / max(p.y, 1.0)), 0.30 + 0.55 * near * near, heat);
-        float g = u_glow.y * clamp(1.0 - abs(d) / u_glow.x, 0.0, 1.0);
-        g *= g / max(u_glow.y, 0.01);
+        float lit = clamp(d + 0.5, 0.0, 1.0) * mix(u_fill.a * (u_soft > 0.0 ? min(0.36 + 1.3 * (1.0 - p.y / u_size.y), 1.0) : 0.45 + 0.55 * u_val / max(p.y, 1.0)), 0.30 + 0.55 * near * near, heat);
+        float ga = abs(u_glow.y), g = (u_glow.y < 0.0 && d > 0.0) ? 0.0 : ga * clamp(1.0 - abs(d) / u_glow.x, 0.0, 1.0);
+        g *= g / max(ga, 0.01);
         float a = lit + g * (1.0 - lit);
         c = vec4(mix(mix(u_fill.rgb, u_mark.rgb, heat), u_mark.rgb, g / max(a, 0.001)), a);
         float m = clamp(h - abs(d) + 0.5, 0.0, 1.0);
         if (u_reach.z != 0.0) {
             float e = p.y < u_bend.w ? mix(u_bend.x, u_bend.y, p.y / u_bend.w) : mix(u_bend.y, u_bend.z, (p.y - u_bend.w) / (u_size.y - u_bend.w));
+            if (u_soft > 0.0) { float y = (p.y - u_bend.w) / 64.0, k = u_soft / 64.0; e = u_bend.x + (y * u_bend.y + sqrt(y * y + k * k) * u_bend.z) * 64.0; }
             float t = (p.x - e) * u_reach.z, r = clamp(u_reach.y - t + 0.5, 0.0, 1.0);
             c.a *= clamp(t - u_reach.x + 0.5, 0.0, 1.0) * r;
             m *= clamp(t + 0.5, 0.0, 1.0) * r;

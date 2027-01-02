@@ -1,0 +1,438 @@
+{
+ "schemaVersion": 2,
+ "name": "Boxer",
+ "theme": "boxer",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_boxer.py (edit that and run it again).",
+ "widgets": [
+  {
+   "id": "back",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 660,
+   "colors": [
+    "background",
+    "well"
+   ],
+   "span": [
+    0,
+    660
+   ],
+   "hole": [
+    76,
+    144,
+    316,
+    384
+   ],
+   "holeWhen": "mapUp",
+   "holeInset": 0,
+   "holeRadius": 0,
+   "mapLayout": "my_cluster/boxer2"
+  },
+  {
+   "id": "strip_l",
+   "type": "grad",
+   "z": 0,
+   "x": 0,
+   "y": 660,
+   "w": 1380,
+   "h": 60,
+   "colors": [
+    "well",
+    "well"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "l"
+  },
+  {
+   "id": "strip_r",
+   "type": "grad",
+   "z": 0,
+   "x": 1460,
+   "y": 660,
+   "w": 460,
+   "h": 60,
+   "colors": [
+    "well",
+    "well"
+   ],
+   "span": [
+    0,
+    720
+   ],
+   "stripRow": "r"
+  },
+  {
+   "id": "cover",
+   "type": "cover",
+   "z": 1,
+   "x": 1490,
+   "y": 146,
+   "w": 380,
+   "h": 380,
+   "conn": 1,
+   "mask": "boxer2_cover",
+   "tile": "text-muted"
+  },
+  {
+   "id": "pic_map",
+   "type": "picture",
+   "z": 2,
+   "x": 48,
+   "y": 24,
+   "w": 456,
+   "h": 624,
+   "conn": 1,
+   "picture": "boxer2_map",
+   "toggle": "mapUp"
+  },
+  {
+   "id": "pic_fuel",
+   "type": "picture",
+   "z": 2,
+   "x": 48,
+   "y": 24,
+   "w": 456,
+   "h": 624,
+   "conn": 1,
+   "picture": "boxer_dials0",
+   "toggle": "!mapUp"
+  },
+  {
+   "id": "pic_dials1",
+   "type": "picture",
+   "z": 2,
+   "x": 504,
+   "y": 24,
+   "w": 456,
+   "h": 624,
+   "conn": 1,
+   "picture": "boxer_dials1"
+  },
+  {
+   "id": "pic_gear",
+   "type": "picture",
+   "z": 2,
+   "x": 960,
+   "y": 24,
+   "w": 456,
+   "h": 624,
+   "conn": 1,
+   "picture": "boxer2_gear"
+  },
+  {
+   "id": "pic_song",
+   "type": "picture",
+   "z": 2,
+   "x": 1416,
+   "y": 24,
+   "w": 456,
+   "h": 624,
+   "conn": 1,
+   "picture": "boxer2_song"
+  },
+  {
+   "id": "live_needle-fuel",
+   "type": "gauge",
+   "z": 3,
+   "x": 92,
+   "y": 159,
+   "w": 353,
+   "h": 353,
+   "signal": "fuel",
+   "min": 0,
+   "max": 1,
+   "center": [
+    268.8,
+    336.2
+   ],
+   "start": 110,
+   "sweep": 140,
+   "needle": [
+    26.4,
+    168.5,
+    3.0,
+    3.0
+   ],
+   "needleColor": "needle",
+   "conn": 0,
+   "toggle": "!mapUp"
+  },
+  {
+   "id": "live_needle-speed",
+   "type": "gauge",
+   "z": 3,
+   "x": 366,
+   "y": 135,
+   "w": 400,
+   "h": 401,
+   "signal": "speed",
+   "min": 0,
+   "max": 260,
+   "center": [
+    566.4000000000001,
+    336.2
+   ],
+   "start": 80,
+   "sweep": 200,
+   "scale": [
+    [
+     0,
+     0
+    ],
+    [
+     40,
+     0.26666666666666666
+    ],
+    [
+     260,
+     1
+    ]
+   ],
+   "needle": [
+    30.0,
+    192.2,
+    3.0,
+    3.0
+   ],
+   "needleColor": "needle",
+   "conn": 0
+  },
+  {
+   "id": "live_needle-rev",
+   "type": "gauge",
+   "z": 3,
+   "x": 697,
+   "y": 73,
+   "w": 525,
+   "h": 526,
+   "signal": "rpm",
+   "min": 0,
+   "max": 6000,
+   "center": [
+    960.0,
+    336.2
+   ],
+   "start": 150,
+   "sweep": 240,
+   "needle": [
+    50.4,
+    254.9,
+    4.2,
+    4.2
+   ],
+   "needleColor": "needle",
+   "shadow": [
+    4.800000000000068,
+    7.199999999999989,
+    0.349,
+    1.1999999999999993
+   ],
+   "conn": 0
+  },
+  {
+   "id": "song_ring",
+   "type": "gauge",
+   "z": 3,
+   "x": 1463,
+   "y": 148,
+   "w": 376,
+   "h": 376,
+   "conn": 0,
+   "center": [
+    1651.2,
+    336.2
+   ],
+   "start": -112,
+   "sweep": 224,
+   "band": [
+    175.5,
+    180.5,
+    1
+   ],
+   "signal": "mediaPct",
+   "min": 0,
+   "max": 100,
+   "colors": [
+    "needle",
+    "needle"
+   ]
+  },
+  {
+   "id": "gear",
+   "type": "text",
+   "z": 5,
+   "x": 1264,
+   "y": 264,
+   "w": 180,
+   "h": 109,
+   "text": "{{gearnum}}",
+   "font": "i_b144n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "drive-mode",
+   "type": "text",
+   "z": 5,
+   "x": 1270,
+   "y": 392,
+   "w": 168,
+   "h": 28,
+   "text": "{{modeShort}}",
+   "font": "i_m26",
+   "color": "needle",
+   "align": "center",
+   "spacing": 1.2,
+   "conn": 2
+  },
+  {
+   "id": "speed",
+   "type": "text",
+   "z": 5,
+   "x": 828,
+   "y": 482,
+   "w": 264,
+   "h": 80,
+   "text": "{{speed}}",
+   "font": "i_b106n",
+   "color": "text",
+   "align": "center",
+   "conn": 2
+  },
+  {
+   "id": "song_title",
+   "type": "text",
+   "z": 5,
+   "x": 1584,
+   "y": 390,
+   "w": 208,
+   "h": 34,
+   "conn": 2,
+   "text": "{{mediaTitle}}",
+   "font": "bx_title",
+   "color": "text",
+   "align": "center",
+   "ellipsis": true,
+   "showWhen": "media"
+  },
+  {
+   "id": "song_artist",
+   "type": "text",
+   "z": 5,
+   "x": 1608,
+   "y": 427,
+   "w": 160,
+   "h": 29,
+   "conn": 2,
+   "text": "{{mediaArtist}}",
+   "font": "bx_artist",
+   "color": "outside",
+   "align": "center",
+   "ellipsis": true,
+   "showWhen": "media"
+  },
+  {
+   "id": "song_none",
+   "type": "text",
+   "z": 5,
+   "x": 1588,
+   "y": 420,
+   "w": 200,
+   "h": 28,
+   "conn": 2,
+   "text": "Nothing playing",
+   "font": "h_label",
+   "color": "text-muted",
+   "align": "center",
+   "showWhen": "!media"
+  },
+  {
+   "id": "pump",
+   "type": "icon",
+   "z": 5,
+   "x": 110,
+   "y": 594,
+   "w": 30,
+   "h": 32,
+   "conn": 2,
+   "icon": "fuel",
+   "color": "text-muted"
+  },
+  {
+   "id": "fuel_v",
+   "type": "text",
+   "z": 5,
+   "x": 150,
+   "y": 592,
+   "w": 112,
+   "h": 38,
+   "conn": 2,
+   "text": "{{fuelPct}} %",
+   "font": "i_m36",
+   "color": "outside",
+   "align": "left"
+  },
+  {
+   "id": "range",
+   "type": "text",
+   "z": 5,
+   "x": 290,
+   "y": 592,
+   "w": 150,
+   "h": 38,
+   "conn": 2,
+   "text": "{{range}} {{u:distLc}}",
+   "font": "i_m36",
+   "color": "outside",
+   "align": "left"
+  },
+  {
+   "id": "oil_i",
+   "type": "icon",
+   "z": 5,
+   "x": 1518,
+   "y": 588,
+   "w": 50,
+   "h": 46,
+   "conn": 2,
+   "icon": "oilcan",
+   "color": "text-muted"
+  },
+  {
+   "id": "oil_v",
+   "type": "text",
+   "z": 5,
+   "x": 1576,
+   "y": 592,
+   "w": 130,
+   "h": 38,
+   "conn": 2,
+   "text": "{{oil}} {{u:temp}}",
+   "font": "i_m36",
+   "color": "outside",
+   "align": "left"
+  },
+  {
+   "id": "outside",
+   "type": "text",
+   "z": 5,
+   "x": 1732,
+   "y": 592,
+   "w": 120,
+   "h": 38,
+   "conn": 2,
+   "text": "{{ambientN}} {{u:temp}}",
+   "font": "i_m36",
+   "color": "outside",
+   "align": "left"
+  }
+ ]
+}

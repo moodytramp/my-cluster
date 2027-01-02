@@ -21,8 +21,6 @@ EDGE = (401, 306, 479.4, 232)                               # the band's edge: x
 GLASS = [(240, 290, 12), (140, 425, 40), (240, 622, 34), (394, 575, 24)]
 GY0, GY1 = 336, 610
 TUNNEL = (('tunnel_l', (350, 84, 960, 558)), ('tunnel_r', (960, 84, 1570, 558)))      # Nova V2, no map
-OPEN = [(724, 140), (656, 252), (776, 530)]              # Nova V3: the left half of the window with the map, the tunnel's end; its sides lean as the bands do
-END = (650, 134, 1270, 536)
 BOX = (116, 74, 552, 656)                                 # the left block; the right one mirrors it
 HIGH, MID, SHELF, TOP = (536, 118, 1384, 392), (536, 392, 1384, 570), (536, 570, 1384, 656), (528, 74, 1392, 94)
 
@@ -128,21 +126,18 @@ def holes():
     band = [(x, y) for x, y in rounded([(e[0], Y0 - 3, 0), (e[1], e[3], 26), (e[2], YF, 0), (e[2] + BAND, YF, 0), (e[1] + BAND, e[3], 24), (e[0] + BAND, Y0 - 3, 0)])]
     return '<defs>%s</defs><rect width="1920" height="720" fill="#fff"/><path d="%sZ" fill="#1c1c1c"/><path d="%s" fill="#fff"/><path d="%sZ" fill="url(#h)"/>' % (G, d(band), ring(OUT, IN), d(rounded([(241, 295, 12), (143, 426, 38), (242, 618, 32), (390, 573, 22)], True)))
 
-def window(v):
-    """Where the map is seen: all of the frame's inside, up to the bands' inner edges (V2), or the tunnel's end inside its rim (V3)."""
-    if v == 3:
-        mid = [(x + 2, y + (2 if n == 0 else -2 if n == 2 else 0), 18) for n, (x, y) in enumerate(OPEN)]
-        return '<rect width="1920" height="720" fill="#000"/><path d="%sZ" fill="#fff"/>' % d(rounded(mid + [(1920 - x, y, q) for x, y, q in mid[::-1]], True))
+def window():
+    """Where V2's map is seen: all of the frame's inside, up to the bands' inner edges."""
     e = EDGE; half = rounded([(960, 87, 0), (e[0] + BAND + 1, 93, 0), (e[1] + BAND + 1, e[3], 3), (e[2] + BAND + 1, YF - 8, 0), (960, 555, 0)])
     return '<rect width="1920" height="720" fill="#000"/><path d="%sZ" fill="#fff"/>' % d(half + [(1920 - x, y) for x, y in half[::-1]])
 
 def nova(v=1):
-    v2, v3 = v == 2, v == 3; id, z = ('nova%d' % v, 1) if v > 1 else ('nova', 0)
+    v2 = v == 2; id, z = ('nova%d' % v, 1) if v > 1 else ('nova', 0)
     svg = lambda body, w=1920, h=H, box=None: '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (w, h, *(box or (w, h)), body)
     with tempfile.TemporaryDirectory() as t:
-        F = {'holes': svg(holes()), **({'win': svg(window(v))} if v > 1 else {})}
+        F = {'holes': svg(holes()), **({'win': svg(window())} if v > 1 else {})}
         for m, hue in MODES.items():
-            for n in ('s', 't') if v2 else ('s',): body, g = scene(hue, not v2 or n == 't', OPEN if v3 else None); F[n + m] = svg('<defs>%s</defs>%s' % (g, body))
+            for n in ('s', 't') if v2 else ('s',): body, g = scene(hue, not v2 or n == 't'); F[n + m] = svg('<defs>%s</defs>%s' % (g, body))
         for n, s in F.items(): open(os.path.join(t, n + '.svg'), 'w').write(s)
         subprocess.check_call(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'svg_png.js')] + [os.path.join(t, n + '.svg') for n in F])
         I = {n: Image.open(os.path.join(t, n + '.png')).convert('RGB') for n in F}
@@ -160,11 +155,9 @@ def nova(v=1):
         for n, b in across: q = im.convert('RGBA'); q.putalpha(shut(edge(b, 16, 16))); save('%s_%s_%s%s' % (id, n, id, m), q.crop(b))
         if v2:
             for n, b in TUNNEL: save('nova2_%s_nova2%s' % (n, m), I['t' + m].crop(b))
-        if v3: save('nova3_end_nova3' + m, I['s' + m].crop(END))
-    W = Widgets(); W.back([350, 84, 1220, 474] if v2 else [END[0], END[1], END[2] - END[0], END[3] - END[1]] if v3 else [0, 0, 0, 0], id)
+    W = Widgets(); W.back([350, 84, 1220, 474] if v2 else [0, 0, 0, 0], id)
     if v2:
         for n, b in TUNNEL: W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 0, 1, picture='nova2_' + n, toggle='!mapUp')
-    elif v3: W.add('pic_end', 'picture', END[0], END[1], END[2] - END[0], END[3] - END[1], 0, 1, picture='nova3_end', toggle='!mapUp')
     else:
         W[0] = {k: v for k, v in W[0].items() if not k.startswith('hole') and k != 'mapLayout'}
         W[0].update(h=60)                                 # the scene covers the rest
@@ -185,16 +178,13 @@ def nova(v=1):
         W.add('gi_' + s, 'icon', *((X(292) - 23, 530, 46, 44) if right else (X(292) - 13, 536, 27, 29)), 5, 2, icon='oilcan' if right else 'fuel', color='dim')
     for n, b in across: W.add('pic_' + n, 'picture', b[0], b[1], b[2] - b[0], b[3] - b[1], 2 + z, 1, picture=id + '_' + n)
     # the shift lights close in on the middle; the right three run backwards, so what is lit there is the dark part
-    D = lambda i: 649 + 79 * i; ys = {1: 156, 2: 120, 3: 114}[v]
+    D = lambda i: 649 + 79 * i; ys = 120 if v2 else 156
     W.add('shift_l', 'meter', D(0), ys, 230, 4, 4 + z, 3, signal='rpm', min=3400, max=4900, segments=3, gap=7, colors=['fg'] * 3, trackColor='dash')
     W.add('shift_m', 'meter', D(3), ys, 151, 4, 4 + z, 3, signal='rpm', min=4750, max=4760, segments=2, gap=7, colors=['amber'] * 3, trackColor='amber_off')
     W.add('shift_r', 'meter', D(5), ys, 230, 4, 4 + z, 3, signal='rpm', min=4400, max=2900, segments=3, gap=7, colors=['dash'] * 3, trackColor='fg')
     if v2:
         W.text('speed', '{{speed}}', 'nv_speed2', 452, 261, 250, 82, edge='edge'); W.text('speed_u', '{{u:speed}}', 'nv_unit', 497, 349, 160, 26, edge='edge')
         W.text('gear', '{{gear}}', 'nv_gear2', 1218, 261, 250, 82, edge='edge'); W.text('rpm', '{{rpm}} RPM', 'nv_rpm', 1263, 349, 160, 26, edge='edge')
-    elif v3:
-        for n, x, t, f in (('speed', 526, '{{speed}}', 'nv_speed3'), ('gear', 1394, '{{gear}}', 'nv_gear3')): W.text(n, t, f, x - 108, 234, 216, 72)
-        W.text('speed_u', '{{u:speed}}', 'nv_unit', 446, 320, 160, 22, 'dim'); W.text('rpm', '{{rpm}} RPM', 'nv_rpm', 1314, 320, 160, 22, 'dim')
     else:
         W.text('speed', '{{speed}}', 'nv_speed', 760, 234, 400, 100); W.text('speed_u', '{{u:speed}}', 'nv_unit', 880, 346, 160, 22, 'dim')
         W.text('gear', '{{gear}}', 'nv_gear', 890, 402, 140, 40, 'soft')
@@ -209,4 +199,4 @@ def nova(v=1):
     W.add('coolant_i', 'icon', 1162, y - 10, 40, 40, 5, 2, icon='therm', color='dim'); W.text('coolant_v', '{{coolant}}°', 'nv_val', 1200, y, 94, 24, align='left')
     W.text('out', '{{ambient}}', 'nv_val', 1376, y, 84, 24, align='right'); W.text('out_u', '{{u:temp}}', 'nv_unit', 1465, u, 44, 22, 'dim', 'left')
     layout(id, 'Nova V%d' % v if v > 1 else 'Nova', id, W)
-if __name__ == '__main__': nova(); nova(2); nova(3)
+if __name__ == '__main__': nova(); nova(2)

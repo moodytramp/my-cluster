@@ -2,8 +2,8 @@
  "schemaVersion": 2,
  "name": "Blades",
  "theme": "blades",
- "packWaste": 2,
- "_about": "Made by tools/gen_blades.py (edit that and run it again).",
+ "packWaste": 2.2,
+ "_about": "Made by tools/gen_map_themes.py (edit that and run it again).",
  "widgets": [
   {
    "id": "back",
@@ -13,6 +13,7 @@
    "y": 0,
    "w": 1920,
    "h": 660,
+   "conn": 0,
    "colors": [
     "bg",
     "bg"
@@ -20,7 +21,17 @@
    "span": [
     0,
     720
-   ]
+   ],
+   "hole": [
+    184,
+    76,
+    500,
+    496
+   ],
+   "holeWhen": "mapUp",
+   "holeInset": 0,
+   "holeRadius": 0,
+   "mapLayout": "my_cluster/blades"
   },
   {
    "id": "strip_l",
@@ -30,6 +41,7 @@
    "y": 660,
    "w": 1380,
    "h": 60,
+   "conn": 0,
    "colors": [
     "bg",
     "bg"
@@ -48,6 +60,7 @@
    "y": 660,
    "w": 460,
    "h": 60,
+   "conn": 0,
    "colors": [
     "bg",
     "bg"
@@ -59,13 +72,85 @@
    "stripRow": "r"
   },
   {
-   "id": "live_left",
-   "type": "level",
+   "id": "glass",
+   "type": "picture",
    "z": 1,
+   "x": 184,
+   "y": 76,
+   "w": 500,
+   "h": 496,
+   "conn": 1,
+   "picture": "blades_glass",
+   "own": true,
+   "toggle": "!mapUp"
+  },
+  {
+   "id": "cover_big",
+   "type": "cover",
+   "z": 1,
+   "x": 1236,
+   "y": 76,
+   "w": 500,
+   "h": 496,
+   "conn": 1,
+   "mask": "blades_cover",
+   "own": true,
+   "tile": "dim"
+  },
+  {
+   "id": "pane_la",
+   "type": "picture",
+   "z": 2,
+   "x": 176,
+   "y": 56,
+   "w": 196,
+   "h": 556,
+   "conn": 2,
+   "picture": "blades_pane_la"
+  },
+  {
+   "id": "pane_lb",
+   "type": "picture",
+   "z": 3,
+   "x": 372,
+   "y": 56,
+   "w": 318,
+   "h": 68,
+   "conn": 2,
+   "picture": "blades_pane_lb"
+  },
+  {
+   "id": "pane_lc",
+   "type": "picture",
+   "z": 4,
+   "x": 372,
+   "y": 536,
+   "w": 318,
+   "h": 76,
+   "conn": 2,
+   "picture": "blades_pane_lc"
+  },
+  {
+   "id": "dark_l",
+   "type": "picture",
+   "z": 5,
+   "x": 500,
+   "y": 60,
+   "w": 268,
+   "h": 552,
+   "conn": 0,
+   "picture": "blades_dark_l",
+   "own": true
+  },
+  {
+   "id": "live_l",
+   "type": "level",
+   "z": 6,
    "x": 500,
    "y": 88,
-   "w": 260,
+   "w": 268,
    "h": 498,
+   "conn": 0,
    "signal": "rpm",
    "min": 0,
    "max": 6000,
@@ -73,22 +158,92 @@
    "to": 88,
    "mark": 10,
    "glow": [
-    60,
-    0.5
+    70,
+    -0.62
    ],
    "heat": [
-    1500,
-    4500
+    4500,
+    5000
+   ],
+   "fillColor": "dim",
+   "curve": [
+    494.6859,
+    -0.2231,
+    0.6717,
+    296,
+    75
+   ],
+   "reach": [
+    0,
+    84,
+    1
    ]
   },
   {
-   "id": "live_right",
+   "id": "marks_l",
+   "type": "picture",
+   "z": 7,
+   "x": 500,
+   "y": 60,
+   "w": 268,
+   "h": 552,
+   "conn": 2,
+   "picture": "blades_marks_l"
+  },
+  {
+   "id": "pane_ra",
+   "type": "picture",
+   "z": 2,
+   "x": 1548,
+   "y": 56,
+   "w": 196,
+   "h": 556,
+   "conn": 2,
+   "picture": "blades_pane_ra"
+  },
+  {
+   "id": "pane_rb",
+   "type": "picture",
+   "z": 3,
+   "x": 1230,
+   "y": 56,
+   "w": 318,
+   "h": 68,
+   "conn": 2,
+   "picture": "blades_pane_rb"
+  },
+  {
+   "id": "pane_rc",
+   "type": "picture",
+   "z": 4,
+   "x": 1230,
+   "y": 536,
+   "w": 318,
+   "h": 76,
+   "conn": 2,
+   "picture": "blades_pane_rc"
+  },
+  {
+   "id": "dark_r",
+   "type": "picture",
+   "z": 5,
+   "x": 1152,
+   "y": 60,
+   "w": 268,
+   "h": 552,
+   "conn": 2,
+   "picture": "blades_dark_r",
+   "own": true
+  },
+  {
+   "id": "live_r",
    "type": "level",
-   "z": 1,
-   "x": 1160,
+   "z": 6,
+   "x": 1152,
    "y": 88,
-   "w": 260,
+   "w": 268,
    "h": 498,
+   "conn": 0,
    "signal": "rpm",
    "min": 0,
    "max": 6000,
@@ -96,21 +251,45 @@
    "to": 88,
    "mark": 10,
    "glow": [
-    60,
-    0.5
+    70,
+    -0.62
    ],
    "heat": [
-    1500,
-    4500
+    4500,
+    5000
+   ],
+   "fillColor": "dim",
+   "curve": [
+    1425.3141,
+    0.2231,
+    -0.6717,
+    296,
+    75
+   ],
+   "reach": [
+    0,
+    84,
+    -1
    ]
+  },
+  {
+   "id": "marks_r",
+   "type": "picture",
+   "z": 7,
+   "x": 1152,
+   "y": 60,
+   "w": 268,
+   "h": 552,
+   "conn": 2,
+   "picture": "blades_marks_r"
   },
   {
    "id": "lit_fuel",
    "type": "gauge",
-   "z": 1,
-   "x": 84,
+   "z": 8,
+   "x": 100,
    "y": 418,
-   "w": 178,
+   "w": 162,
    "h": 220,
    "signal": "fuel",
    "min": 0,
@@ -129,28 +308,10 @@
    "colors": [
     "dial",
     "dial"
-   ]
-  },
-  {
-   "id": "pointer_fuel",
-   "type": "gauge",
-   "z": 3,
-   "x": 84,
-   "y": 418,
-   "w": 178,
-   "h": 220,
-   "conn": 1,
-   "signal": "fuel",
-   "min": 0,
-   "max": 1,
-   "center": [
-    221.3,
-    495.7
    ],
-   "start": 76,
-   "sweep": 144,
+   "conn": 1,
    "needle": [
-    30,
+    14,
     190,
     3.2,
     3.2
@@ -160,10 +321,10 @@
   {
    "id": "lit_oil",
    "type": "gauge",
-   "z": 1,
+   "z": 8,
    "x": 1658,
    "y": 418,
-   "w": 178,
+   "w": 162,
    "h": 220,
    "signal": "oil",
    "min": 50,
@@ -182,28 +343,10 @@
    "colors": [
     "dial",
     "dial"
-   ]
-  },
-  {
-   "id": "pointer_oil",
-   "type": "gauge",
-   "z": 3,
-   "x": 1658,
-   "y": 418,
-   "w": 178,
-   "h": 220,
-   "conn": 1,
-   "signal": "oil",
-   "min": 50,
-   "max": 150,
-   "center": [
-    1698.7,
-    495.7
    ],
-   "start": 104,
-   "sweep": -144,
+   "conn": 1,
    "needle": [
-    30,
+    14,
     190,
     3.2,
     3.2
@@ -213,8 +356,8 @@
   {
    "id": "live_coolant",
    "type": "level",
-   "z": 6,
-   "x": 252,
+   "z": 10,
+   "x": 278,
    "y": 257,
    "w": 208,
    "h": 24,
@@ -222,8 +365,8 @@
    "signal": "coolant",
    "min": 70,
    "max": 130,
-   "from": 266,
-   "to": 450,
+   "from": 292,
+   "to": 476,
    "lying": true,
    "track": [
     265,
@@ -232,13 +375,14 @@
    "lean": 0.75,
    "mark": 4.5,
    "markColor": "lit",
-   "fillColor": "lit"
+   "fillColor": "lit",
+   "toggle": "!mapUp"
   },
   {
    "id": "live_boost",
    "type": "level",
-   "z": 6,
-   "x": 252,
+   "z": 10,
+   "x": 278,
    "y": 370,
    "w": 208,
    "h": 24,
@@ -246,8 +390,8 @@
    "signal": "boost",
    "min": 0,
    "max": 2,
-   "from": 266,
-   "to": 450,
+   "from": 292,
+   "to": 476,
    "lying": true,
    "track": [
     378,
@@ -256,162 +400,16 @@
    "lean": 0.75,
    "mark": 4.5,
    "markColor": "lit",
-   "fillColor": "lit"
-  },
-  {
-   "id": "live_torque",
-   "type": "level",
-   "z": 6,
-   "x": 1432,
-   "y": 257,
-   "w": 248,
-   "h": 24,
-   "conn": 1,
-   "signal": "torquePct",
-   "min": 0,
-   "max": 100,
-   "from": 1446,
-   "to": 1670,
-   "lying": true,
-   "track": [
-    268,
-    275
-   ],
-   "lean": 0.75,
-   "mark": 5,
-   "markColor": "needle",
-   "fillColor": "dial"
-  },
-  {
-   "id": "live_power",
-   "type": "level",
-   "z": 6,
-   "x": 1432,
-   "y": 370,
-   "w": 248,
-   "h": 24,
-   "conn": 1,
-   "signal": "powerPct",
-   "min": 0,
-   "max": 114.28571428571429,
-   "from": 1446,
-   "to": 1670,
-   "lying": true,
-   "track": [
-    381,
-    388
-   ],
-   "lean": 0.75,
-   "mark": 5,
-   "markColor": "needle",
-   "fillColor": "dial"
-  },
-  {
-   "id": "pic_left",
-   "type": "picture",
-   "z": 2,
-   "x": 500,
-   "y": 60,
-   "w": 260,
-   "h": 552,
-   "conn": 2,
-   "picture": "blades_left"
-  },
-  {
-   "id": "pic_right",
-   "type": "picture",
-   "z": 2,
-   "x": 1160,
-   "y": 60,
-   "w": 260,
-   "h": 552,
-   "conn": 2,
-   "picture": "blades_right"
-  },
-  {
-   "id": "pic_fuel_lit",
-   "type": "picture",
-   "z": 2,
-   "x": 84,
-   "y": 418,
-   "w": 178,
-   "h": 220,
-   "conn": 1,
-   "picture": "blades_fuel_lit"
-  },
-  {
-   "id": "pic_oil_lit",
-   "type": "picture",
-   "z": 2,
-   "x": 1658,
-   "y": 418,
-   "w": 178,
-   "h": 220,
-   "conn": 1,
-   "picture": "blades_oil_lit"
-  },
-  {
-   "id": "pic_fuel",
-   "type": "picture",
-   "z": 4,
-   "x": 84,
-   "y": 418,
-   "w": 178,
-   "h": 220,
-   "conn": 2,
-   "picture": "blades_fuel"
-  },
-  {
-   "id": "pic_oil",
-   "type": "picture",
-   "z": 4,
-   "x": 1658,
-   "y": 418,
-   "w": 178,
-   "h": 220,
-   "conn": 2,
-   "picture": "blades_oil"
-  },
-  {
-   "id": "pic_bars_l",
-   "type": "picture",
-   "z": 5,
-   "x": 244,
-   "y": 209,
-   "w": 238,
-   "h": 221,
-   "conn": 2,
-   "picture": "blades_bars_l"
-  },
-  {
-   "id": "pic_bars_r",
-   "type": "picture",
-   "z": 5,
-   "x": 1424,
-   "y": 209,
-   "w": 278,
-   "h": 221,
-   "conn": 2,
-   "picture": "blades_bars_r"
-  },
-  {
-   "id": "pic_middle",
-   "type": "picture",
-   "z": 2,
-   "x": 720,
-   "y": 374,
-   "w": 480,
-   "h": 118,
-   "conn": 2,
-   "picture": "blades_middle"
+   "fillColor": "lit",
+   "toggle": "!mapUp"
   },
   {
    "id": "gear",
    "type": "text",
-   "z": 5,
-   "x": 850,
+   "z": 9,
+   "x": 860,
    "y": 424,
-   "w": 220,
+   "w": 200,
    "h": 67,
    "conn": 3,
    "text": "{{gear}}",
@@ -423,7 +421,7 @@
   {
    "id": "speed",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 760,
    "y": 269,
    "w": 400,
@@ -437,7 +435,7 @@
   {
    "id": "speed_u",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 1150,
    "y": 338,
    "w": 80,
@@ -451,7 +449,7 @@
   {
    "id": "rpm_u",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 1334,
    "y": 570,
    "w": 170,
@@ -465,7 +463,7 @@
   {
    "id": "oil_u",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 1822,
    "y": 554,
    "w": 50,
@@ -479,11 +477,11 @@
   {
    "id": "oilcan",
    "type": "icon",
-   "z": 5,
+   "z": 9,
    "x": 1822,
-   "y": 592,
-   "w": 38,
-   "h": 22,
+   "y": 586,
+   "w": 46,
+   "h": 42,
    "conn": 3,
    "icon": "oilcan",
    "color": "dim"
@@ -491,7 +489,7 @@
   {
    "id": "pump2",
    "type": "icon",
-   "z": 5,
+   "z": 9,
    "x": 220,
    "y": 672,
    "w": 30,
@@ -504,7 +502,7 @@
   {
    "id": "range",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 256,
    "y": 672,
    "w": 84,
@@ -519,7 +517,7 @@
   {
    "id": "range_u",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 342,
    "y": 679,
    "w": 50,
@@ -534,7 +532,7 @@
   {
    "id": "time",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 440,
    "y": 672,
    "w": 110,
@@ -549,7 +547,7 @@
   {
    "id": "out",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 1480,
    "y": 672,
    "w": 96,
@@ -564,7 +562,7 @@
   {
    "id": "out_u",
    "type": "text",
-   "z": 5,
+   "z": 9,
    "x": 1584,
    "y": 679,
    "w": 50,
@@ -575,6 +573,143 @@
    "color": "dim",
    "align": "left",
    "stripRow": "r"
+  },
+  {
+   "id": "middle",
+   "type": "picture",
+   "z": 9,
+   "x": 720,
+   "y": 380,
+   "w": 480,
+   "h": 16,
+   "conn": 3,
+   "picture": "blades_middle"
+  },
+  {
+   "id": "lines",
+   "type": "picture",
+   "z": 9,
+   "x": 1061,
+   "y": 432,
+   "w": 52,
+   "h": 52,
+   "conn": 3,
+   "picture": "blades_lines"
+  },
+  {
+   "id": "bars",
+   "type": "picture",
+   "z": 9,
+   "x": 270,
+   "y": 209,
+   "w": 238,
+   "h": 221,
+   "conn": 2,
+   "picture": "blades_bars",
+   "toggle": "!mapUp"
+  },
+  {
+   "id": "pic_fuel",
+   "type": "picture",
+   "z": 9,
+   "x": 100,
+   "y": 418,
+   "w": 162,
+   "h": 220,
+   "conn": 3,
+   "picture": "blades_fuel"
+  },
+  {
+   "id": "pic_oil",
+   "type": "picture",
+   "z": 9,
+   "x": 1658,
+   "y": 418,
+   "w": 162,
+   "h": 220,
+   "conn": 3,
+   "picture": "blades_oil"
+  },
+  {
+   "id": "cover",
+   "type": "cover",
+   "z": 9,
+   "x": 1436,
+   "y": 184,
+   "w": 160,
+   "h": 160,
+   "conn": 1,
+   "radius": 6,
+   "tile": "track",
+   "color": "dim"
+  },
+  {
+   "id": "song_title",
+   "type": "text",
+   "z": 9,
+   "x": 1380,
+   "y": 372,
+   "w": 272,
+   "h": 35,
+   "conn": 3,
+   "text": "{{mediaTitle}}",
+   "font": "bx_title",
+   "color": "fg",
+   "align": "center",
+   "ellipsis": true,
+   "showWhen": "media"
+  },
+  {
+   "id": "song_artist",
+   "type": "text",
+   "z": 9,
+   "x": 1396,
+   "y": 410,
+   "w": 240,
+   "h": 27,
+   "conn": 3,
+   "text": "{{mediaArtist}}",
+   "font": "bx_artist",
+   "color": "fg",
+   "align": "center",
+   "ellipsis": true,
+   "showWhen": "media"
+  },
+  {
+   "id": "song_bar",
+   "type": "meter",
+   "z": 9,
+   "x": 1426,
+   "y": 456,
+   "w": 180,
+   "h": 5,
+   "conn": 1,
+   "signal": "mediaPct",
+   "min": 0,
+   "max": 100,
+   "segments": 45,
+   "gap": 0,
+   "colors": [
+    "needle",
+    "needle",
+    "needle"
+   ],
+   "showWhen": "media"
+  },
+  {
+   "id": "song_none",
+   "type": "text",
+   "z": 9,
+   "x": 1391,
+   "y": 380,
+   "w": 250,
+   "h": 28,
+   "conn": 3,
+   "text": "Nothing playing",
+   "font": "h_label",
+   "color": "dim",
+   "align": "center",
+   "showWhen": "!media"
   }
  ]
 }

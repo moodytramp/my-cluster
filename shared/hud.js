@@ -156,7 +156,8 @@
  *   gauge     effect layer (shaders.js gauge): a round dial's lit band and / or needle over its picture. "signal" between "min" and
  *             "max"; "center" [x, y] target px; "start" / "sweep" degrees clockwise from 3 o'clock; "band" [inner r, outer r, round
  *             ends 0 / 1] in "colors" [left, right] roles, "red" (rpm the red starts at), "segs" [n, gap degrees]; "needle" [from r,
- *             to r, half width at each] in "needleColor", "shadow" [dx, dy, alpha, extra half width]
+ *             to r, half width at each] in "needleColor", "shadow" [dx, dy, alpha, extra half width];
+ *             "clip" [x, y from the centre, slope below, slope above, x, y where it turns out]: seen only up to that edge
  *   level     effect layer (shaders.js level): a straight readout's lit part and marker. "signal" between "min" and "max" runs
  *             "from" .. "to" (target px; y, or x with "lying": true); "mark" px and "markColor"; "fillColor"; "glow" [px, alpha];
  *             lying: "track" [top, bottom] target px of the lit part, "lean" px per px down
@@ -2559,6 +2560,10 @@ class HudApp {
             // "bend": [x at the top, x at the bend, x at the foot, the bend's y], "reach": [from, to, side] px from that edge
             const bd = w.bend || [0, 0, 0, 0];
             c.uniform(ref, 'u_bend', [bd[0] - w.x, bd[1] - w.x, bd[2] - w.x, bd[3] - w.y]);
+            // or "curve": [x, slope, spread, y, roundness] for a bend that is round (shaders.js level, u_soft)
+            const cv = w.curve;
+            if (cv) c.uniform(ref, 'u_bend', [cv[0] - w.x, cv[1], cv[2], cv[3] - w.y]);
+            c.uniform(ref, 'u_soft', [cv ? cv[4] : 0]);
             c.uniform(ref, 'u_reach', w.reach || [0, 0, 0]);
             c.uniform(ref, 'u_heat', w.heat ? w.heat.map((v) => w.from + (w.to - w.from) * (v - w.min) / (w.max - w.min) - w.y) : [-1, -2]);
         } else if (w.type === 'gauge') {
@@ -2574,6 +2579,8 @@ class HudApp {
             c.uniform(ref, 'u_needle', w.needle || [0, 0, 0, 0]);
             c.uniform(ref, 'u_nc', rgb(color(t, w.needleColor || 'needle')));
             c.uniform(ref, 'u_shadow', sh);
+            c.uniform(ref, 'u_clip', w.clip ? w.clip.slice(0, 4) : [0, 0, 0, 0]);
+            c.uniform(ref, 'u_tip', w.clip ? w.clip.slice(4) : [0, 0]);
             c.uniform(ref, 'u_val', [0, Math.cos(w.start * rad), Math.sin(w.start * rad)]);
         } else if (w.type === 'fill') {
             c.uniform(ref, 'u_size', [w.w, w.h]);

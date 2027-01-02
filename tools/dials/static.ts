@@ -25,3 +25,7 @@ const GROW:any={boxer:[2304],tifosi:[2304,1920],'grand-tourer':[2304,2208],mirro
 for(const p of ['night','sport','eco']){save(load(),p,'full');save(strip(load()),p,'static');
  for(const w of GROW[id]??[])for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());t.components=t.components.filter((c:any)=>c.id!=='shade'&&c.id!=='floor');const g=t.components.find((c:any)=>c.id==='bg'||c.id==='panel');g.height=720;g.props.fill=col;save(t,p,`${n}@${w}`,w);}
  if(id==='vertex'){for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());t.components=t.components.filter((c:any)=>!c.id.startsWith('edge'));t.components.find((c:any)=>c.id==='bg').props.fill=col;save(t,p,n);}}}
+// Boxer's own dials (gen_boxer.py): the gear in the oil's place, empty rims for the map and the music
+if(id==='boxer')for(const p of ['night','sport','eco'])for(const [n,col] of [['b','#000000'],['w','#ffffff']] as any){const t=strip(load());
+ t.components=t.components.filter((c:any)=>!['hub-oil','hub-fuel'].includes(c.id));for(const c of t.components)if(['relief-oil','relief-fuel'].includes(c.id))c.props.asset='relief-gear';
+ const g=t.components.find((c:any)=>c.id==='bg');g.height=720;g.props.fill=col;save(t,p,`own-${n}@2304`,2304);}

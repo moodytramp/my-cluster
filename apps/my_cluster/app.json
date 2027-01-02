@@ -1,8 +1,8 @@
 {
   "id": "my_cluster",
   "title": "My Cluster",
-  "description": "Blades, Halo, Halo V2, Aura, Dual Glass, Meridian, Vertex, Vertex V2, Prism, Prism V2, Prism Vector, Facet, Nova, Nova V2, Nova V3, Echo, Orbit, Orbit V2, Tifosi, Boxer, Grand Tourer, Mirror and Cruiser: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
-  "version": "1.15.7",
+  "description": "Blades, Halo, Aura, Dual Glass, Meridian, Vertex, Prism, Facet, Nova, Nova V2, Orbit, Tifosi, Boxer, Grand Tourer, Mirror and Cruiser: my own cluster themes, drawn with the engine of Cluster Themes by bimmer-lab. Uninstall Cluster Themes first: both draw on the same screen.",
+  "version": "1.16.0",
   "vendor": "custom",
   "loggingId": "OAC1",
   "autostart": true,
@@ -93,14 +93,14 @@
       "playerMetadata": "rs",
       "trackProgress": "rs",
       "coverArt": "rs",
-      "_optional": "now playing (title, artist, progress, cover) in Halo V2, Vertex V2 and Prism V2"
+      "_optional": "now playing (title, artist, progress, cover) in Halo, Vertex and Prism"
     },
     "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
       "_instances": "*",
       "currentItemMetadata": "rs",
       "currentItemTime": "rs",
       "playerState": "rs",
-      "_optional": "the album cover of Bluetooth, CarPlay and USB in Halo V2, Vertex V2 and Prism V2, where the head unit's own media state has none"
+      "_optional": "the album cover of Bluetooth, CarPlay and USB in Halo, Vertex and Prism, where the head unit's own media state has none"
     },
     "de.bmw.infotainment.vehicle.TPMS": {
       "statusTyrePressure": "rs",
@@ -159,12 +159,8 @@
           "Blades"
         ],
         [
-          "halo",
-          "Halo"
-        ],
-        [
           "halo2",
-          "Halo V2"
+          "Halo"
         ],
         [
           "aura",
@@ -179,24 +175,12 @@
           "Meridian"
         ],
         [
-          "vertex",
+          "vertex2",
           "Vertex"
         ],
         [
-          "vertex2",
-          "Vertex V2"
-        ],
-        [
-          "prism",
-          "Prism"
-        ],
-        [
           "prism2",
-          "Prism V2"
-        ],
-        [
-          "prismvector",
-          "Prism Vector"
+          "Prism"
         ],
         [
           "facet",
@@ -211,27 +195,15 @@
           "Nova V2"
         ],
         [
-          "nova3",
-          "Nova V3"
-        ],
-        [
-          "echo",
-          "Echo"
-        ],
-        [
           "orbit",
           "Orbit"
-        ],
-        [
-          "orbit2",
-          "Orbit V2"
         ],
         [
           "tifosi",
           "Tifosi"
         ],
         [
-          "boxer",
+          "boxer2",
           "Boxer"
         ],
         [
@@ -269,12 +241,8 @@
           "Blades"
         ],
         [
-          "halo",
-          "Halo"
-        ],
-        [
           "halo2",
-          "Halo V2"
+          "Halo"
         ],
         [
           "aura",
@@ -289,24 +257,12 @@
           "Meridian"
         ],
         [
-          "vertex",
+          "vertex2",
           "Vertex"
         ],
         [
-          "vertex2",
-          "Vertex V2"
-        ],
-        [
-          "prism",
-          "Prism"
-        ],
-        [
           "prism2",
-          "Prism V2"
-        ],
-        [
-          "prismvector",
-          "Prism Vector"
+          "Prism"
         ],
         [
           "facet",
@@ -321,27 +277,15 @@
           "Nova V2"
         ],
         [
-          "nova3",
-          "Nova V3"
-        ],
-        [
-          "echo",
-          "Echo"
-        ],
-        [
           "orbit",
           "Orbit"
-        ],
-        [
-          "orbit2",
-          "Orbit V2"
         ],
         [
           "tifosi",
           "Tifosi"
         ],
         [
-          "boxer",
+          "boxer2",
           "Boxer"
         ],
         [
@@ -373,12 +317,8 @@
           "Blades"
         ],
         [
-          "halo",
-          "Halo"
-        ],
-        [
           "halo2",
-          "Halo V2"
+          "Halo"
         ],
         [
           "aura",
@@ -393,24 +333,12 @@
           "Meridian"
         ],
         [
-          "vertex",
+          "vertex2",
           "Vertex"
         ],
         [
-          "vertex2",
-          "Vertex V2"
-        ],
-        [
-          "prism",
-          "Prism"
-        ],
-        [
           "prism2",
-          "Prism V2"
-        ],
-        [
-          "prismvector",
-          "Prism Vector"
+          "Prism"
         ],
         [
           "facet",
@@ -425,27 +353,15 @@
           "Nova V2"
         ],
         [
-          "nova3",
-          "Nova V3"
-        ],
-        [
-          "echo",
-          "Echo"
-        ],
-        [
           "orbit",
           "Orbit"
-        ],
-        [
-          "orbit2",
-          "Orbit V2"
         ],
         [
           "tifosi",
           "Tifosi"
         ],
         [
-          "boxer",
+          "boxer2",
           "Boxer"
         ],
         [
@@ -477,12 +393,8 @@
           "Blades"
         ],
         [
-          "halo",
-          "Halo"
-        ],
-        [
           "halo2",
-          "Halo V2"
+          "Halo"
         ],
         [
           "aura",
@@ -497,24 +409,12 @@
           "Meridian"
         ],
         [
-          "vertex",
+          "vertex2",
           "Vertex"
         ],
         [
-          "vertex2",
-          "Vertex V2"
-        ],
-        [
-          "prism",
-          "Prism"
-        ],
-        [
           "prism2",
-          "Prism V2"
-        ],
-        [
-          "prismvector",
-          "Prism Vector"
+          "Prism"
         ],
         [
           "facet",
@@ -529,27 +429,15 @@
           "Nova V2"
         ],
         [
-          "nova3",
-          "Nova V3"
-        ],
-        [
-          "echo",
-          "Echo"
-        ],
-        [
           "orbit",
           "Orbit"
-        ],
-        [
-          "orbit2",
-          "Orbit V2"
         ],
         [
           "tifosi",
           "Tifosi"
         ],
         [
-          "boxer",
+          "boxer2",
           "Boxer"
         ],
         [
@@ -585,12 +473,8 @@
           "Blades"
         ],
         [
-          "halo",
-          "Halo"
-        ],
-        [
           "halo2",
-          "Halo V2"
+          "Halo"
         ],
         [
           "aura",
@@ -605,24 +489,12 @@
           "Meridian"
         ],
         [
-          "vertex",
+          "vertex2",
           "Vertex"
         ],
         [
-          "vertex2",
-          "Vertex V2"
-        ],
-        [
-          "prism",
-          "Prism"
-        ],
-        [
           "prism2",
-          "Prism V2"
-        ],
-        [
-          "prismvector",
-          "Prism Vector"
+          "Prism"
         ],
         [
           "facet",
@@ -637,27 +509,15 @@
           "Nova V2"
         ],
         [
-          "nova3",
-          "Nova V3"
-        ],
-        [
-          "echo",
-          "Echo"
-        ],
-        [
           "orbit",
           "Orbit"
-        ],
-        [
-          "orbit2",
-          "Orbit V2"
         ],
         [
           "tifosi",
           "Tifosi"
         ],
         [
-          "boxer",
+          "boxer2",
           "Boxer"
         ],
         [
@@ -693,12 +553,8 @@
           "Blades"
         ],
         [
-          "halo",
-          "Halo"
-        ],
-        [
           "halo2",
-          "Halo V2"
+          "Halo"
         ],
         [
           "aura",
@@ -713,24 +569,12 @@
           "Meridian"
         ],
         [
-          "vertex",
+          "vertex2",
           "Vertex"
         ],
         [
-          "vertex2",
-          "Vertex V2"
-        ],
-        [
-          "prism",
-          "Prism"
-        ],
-        [
           "prism2",
-          "Prism V2"
-        ],
-        [
-          "prismvector",
-          "Prism Vector"
+          "Prism"
         ],
         [
           "facet",
@@ -745,27 +589,15 @@
           "Nova V2"
         ],
         [
-          "nova3",
-          "Nova V3"
-        ],
-        [
-          "echo",
-          "Echo"
-        ],
-        [
           "orbit",
           "Orbit"
-        ],
-        [
-          "orbit2",
-          "Orbit V2"
         ],
         [
           "tifosi",
           "Tifosi"
         ],
         [
-          "boxer",
+          "boxer2",
           "Boxer"
         ],
         [

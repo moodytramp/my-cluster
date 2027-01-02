@@ -6,6 +6,7 @@
  * end up to `most` (2) of 255 away from its own (1 where it is dark) when that makes the row's differences plainer: smooth light then packs far better.
  * Fully clear and fully solid stay exactly that, and the colour of a fully clear pixel, which nobody sees, is dropped.
  * The menu's previews get the same packing, up to 3 of 255.
+ * With 0 every colour stays exactly as it was drawn (how the pictures are now): larger than with 2, still smaller than unpacked.
  * A picture done once says so ("e") and is left alone. Run it after any generator that writes pictures.
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
@@ -66,7 +67,7 @@ if (require.main === module) {
     const args = process.argv.slice(2), most = /^\d+$/.test(args[0]) ? +args.shift() : 2; let was = 0, now = 0, n = 0;
     for (const file of fs.readdirSync(DIR)) {
         if (args.length && !args.some((a) => file.startsWith(a))) continue;
-        const p = JSON.parse(fs.readFileSync(path.join(DIR, file))); if (!p.z || p.e) continue;
+        const p = JSON.parse(fs.readFileSync(path.join(DIR, file))); if (!p.z || p.e !== undefined) continue;
         const px = unpack(p), z = pack(px, p.w, p.h, p.ch, most).toString('base64'); was += p.z.length; n++;
         if (z.length < p.z.length) { now += z.length; if (!process.env.DRY) fs.writeFileSync(path.join(DIR, file), JSON.stringify({ w: p.w, h: p.h, ch: p.ch, z, e: most })); } else now += p.z.length;
     }
@@ -79,7 +80,7 @@ if (require.main === module) {
             let px = zlib.inflateSync(Buffer.from(p.z, 'base64')), ch = 4, solid = true;
             for (let i = 3; i < px.length; i += 4) if (px[i] !== 255) { solid = false; break; }
             if (solid) { const t = Buffer.alloc(px.length / 4 * 3); for (let i = 0, o = 0; i < px.length; i += 4) { t[o++] = px[i]; t[o++] = px[i + 1]; t[o++] = px[i + 2]; } px = t; ch = 3; }
-            const z = pack(px, p.w, p.h, ch, 3).toString('base64'); was += p.z.length; now += z.length; n++; did = 1; q[size] = { w: p.w, h: p.h, ch, z, e: 3 };
+            const near = most && 3, z = pack(px, p.w, p.h, ch, near).toString('base64'); was += p.z.length; now += z.length; n++; did = 1; q[size] = { w: p.w, h: p.h, ch, z, e: near };
         }
         if (did && !process.env.DRY) fs.writeFileSync(path.join(PRE, file), JSON.stringify(q));
     }
